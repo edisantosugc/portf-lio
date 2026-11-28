@@ -6853,6 +6853,7 @@ LEGENDA: ..."></textarea>
         </div>
         <div class="trab-barra-lado" id="trabBarraLista">
           <button type="button" class="trab-btn-filtro" id="trabBtnPendentes">Só pagamentos pendentes</button>
+          <button type="button" class="trab-btn-filtro" id="trabBtnAguardandoNf">Aguardando nota fiscal</button>
           <button type="button" class="trab-btn-filtro" id="trabBtnArquivados">Mostrar arquivados</button>
           <button type="button" class="trab-btn-limpar" id="trabBtnLimpar">Limpar filtros</button>
         </div>
@@ -6867,6 +6868,7 @@ LEGENDA: ..."></textarea>
 
       <!-- ---------- Visão Lista (padrão) ---------- -->
       <div id="trabAreaLista">
+        <div id="trabNfSemResposta"></div>
         <p class="trab-resumo" id="trabResumo"></p>
         <div class="trab-lista">
           <div class="trab-cabecalho trab-grade" id="trabCabecalho">
@@ -7138,8 +7140,8 @@ LEGENDA: ..."></textarea>
 <script src="js/auto-update.js"></script>
 <script src="js/pull-refresh.js"></script>
 <!-- Aba Trabalhos: precisa vir ANTES do script principal (o painel chama funções daqui) -->
-<script src="js/trabalhos.js?v=20261128p"></script>
-<script src="js/nf-trabalhos.js?v=20261128b"></script>
+<script src="js/trabalhos.js?v=20261128q"></script>
+<script src="js/nf-trabalhos.js?v=20261128d"></script>
 <script src="js/roteiro-blocos.js?v=20261128d"></script>
 <script>
   /* =========================================================================

@@ -70,7 +70,9 @@ function nftEscolher(titulo, itens, opcoes){
 // Uma nota fiscal por trabalho: trabalho que já tem nota NÃO aparece na lista
 // (a não ser o próprio trabalho da nota que está sendo trocada — nfIdAtual).
 function nftItensTrabalho(clienteId, nfIdAtual){
+  // Só trabalhos com "Emite nota fiscal? Sim" (o "Não" nunca aparece)
   return nftTrabalhosDaMarca(clienteId)
+    .filter(t => t.emite_nf === true || nftNotasDoTrabalho(t).some(n => n.id === nfIdAtual))
     .filter(t => !nftNotasDoTrabalho(t).some(n => n.id !== nfIdAtual))
     .map(t => ({
     id: t.id,
@@ -96,7 +98,7 @@ async function nftFormEscolher(){
   const clienteId = document.getElementById("nfCampoCliente").value;
   if (!clienteId){ alert("Escolha o cliente primeiro — a lista mostra os trabalhos dessa marca."); return; }
   const id = await nftEscolher("Vincular a qual trabalho?", nftItensTrabalho(clienteId, null),
-    { atual: nftFormTrabalhoId, vazio: "Todos os trabalhos dessa marca já têm nota fiscal (ou ainda não há trabalhos).", texto: "Trabalhos dessa marca que ainda não têm nota fiscal, inclusive concluídos e arquivados." });
+    { atual: nftFormTrabalhoId, vazio: "Nenhum trabalho dessa marca aguardando nota.", texto: "Trabalhos dessa marca com “Emite nota fiscal? Sim” e ainda sem nota (inclusive concluídos e arquivados)." });
   if (id === null) return;
   nftFormTrabalhoId = id || null;
   nftRenderVinculoForm();
@@ -106,7 +108,7 @@ async function nftFormEscolher(){
 function nftCelulaTrabalhoHtml(nf){
   const t = nf.trabalho_id ? ugcCache.find(x => x.id === nf.trabalho_id) : null;
   return t
-    ? `<span class="nft-celula"><button type="button" class="trab-link" data-nft="abrir-trabalho" data-trabalho="${t.id}">${trabEsc(nftNomeTrabalho(t))}</button><button type="button" class="nft-lapis" data-nft="lista-escolher" data-nf="${nf.id}" title="Trocar ou desvincular" aria-label="Trocar trabalho">✎</button></span>`
+    ? `<span class="nft-celula"><button type="button" class="trab-link" data-nft="abrir-trabalho" data-trabalho="${t.id}">${trabEsc(nftNomeTrabalho(t))}</button><button type="button" class="nft-lapis" data-nft="lista-escolher" data-nf="${nf.id}" title="Trocar de trabalho" aria-label="Trocar trabalho">✎</button><button type="button" class="trab-link" data-nft="lista-desvincular" data-nf="${nf.id}">Desvincular</button></span>`
     : `<button type="button" class="trab-botao-fino" data-nft="lista-escolher" data-nf="${nf.id}">🔗 Vincular</button>`;
 }
 async function nftListaEscolher(nfId){
@@ -114,7 +116,7 @@ async function nftListaEscolher(nfId){
   if (!nf) return;
   if (!nf.cliente_id){ alert("Essa nota não tem cliente. Os trabalhos aparecem por marca — fale comigo se precisar vincular uma nota sem cliente."); return; }
   const id = await nftEscolher(`Vincular a NF ${nf.numero || ""} a qual trabalho?`, nftItensTrabalho(nf.cliente_id, nf.id),
-    { atual: nf.trabalho_id, vazio: "Todos os trabalhos dessa marca já têm nota fiscal (ou ainda não há trabalhos).", texto: "Trabalhos dessa marca que ainda não têm nota fiscal." });
+    { atual: nf.trabalho_id, vazio: "Nenhum trabalho dessa marca aguardando nota.", texto: "Trabalhos dessa marca com “Emite nota fiscal? Sim” e ainda sem nota." });
   if (id === null) return;
   await nftVincular(nfId, id || null);
 }
@@ -129,7 +131,7 @@ async function nftVincular(nfId, trabalhoId){
   if (antigo) await atualizarTrabalhoUgc(antigo.id, { nota_fiscal_id: null });
   if (trabalhoId){
     const t = ugcCache.find(x => x.id === trabalhoId);
-    if (t && t.nf_status !== "emitida") await atualizarTrabalhoUgc(trabalhoId, { nf_status: "emitida" });
+    if (t && t.emite_nf !== true) await atualizarTrabalhoUgc(trabalhoId, { emite_nf: true });
   }
   renderizarNotasFiscais();
   renderizarUgcCreator();
@@ -172,21 +174,23 @@ function nftSecaoNotasHtml(t){
   const notas = nftNotasDoTrabalho(t);
   return `
     <div class="trab-secao"><h3>🧾 Notas fiscais</h3>
+      ${/* Estados: Emitida (tem nota) · Pendente (Sim, sem nota) · Sem nota fiscal (Não) · ainda não respondido */ ""}
       ${notas.map(n => `
         <div class="nft-doc">
-          <span><strong>NF ${trabEsc(n.numero || "s/ nº")}</strong> · ${n.data_emissao ? formatarDataCurta(n.data_emissao) : "—"} · <span class="dado-sensivel">${trabMoeda(n.valor)}</span></span>
+          <span><strong>Nota fiscal: emitida</strong> · nº ${trabEsc(n.numero || "s/ nº")} · ${n.data_emissao ? formatarDataCurta(n.data_emissao) : "—"} · <span class="dado-sensivel">${trabMoeda(n.valor)}</span></span>
           <span class="nft-vinculo-botoes">
             ${n.arquivo_url ? `<button type="button" class="trab-botao-fino" data-nft="ver-nota" data-nf="${n.id}">👁 Ver nota</button>` : `<span class="ugc-nota-mini">sem arquivo</span>`}
-            <button type="button" class="trab-link" data-nft="desvincular-nota" data-nf="${n.id}">desvincular</button>
+            <button type="button" class="trab-link" data-nft="desvincular-nota" data-nf="${n.id}">Desvincular</button>
           </span>
-        </div>`).join("") || (t.nf_status === "sem_emissao"
-          ? `<p class="ugc-nota-mini">Marcado como <strong>sem emissão de NF</strong>. <button type="button" class="trab-link" data-acao="ugc-nf-refazer" data-id="${t.id}">desfazer</button></p>`
-          : `<p class="ugc-nota-mini">Nenhuma nota vinculada a esse trabalho.</p>`)}
-      ${notas.length ? "" : `
+        </div>`).join("") || (t.emite_nf === false
+          ? `<p class="ugc-nota-mini"><strong>Sem nota fiscal</strong> (marcado "Não" — muda em Editar ou <button type="button" class="trab-link" data-nft="emite-sim">marcar Sim</button>).</p>`
+          : t.emite_nf === true
+            ? `<p><span class="trab-tag forte">Nota fiscal: pendente</span> <span class="ugc-nota-mini">(emite nota, mas ainda não tem nenhuma vinculada)</span></p>`
+            : `<p class="ugc-nota-mini"><strong>Emite nota fiscal?</strong> ainda não marcado — <button type="button" class="trab-chip" data-nft="emite-sim">Sim</button> <button type="button" class="trab-chip" data-nft="emite-nao">Não</button></p>`)}
+      ${notas.length || t.emite_nf !== true ? "" : `
       <div class="nft-acoes">
         <button type="button" class="trab-botao-fino" data-nft="vincular-existente">🔗 Vincular nota que já existe</button>
         <button type="button" class="trab-botao-fino" data-nft="subir-nova">📎 Subir nova nota</button>
-        ${t.nf_status !== "sem_emissao" ? `<button type="button" class="trab-link" data-acao="ugc-nf-sem-emissao" data-id="${t.id}">Sem emissão de NF</button>` : ""}
       </div>`}
       <div class="nft-nova oculto" id="nftNovaNota">
         <div class="ugc-form-grade" style="margin-top:8px">
@@ -227,7 +231,7 @@ async function nftSalvarNotaNova(t, botao){
   const { data: inserido, error } = await Auth.client.from("painel_notas_fiscais").insert(dados).select();
   if (error || !inserido){ botao.disabled = false; botao.textContent = "Salvar nota"; alert("Não deu pra salvar a nota agora: " + (error?.message || "")); return; }
   notasFiscaisCache = notasFiscaisCache.concat(inserido);
-  if (t.nf_status !== "emitida") await atualizarTrabalhoUgc(t.id, { nf_status: "emitida" });
+  if (t.emite_nf !== true) await atualizarTrabalhoUgc(t.id, { emite_nf: true });
   renderizarNotasFiscais();
   renderizarUgcCreator();
 }
@@ -258,6 +262,8 @@ function nftLigarEventosJanela(caixa, t){
     if (acao === "ver-nota"){ const n = notasFiscaisCache.find(x => x.id === b.dataset.nf); if (n && n.arquivo_url) abrirArquivoJuridico(n.arquivo_url); }
     if (acao === "desvincular-nota"){ if (confirm("Desvincular essa nota deste trabalho? Ela continua em Administrativo → Notas Fiscais.")) await nftVincular(b.dataset.nf, null); }
     if (acao === "vincular-existente") await nftVincularExistente(t);
+    if (acao === "emite-sim") await atualizarTrabalhoUgc(t.id, { emite_nf: true });
+    if (acao === "emite-nao") await atualizarTrabalhoUgc(t.id, { emite_nf: false });
     if (acao === "subir-nova"){ const f = document.getElementById("nftNovaNota"); f.classList.toggle("oculto"); if (!f.classList.contains("oculto")) document.getElementById("nftNovaNumero").focus(); }
     if (acao === "nova-cancelar") document.getElementById("nftNovaNota").classList.add("oculto");
     if (acao === "nova-salvar") await nftSalvarNotaNova(t, b);
@@ -327,6 +333,7 @@ function configurarEventosNfTrabalhos(){
     const b = e.target.closest("[data-nft]");
     if (!b) return;
     if (b.dataset.nft === "lista-escolher") nftListaEscolher(b.dataset.nf);
+    if (b.dataset.nft === "lista-desvincular" && confirm("Desvincular essa nota do trabalho? O trabalho volta a aparecer como aguardando nota.")) nftVincular(b.dataset.nf, null);
     if (b.dataset.nft === "abrir-trabalho") irParaTrabalhoUgc(b.dataset.trabalho);
   });
 }

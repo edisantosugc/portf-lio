@@ -69,7 +69,7 @@ const trabEstado = {
 let trabFormatosCache = null; // [{ id, nome, ordem }]
 
 function trabFiltrosVazios(){
-  return { busca: "", tipo: "todos", etapas: new Set(), entregas: new Set(), pags: new Set(), ordem: null, arquivados: false };
+  return { busca: "", tipo: "todos", etapas: new Set(), entregas: new Set(), pags: new Set(), ordem: null, arquivados: false, aguardandoNf: false };
 }
 trabEstado.filtros = trabFiltrosVazios();
 
@@ -261,8 +261,10 @@ const TRAB_FAIXAS_ENTREGA = [
 ];
 function trabFiltrosLigados(){
   const f = trabEstado.filtros;
-  return !!(f.busca || f.tipo !== "todos" || f.etapas.size || f.entregas.size || f.pags.size || f.ordem || f.arquivados);
+  return !!(f.busca || f.tipo !== "todos" || f.etapas.size || f.entregas.size || f.pags.size || f.ordem || f.arquivados || f.aguardandoNf);
 }
+// "Emite nota fiscal? Sim" e ainda sem nota vinculada (js/nf-trabalhos.js)
+function trabAguardandoNf(t){ return t.emite_nf === true && !nftNotasDoTrabalho(t).length; }
 function trabEhSoPendentes(){
   const f = trabEstado.filtros;
   return f.pags.size === 2 && f.pags.has("pendente") && f.pags.has("parcial") && f.ordem === "vence";
@@ -278,7 +280,8 @@ function trabListaFiltrada(){
       (f.tipo === "todos" || trabTipo(t) === f.tipo) &&
       (!f.etapas.size || f.etapas.has(etapa)) &&
       (!f.entregas.size || f.entregas.has(trabPrazo(t).faixa)) &&
-      (!f.pags.size || f.pags.has(trabSituacao(t)));
+      (!f.pags.size || f.pags.has(trabSituacao(t))) &&
+      (!f.aguardandoNf || trabAguardandoNf(t)); // atalho "Aguardando nota fiscal"
   });
   const venc = t => (trabSituacao(t) === "pago" || !t.data_pagamento_prevista) ? Infinity : trabDataISO(t.data_pagamento_prevista).getTime();
   if (f.ordem === "valor_desc") lista.sort((a, b) => (Number(b.valor) || 0) - (Number(a.valor) || 0));
@@ -314,6 +317,15 @@ function trabRenderLista(){
   document.getElementById("trabBusca").classList.toggle("ligado", !!f.busca);
 
   document.getElementById("trabBtnPendentes").classList.toggle("ativo", trabEhSoPendentes());
+  document.getElementById("trabBtnAguardandoNf").classList.toggle("ativo", !!f.aguardandoNf);
+  // Trabalhos que ainda não responderam "Emite nota fiscal?" (os que já existiam): card pra marcar
+  const semResposta = ugcCache.filter(t => t.emite_nf == null && trabEtapa(t) !== "arquivado");
+  document.getElementById("trabNfSemResposta").innerHTML = semResposta.length ? `
+    <div class="trab-card-nf">
+      <h3>Emite nota fiscal? Marque os trabalhos que já existiam</h3>
+      <p class="ugc-nota-mini">Os que já tinham nota ficaram com "Sim" sozinhos. Este aviso some quando todos estiverem marcados.</p>
+      ${semResposta.map(t => `<div class="trab-card-nf-linha"><span class="trab-card-nf-marca">${trabMarcaTrabalhoHtml(t)}</span><span class="trab-card-nf-info">${trabEsc(t.tipo_trabalho || "—")}</span><span class="trab-card-nf-info">${TRAB_ETAPAS[trabEtapa(t)].nome}</span><span class="trab-card-nf-info dado-sensivel">${trabMoeda(t.valor)}</span><span class="trab-card-nf-botoes"><button type="button" class="trab-chip" data-emite="sim" data-id="${t.id}">Sim</button><button type="button" class="trab-chip" data-emite="nao" data-id="${t.id}">Não</button></span></div>`).join("")}
+    </div>` : "";
   const bArq = document.getElementById("trabBtnArquivados");
   bArq.classList.toggle("ativo", f.arquivados);
   bArq.textContent = f.arquivados ? "Esconder arquivados" : "Mostrar arquivados";
@@ -675,7 +687,8 @@ function trabAbrirForm(id){
     contratoNovo: null,      // arquivo escolhido agora (sobe pro Storage só ao salvar)
     contratoRemover: false,  // clicou em "Remover" (só apaga o vínculo ao salvar)
     formatos: new Set(t && Array.isArray(t.formatos) ? t.formatos : []),
-    situacao: t ? trabSituacao(t) : "pendente"
+    situacao: t ? trabSituacao(t) : "pendente",
+    emiteNf: t ? (t.emite_nf === true ? "sim" : t.emite_nf === false ? "nao" : null) : null
   };
   document.getElementById("trabJanela").classList.remove("oculto");
   trabRenderForm(t);
@@ -778,6 +791,11 @@ function trabRenderForm(t){
         <div class="ugc-campo largo">
           <label>Situação</label>
           ${trabToggleHtml("trabFormSituacao", TRAB_SITUACOES, fm.situacao)}
+        </div>
+        <div class="ugc-campo largo">
+          <label>Emite nota fiscal?</label>
+          ${trabToggleHtml("trabFormEmiteNf", [["sim", "Sim"], ["nao", "Não"]], fm.emiteNf)}
+          <p class="ugc-nota-mini">"Sim" faz o trabalho aparecer na lista de vínculo quando você cadastrar a nota em Administrativo → Notas Fiscais.</p>
         </div>
         <div class="ugc-campo${fm.situacao === "parcial" || (t && t.data_pago_parcial) ? "" : " oculto"}" id="trabFormDataParcialWrap">
           <label>Recebi os primeiros 50% em</label>
@@ -898,6 +916,7 @@ function trabLigarEventosForm(caixa, t){
     trabPreencherEtapasForm(document.getElementById("trabFormEtapa")?.value);
   });
   toggle("trabFormPlataforma", (v) => { fm.plataforma = v; });
+  toggle("trabFormEmiteNf", (v) => { fm.emiteNf = v; });
   toggle("trabFormPublicacao", (v) => { fm.publicacao = v; });
   toggle("trabFormCollab", (v) => { fm.collab = v === "sim"; mostrar(".trab-bloco-collab", fm.tipo === "influ" && fm.collab); });
   toggle("ugcOrigemToggle", (v) => { fm.origem = v; document.getElementById("trabFormPlataformaOrigemWrap").classList.toggle("oculto", v !== "Plataforma"); });
@@ -1003,6 +1022,7 @@ function trabLerForm(){
     pagamento_condicao_outro: condicao === "outro" ? (val("trabFormCondicaoOutro") || null) : null,
     data_pagamento_prevista: val("ugcCampoDataPagamento") || null,
     contrato_ativo: fm.contrato,
+    emite_nf: fm.emiteNf === "sim" ? true : fm.emiteNf === "nao" ? false : null,
     trafego_pago_inicio: val("ugcCampoTrafegoInicio") || null,
     trafego_pago_fim: val("ugcCampoTrafegoFim") || null
   };
@@ -1594,6 +1614,15 @@ function configurarEventosTrabalhos(){
     else { f.pags = new Set(["pendente", "parcial"]); f.ordem = "vence"; }
     trabRenderLista();
   });
+  document.getElementById("trabBtnAguardandoNf").addEventListener("click", () => {
+    trabEstado.filtros.aguardandoNf = !trabEstado.filtros.aguardandoNf;
+    trabRenderLista();
+  });
+  // Card "Emite nota fiscal? Marque os trabalhos que já existiam": Sim/Não em cada um
+  document.getElementById("trabNfSemResposta").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-emite]");
+    if (b) atualizarTrabalhoUgc(b.dataset.id, { emite_nf: b.dataset.emite === "sim" });
+  });
   document.getElementById("trabBtnArquivados").addEventListener("click", () => {
     const f = trabEstado.filtros;
     f.arquivados = !f.arquivados;
@@ -1675,6 +1704,12 @@ function trabInjetarEstilos(){
   .trab-setas button:disabled{ opacity:.3; cursor:default; }
 
   /* Lista */
+  .trab-card-nf{ border:1px solid #C9A66B; background:#FFF8E8; border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+  .trab-card-nf h3{ font-family:'Fraunces', serif; font-size:1rem; color:#6b5326; margin:0 0 2px; }
+  .trab-card-nf-linha{ display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) 120px 80px auto; gap:10px; align-items:center; padding:8px 0; border-top:1px solid #EAD9B5; font-size:.84rem; }
+  .trab-card-nf-info{ color:var(--texto-suave); font-size:.8rem; }
+  .trab-card-nf-botoes{ display:flex; gap:6px; }
+  @media (max-width:760px){ .trab-card-nf-linha{ grid-template-columns:minmax(0,1fr) auto; } .trab-card-nf-linha .trab-card-nf-info{ display:none; } }
   .trab-resumo{ font-size:.84rem; color:var(--texto-suave); margin:0 0 10px; }
   .trab-resumo strong{ color:#1A1A1A; }
   .trab-lista{ border:1px solid var(--borda); border-radius:12px; background:var(--branco); }
