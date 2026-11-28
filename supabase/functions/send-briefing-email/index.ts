@@ -16,6 +16,10 @@
 // em destaque verde, as outras apagadas) — em vez da tabela crua de antes.
 // A estrutura de SECOES abaixo é uma cópia da ETAPAS do formulário
 // (formularioadmin/index.html); se uma pergunta mudar lá, muda aqui também.
+//
+// ACENTOS: publique SEMPRE a cópia "só ASCII" gerada pelo script
+// supabase/gerar_copia_ascii.py (acentos e emojis viram \uXXXX), pra colagem
+// nenhuma estragar o e-mail. Corpo aceita "teste: true" ("[TESTE]" no assunto).
 
 const SCHED_SECRET = Deno.env.get("SCHED_SECRET") ?? "";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
@@ -277,7 +281,8 @@ function renderCampo(campo: Campo, respostas: Respostas): string {
 }
 
 function renderPagina(nome: string, contato: string, respostas: Respostas): string {
-  const secoes = Number(respostas.versao_formulario) === 2 ? SECOES_V2 : SECOES;
+  const v2 = Number(respostas.versao_formulario) === 2;
+  const secoes = v2 ? SECOES_V2 : SECOES;
   const secoesHtml = secoes.map(secao => {
     const camposHtml = secao.campos.map(c => renderCampo(c, respostas)).join("");
     if (!camposHtml.trim()) return ""; // seção inteira sem resposta (rede de segurança)
@@ -288,14 +293,14 @@ function renderPagina(nome: string, contato: string, respostas: Respostas): stri
   }).join("");
 
   return `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
 <body style="margin:0;padding:0;background:#eef0f8;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef0f8;">
     <tr><td align="center" style="padding:28px 12px 48px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border:1px solid ${COR_LINHA};border-radius:14px;">
         <tr><td style="padding:20px 22px 18px;">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-            <td valign="middle" style="padding-right:12px;"><span style="display:inline-block;background:#f0f0f4;color:#6b6b7b;font-size:10px;font-weight:700;letter-spacing:.06em;border-radius:20px;padding:4px 10px;font-family:Arial,Helvetica,sans-serif;">BRIEFING</span></td>
+            <td valign="middle" style="padding-right:12px;"><span style="display:inline-block;background:#f0f0f4;color:#6b6b7b;font-size:10px;font-weight:700;letter-spacing:.06em;border-radius:20px;padding:4px 10px;font-family:Arial,Helvetica,sans-serif;">${v2 ? "INTERESSE NO APP" : "BRIEFING"}</span></td>
             <td valign="middle" style="font-family:Arial,Helvetica,sans-serif;">
               <div style="font-size:14px;font-weight:700;text-transform:uppercase;color:${COR_TEXTO};">${escapeHtml(nome || "")}</div>
               <div style="font-size:12px;color:#6b6b7b;margin-top:2px;">${escapeHtml(contato || "")}</div>
@@ -314,14 +319,14 @@ function renderPagina(nome: string, contato: string, respostas: Respostas): stri
 
 Deno.serve(async (req: Request) => {
   const respostaJson = (corpo: unknown, status = 200) =>
-    new Response(JSON.stringify(corpo), { status, headers: { "Content-Type": "application/json" } });
+    new Response(JSON.stringify(corpo), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 
   const chaveRecebida = req.headers.get("x-sched-key") ?? "";
   if (!SCHED_SECRET || chaveRecebida !== SCHED_SECRET) {
     return respostaJson({ error: "Não autorizado." }, 401);
   }
 
-  let corpoRequisicao: { nome?: string; contato?: string; respostas?: Record<string, string> } = {};
+  let corpoRequisicao: { nome?: string; contato?: string; respostas?: Record<string, string>; teste?: boolean } = {};
   try {
     corpoRequisicao = await req.json();
   } catch (_erro) {
@@ -330,18 +335,22 @@ Deno.serve(async (req: Request) => {
 
   const { nome, contato, respostas } = corpoRequisicao;
   const html = renderPagina(nome ?? "", contato ?? "", respostas ?? {});
+  // Formulário novo (versão 2) é o de interesse no app; o antigo era briefing.
+  const v2 = Number((respostas ?? {}).versao_formulario) === 2;
+  const assunto = (corpoRequisicao.teste ? "[TESTE] " : "")
+    + (v2 ? `📲 Novo interesse no app: ${nome || "alguém"}` : `📝 Novo briefing: ${nome || "alguém"}`);
 
   try {
     const respostaResend = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${RESEND_API_KEY}`,
-        "Content-Type": "application/json",
+        "Content-Type": "application/json; charset=utf-8",
       },
       body: JSON.stringify({
         from: "Briefing do Painel <onboarding@resend.dev>",
         to: [EMAIL_DESTINO],
-        subject: `Novo briefing: ${nome ?? "alguém"}`,
+        subject: assunto,
         html,
       }),
     });

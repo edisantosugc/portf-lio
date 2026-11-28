@@ -34,6 +34,10 @@ const EMAIL_PERMITIDO = "edilainesantosugc@gmail.com";
 // Pra onde a marca cai quando responde o e-mail (não é o endereço técnico de envio).
 const EMAIL_RESPOSTA = "edilainesantosugc@gmail.com";
 
+// ACENTOS: publique SEMPRE a cópia "só ASCII" gerada pelo script
+// supabase/gerar_copia_ascii.py (acentos e emojis viram \uXXXX), pra colagem
+// nenhuma estragar o e-mail.
+
 // Domínio edilainesantos.com verificado no Resend em 20/09/2026 — pode mandar pra
 // qualquer marca, não só pra ela mesma.
 const REMETENTE = "Edilaine Santos <contato@edilainesantos.com>";
@@ -43,6 +47,17 @@ const ESPERA_ENTRE_ENVIOS_MS = 200; // ~5 por segundo, ritmo seguro do Resend
 
 function trocarVariaveis(texto: string, nome: string, marca: string){
   return (texto || "").replaceAll("{{nome}}", nome || "").replaceAll("{{marca}}", marca || "");
+}
+
+// O painel manda só um pedaço de HTML (sem <head>). Embrulha num documento
+// completo com charset UTF-8 pra acentos e emojis chegarem certos em qualquer
+// leitor de e-mail. Se já vier com <meta charset>, deixa como está.
+function documentoUtf8(html: string){
+  const h = html || "";
+  if (/<meta[^>]+charset/i.test(h)) return h;
+  if (/<head[^>]*>/i.test(h)) return h.replace(/<head([^>]*)>/i, '<head$1><meta charset="utf-8">');
+  if (/<html[^>]*>/i.test(h)) return h.replace(/<html([^>]*)>/i, '<html$1><head><meta charset="utf-8"></head>');
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>${h}</body></html>`;
 }
 
 function esperar(ms: number){
@@ -124,14 +139,14 @@ Deno.serve(async (req: Request) => {
     }
 
     const assuntoFinal = trocarVariaveis(assunto, destinatario.nome ?? "", destinatario.marca ?? "");
-    const htmlFinal = trocarVariaveis(html, destinatario.nome ?? "", destinatario.marca ?? "");
+    const htmlFinal = documentoUtf8(trocarVariaveis(html, destinatario.nome ?? "", destinatario.marca ?? ""));
 
     try {
       const resposta = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${RESEND_API_KEY}`,
-          "Content-Type": "application/json",
+          "Content-Type": "application/json; charset=utf-8",
         },
         body: JSON.stringify({
           from: REMETENTE,
