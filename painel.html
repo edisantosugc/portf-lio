@@ -4431,6 +4431,11 @@
         <input type="text" id="clienteCampoCnpj" placeholder="00.000.000/0000-00">
       </div>
       <div class="ugc-campo largo">
+        <label>Cartão CNPJ</label>
+        <div id="clienteCartaoCnpj"></div>
+        <input type="file" id="clienteCartaoCnpjInput" accept="application/pdf,image/*" class="oculto">
+      </div>
+      <div class="ugc-campo largo">
         <label>Nicho</label>
         <select id="clienteCampoNicho">
           <option value="">Selecione o nicho</option>
@@ -7042,6 +7047,7 @@ LEGENDA: ..."></textarea>
             <div class="ugc-campo"><label>Número da NF</label><input type="text" id="nfCampoNumero" placeholder="Ex: 000123"></div>
             <div class="ugc-campo"><label>Cliente</label><select id="nfCampoCliente" class="dado-sensivel"></select></div>
             <div class="ugc-campo"><label>Valor</label><input type="text" inputmode="decimal" id="nfCampoValor" class="dado-sensivel" placeholder="Valor R$"></div>
+            <div class="ugc-campo largo"><label>Vincular a um trabalho <span style="font-weight:400">(opcional)</span></label><div id="nfCampoTrabalhoWrap"></div></div>
           </div>
           <div class="doc-avulso-form-novo" style="margin-top:14px;">
             <label class="btn-fantasma" for="nfCampoArquivo" style="cursor:pointer;">📎 Anexar PDF da NF</label>
@@ -7076,7 +7082,7 @@ LEGENDA: ..."></textarea>
                 <tr id="nfTabelaCabecalho">
                   <th data-nfordenar="data" style="cursor:pointer; user-select:none;">Data<span class="nf-seta-ordenar"></span></th>
                   <th data-nfordenar="numero" style="cursor:pointer; user-select:none;">Número<span class="nf-seta-ordenar"></span></th>
-                  <th>Cliente</th><th>Valor</th><th>Anexo</th><th></th>
+                  <th>Cliente</th><th>Trabalho</th><th>Valor</th><th>Anexo</th><th></th>
                 </tr>
               </thead>
               <tbody id="nfTabelaCorpo"></tbody>
@@ -7132,7 +7138,8 @@ LEGENDA: ..."></textarea>
 <script src="js/auto-update.js"></script>
 <script src="js/pull-refresh.js"></script>
 <!-- Aba Trabalhos: precisa vir ANTES do script principal (o painel chama funções daqui) -->
-<script src="js/trabalhos.js?v=20261128n"></script>
+<script src="js/trabalhos.js?v=20261128p"></script>
+<script src="js/nf-trabalhos.js?v=20261128b"></script>
 <script src="js/roteiro-blocos.js?v=20261128d"></script>
 <script>
   /* =========================================================================
@@ -10087,6 +10094,7 @@ Me entregue como CSV (separado por vírgula), pronto pra eu baixar.`;
     // ---------- Trabalhos (antiga UGC Creator) — ver js/trabalhos.js ----------
     configurarEventosTrabalhos();
     configurarEventosRoteiroBlocos(); // Roteiros em blocos — ver js/roteiro-blocos.js
+    configurarEventosNfTrabalhos();   // Notas fiscais ligadas aos trabalhos — ver js/nf-trabalhos.js
     // Seletor de cliente com a bolinha da logo também na Nota Fiscal e nos Roteiros
     trabMelhorarSelectCliente(document.getElementById("nfCampoCliente"), {});
     trabMelhorarSelectCliente(document.getElementById("roteiroCampoCliente"), {
@@ -20761,6 +20769,7 @@ ${corpo}
     document.getElementById("clienteModalSalvar").textContent = cliente ? "Salvar alterações" : "Criar Cliente";
     document.getElementById("clienteCampoMarca").value = cliente ? cliente.nome_marca : "";
     trabLogoClientePreencher(cliente); // logo da marca (js/trabalhos.js)
+    nftCartaoPreencher(cliente);       // cartão CNPJ (js/nf-trabalhos.js)
     document.getElementById("clienteCampoRazaoSocial").value = cliente ? (cliente.razao_social || "") : "";
     document.getElementById("clienteCampoCnpj").value = cliente ? (cliente.cnpj || "") : "";
     document.getElementById("clienteCampoNicho").value = cliente ? (cliente.nicho || "") : "";
@@ -20885,7 +20894,8 @@ ${corpo}
       contato_nome: document.getElementById("clienteCampoContatoNome").value.trim() || null,
       contato_email: document.getElementById("clienteCampoContatoEmail").value.trim() || null,
       contato_telefone: document.getElementById("clienteCampoContatoTelefone").value.trim() || null,
-      logo_url: trabLogoClienteValor() // bolinha com a logo (js/trabalhos.js)
+      logo_url: trabLogoClienteValor(), // bolinha com a logo (js/trabalhos.js)
+      ...nftCartaoValor()               // cartão CNPJ (js/nf-trabalhos.js)
     };
 
     // Depois de salvar: atualiza as logos/nomes em todo lugar que mostra a marca.
@@ -21875,6 +21885,7 @@ ${corpo}
             <td>${formatarDataCurta(nf.data_emissao)}</td>
             <td>${nf.numero ? igEscaparHtml(nf.numero) : "-"}</td>
             <td class="dado-sensivel">${clientesCache.find(c => c.id === nf.cliente_id)?.nome_marca || "-"}</td>
+            <td>${nftCelulaTrabalhoHtml(nf)}</td>
             <td class="dado-sensivel">${formatarMoeda(Number(nf.valor || 0))}</td>
             <td>${nf.arquivo_url
               ? `<a href="#" data-acao="nf-abrir" data-caminho="${nf.arquivo_url}">👁 Ver Nota Fiscal</a>`
@@ -21882,7 +21893,7 @@ ${corpo}
             <td style="text-align:right;"><button type="button" class="ugc-btn-icone perigo" data-acao="nf-remover" data-id="${nf.id}" aria-label="Remover nota fiscal">&times;</button></td>
           </tr>
         `).join("")
-      : `<tr><td colspan="6" class="ugc-vazio">${(nfFiltroClienteId || nfFiltroMes) ? "Nenhuma nota fiscal encontrada com esse filtro." : `Nenhuma nota fiscal em ${nfAnoSelecionado} ainda.`}</td></tr>`;
+      : `<tr><td colspan="7" class="ugc-vazio">${(nfFiltroClienteId || nfFiltroMes) ? "Nenhuma nota fiscal encontrada com esse filtro." : `Nenhuma nota fiscal em ${nfAnoSelecionado} ainda.`}</td></tr>`;
 
     corpo.querySelectorAll("[data-acao='nf-abrir']").forEach(a => {
       a.addEventListener("click", (e) => { e.preventDefault(); abrirArquivoJuridico(a.dataset.caminho); });
@@ -21917,7 +21928,8 @@ ${corpo}
       cliente_id: clienteId,
       valor: isNaN(valor) ? null : valor,
       arquivo_url: enviado?.url || null,
-      arquivo_nome: enviado?.nome || null
+      arquivo_nome: enviado?.nome || null,
+      trabalho_id: nftFormTrabalhoId || null // "Vincular a um trabalho" (js/nf-trabalhos.js)
     };
 
     const { data: inserido, error } = await Auth.client.from("painel_notas_fiscais").insert(dados).select();
@@ -21934,6 +21946,14 @@ ${corpo}
     document.getElementById("nfCampoValor").value = "";
     arquivoInput.value = "";
     document.getElementById("nfArquivoNomeSelecionado").textContent = "";
+    const trabalhoVinculado = nftFormTrabalhoId;
+    nftFormTrabalhoId = null;
+    nftRenderVinculoForm();
+    if (trabalhoVinculado){
+      const t = ugcCache.find(x => x.id === trabalhoVinculado);
+      if (t && t.nf_status !== "emitida") await atualizarTrabalhoUgc(trabalhoVinculado, { nf_status: "emitida" });
+      renderizarUgcCreator();
+    }
     renderizarNotasFiscais();
   }
 

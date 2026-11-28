@@ -426,13 +426,7 @@ function trabRenderJanela(){
   linha("Valor", `<span class="dado-sensivel">${trabMoeda(t.valor)}</span>`);
   linha("Origem do lead", trabEsc(t.origem === "Plataforma" ? `Plataforma${t.origem_plataforma ? " · " + t.origem_plataforma : ""}` : (t.origem || "—")));
   if (t.data_fechamento) linha("Fechado em", trabDdmm(t.data_fechamento));
-  // Contrato: com arquivo → "Ver contrato"; ativo sem arquivo → "Anexar contrato" direto daqui.
-  if (t.contrato_ativo || t.contrato_arquivo_url){
-    // Tudo numa linha com alinhamento no meio: "Ativo → [botão]" (a seta fica centralizada na altura)
-    linha("Contrato", `<span class="trab-contrato-linha">${t.contrato_ativo ? "Ativo" : "Não ativo"}<span class="trab-contrato-seta" aria-hidden="true">→</span>${t.contrato_arquivo_url
-      ? `<button type="button" class="trab-botao-fino" data-trab-ver-contrato="${t.id}">👁 Ver contrato</button>`
-      : `<button type="button" class="trab-botao-fino" data-trab-anexar-contrato>📎 Anexar contrato</button><input type="file" accept="application/pdf,image/*" class="oculto" data-ugc-contrato-input="${t.id}">`}</span>`);
-  }
+  // Contrato agora tem seção própria na "pasta completa" (nftSecaoContratoHtml, js/nf-trabalhos.js)
   if (t.trafego_pago_fim) linha("Tráfego pago", `${t.trafego_pago_inicio ? trabDdmm(t.trafego_pago_inicio) + " até " : "até "}${trabDdmm(t.trafego_pago_fim)}`);
 
   const roteiroAprovado = t.roteiro_aprovado_marca_em
@@ -462,8 +456,12 @@ function trabRenderJanela(){
 
     <div class="trab-info">${linhas.join("")}</div>
 
-    ${trabSecaoPagamentoHtml(t)}
+    ${/* "Pasta completa": marca, contrato e notas fiscais (js/nf-trabalhos.js) */ ""}
+    ${nftSecaoMarcaHtml(t)}
+    ${nftSecaoContratoHtml(t)}
+    ${nftSecaoNotasHtml(t)}
     ${trabSecaoRoteirosHtml(t)}
+    ${trabSecaoPagamentoHtml(t)}
     ${trabSecaoEtapaHtml(t)}
 
     <div class="trab-gerenciar">
@@ -495,7 +493,6 @@ function trabSecaoPagamentoHtml(t){
         <button type="button" class="trab-chip${s === "pago" ? " ativo" : ""}" data-trab-pag="pago">Pago</button>
       </div>
       ${lanc}
-      ${renderNotaFiscalUgcHtml(t)}
     </div>`;
 }
 
@@ -586,6 +583,7 @@ function trabLigarEventosJanela(caixa, t){
   caixa.querySelectorAll("[data-ugc-roteiro]").forEach(area => area.addEventListener("blur", () => salvarRoteiroUgc(area.dataset.ugcRoteiro, area.value)));
   // Nota fiscal, contrato e briefing: mesmos botões de antes.
   reatarEventosLinhasUgc(caixa);
+  nftLigarEventosJanela(caixa, t); // marca, cartão CNPJ e notas fiscais (js/nf-trabalhos.js)
 }
 
 // Botões herdados (briefing, nota fiscal, contrato) — mesmos data-acao de antes.
