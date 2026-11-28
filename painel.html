@@ -5425,7 +5425,7 @@
 
         <div class="grade-negocio" style="margin-top: 20px;">
           <div class="cartao">
-            <h2>Investimentos UGC</h2>
+            <h2>Investimentos e custos UGC</h2>
             <p class="resumo-linha" id="totalInvestimentosUGC" style="margin-bottom: 14px;"></p>
             <div id="areaInvestimentosUGC"></div>
           </div>
@@ -7140,8 +7140,9 @@ LEGENDA: ..."></textarea>
 <script src="js/auto-update.js"></script>
 <script src="js/pull-refresh.js"></script>
 <!-- Aba Trabalhos: precisa vir ANTES do script principal (o painel chama funções daqui) -->
-<script src="js/trabalhos.js?v=20261128q"></script>
+<script src="js/trabalhos.js?v=20261128r"></script>
 <script src="js/nf-trabalhos.js?v=20261128d"></script>
+<script src="js/custos-trabalho.js?v=20261128b"></script>
 <script src="js/roteiro-blocos.js?v=20261128d"></script>
 <script>
   /* =========================================================================
@@ -8118,6 +8119,14 @@ Me entregue como CSV (separado por vírgula), pronto pra eu baixar.`;
         renderizarNotasFiscais();
       } catch (erroNotasFiscais) {
         console.error("Erro ao carregar/renderizar Notas Fiscais:", erroNotasFiscais);
+      }
+      try {
+        // Custos do trabalho (js/custos-trabalho.js). Isolado: se a tabela faltar, só não mostra custos.
+        await comRetry(() => ctbCarregar());
+        renderizarUgcCreator();
+        renderizarTudoNegocio();
+      } catch (erroCustos) {
+        console.error("Erro ao carregar custos dos trabalhos:", erroCustos);
       }
       try {
         // Isolado do carregamento principal: mesma lógica acima, pro seletor "Em quais
@@ -15475,6 +15484,9 @@ ${MODELO_PROPOSTA_HTML}`;
         alternarRecebidoNegocio(id);
       });
     });
+    container.querySelectorAll("[data-ctb-abrir-trabalho]").forEach(btn => {
+      btn.addEventListener("click", () => ctbAbrirTrabalhoDoFinanceiro(btn.dataset.ctbAbrirTrabalho));
+    });
   }
 
   function renderizarNegocioGeral(){
@@ -15533,19 +15545,25 @@ ${MODELO_PROPOSTA_HTML}`;
         alternarRecebidoNegocio(id);
       });
     });
+    container.querySelectorAll("[data-ctb-abrir-trabalho]").forEach(btn => {
+      btn.addEventListener("click", () => ctbAbrirTrabalhoDoFinanceiro(btn.dataset.ctbAbrirTrabalho));
+    });
   }
 
   // Linha usada tanto na lista mensal quanto na lista de cada ano expandido (Finanças UGC)
   function linhaNegocioHtml(n){
     const pendente = n.tipo === "ganho" && !n.recebido;
+    // Custo de trabalho (js/custos-trabalho.js): etiqueta + atalho pro trabalho; apaga/edita só pelo trabalho
+    const custo = ctbLinhaFinanceiroExtra(n);
     return `
       <div class="linha-negocio ${pendente ? "pendente" : ""}" data-id="${n.id}">
         <span class="linha-negocio-data">${formatarDataCurta(n.data)}</span>
-        <span class="linha-negocio-descricao dado-sensivel">${igEscaparHtml(n.descricao)}</span>
+        <span class="linha-negocio-descricao dado-sensivel">${igEscaparHtml(n.descricao)}${custo.detalhe}</span>
+        ${custo.etiqueta}
         ${pendente ? `<span class="selo-pendente-recebimento">${n.data_prevista_recebimento ? "Previsto p/ " + formatarDataCurta(n.data_prevista_recebimento) : "Pendente"}</span>` : ""}
         <span class="linha-negocio-valor ${n.tipo} dado-sensivel">${formatarMoeda(n.valor)}</span>
         ${n.tipo === "ganho" ? `<button type="button" class="botao-recebido-toggle ${n.recebido ? "recebido" : ""}" data-acao="alternar-recebido" aria-label="Marcar como recebido">&#10003;</button>` : ""}
-        <button type="button" class="lancamento-excluir" data-acao="excluir-negocio" aria-label="Excluir lançamento">&times;</button>
+        ${custo.etiqueta ? "" : `<button type="button" class="lancamento-excluir" data-acao="excluir-negocio" aria-label="Excluir lançamento">&times;</button>`}
       </div>
     `;
   }

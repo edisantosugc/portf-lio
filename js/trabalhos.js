@@ -347,6 +347,7 @@ function trabRenderLista(){
     ate3 ? `<strong>${ate3}</strong> ${ate3 === 1 ? "vence" : "vencem"} em até 3 dias` : "",
     comMarca ? `<strong>${comMarca}</strong> com a marca` : "",
     falta ? `falta receber <strong class="dado-sensivel">${trabMoeda(Math.round(falta * 100) / 100)}</strong>` : "",
+    ctbResumoListaHtml(lista),
     pagVencidos ? trabPlural(pagVencidos, "pagamento vencido", "pagamentos vencidos") : ""
   ].filter(Boolean).join(" · ");
 
@@ -359,7 +360,7 @@ function trabRenderLista(){
         <span class="c-tipo"><span class="trab-tipo">${trabTipo(t) === "influ" ? "INFLU" : "UGC"}</span></span>
         <span class="c-etapa">${trabEtapaPickerHtml(t, "lista")}${ajustes}</span>
         <span class="c-entrega">${trabPrazo(t).html}</span>
-        <span class="c-valor trab-valor dado-sensivel">${trabMoeda(t.valor)}</span>
+        <span class="c-valor trab-valor dado-sensivel">${ctbValorListaHtml(t)}</span>
         <span class="c-pag dado-sensivel">${trabPagamentoHtml(t)}</span>
         <span class="c-seta">›</span>
       </div>`;
@@ -473,6 +474,7 @@ function trabRenderJanela(){
     ${nftSecaoContratoHtml(t)}
     ${nftSecaoNotasHtml(t)}
     ${trabSecaoRoteirosHtml(t)}
+    ${ctbSecaoHtml(t) /* custos do trabalho (js/custos-trabalho.js) */}
     ${trabSecaoPagamentoHtml(t)}
     ${trabSecaoEtapaHtml(t)}
 
@@ -596,6 +598,7 @@ function trabLigarEventosJanela(caixa, t){
   // Nota fiscal, contrato e briefing: mesmos botões de antes.
   reatarEventosLinhasUgc(caixa);
   nftLigarEventosJanela(caixa, t); // marca, cartão CNPJ e notas fiscais (js/nf-trabalhos.js)
+  ctbLigarEventosJanela(caixa, t); // custos (js/custos-trabalho.js)
 }
 
 // Botões herdados (briefing, nota fiscal, contrato) — mesmos data-acao de antes.
@@ -1375,6 +1378,7 @@ async function removerTrabalhoUgc(id){
     const { error: erroNf } = await Auth.client.from("painel_notas_fiscais").delete().eq("id", item.nota_fiscal_id);
     if (!erroNf){ notasFiscaisCache = notasFiscaisCache.filter(n => n.id !== item.nota_fiscal_id); renderizarNotasFiscais(); }
   }
+  ctbAoRemoverTrabalho(id); // custos e saídas dos custos (o banco apaga junto)
   ugcCache = ugcCache.filter(t => t.id !== id);
   trabFecharJanela();
   renderizarUgcCreator();
@@ -1529,6 +1533,7 @@ function trabConfigurarLogoCliente(){
    ========================================================================= */
 function configurarEventosTrabalhos(){
   trabInjetarEstilos();
+  ctbInjetarEstilos();
   trabConfigurarLogoCliente();
 
   document.querySelectorAll("#trabVista button").forEach(b => b.addEventListener("click", () => {
@@ -1571,6 +1576,15 @@ function configurarEventosTrabalhos(){
     el.addEventListener("click", (e) => {
       const seta = e.target.closest("[data-trab-mover]");
       if (seta){ e.stopPropagation(); trabMover(seta.dataset.id, Number(seta.dataset.trabMover)); return; }
+      // Celular (sem mouse): tocar no valor mostra/esconde o lucro real em vez de abrir o trabalho
+      const val = e.target.closest("[data-ctb-dica]");
+      if (val && window.matchMedia("(hover: none)").matches){
+        e.stopPropagation();
+        const ja = val.classList.contains("mostrar");
+        el.querySelectorAll(".ctb-valor.mostrar").forEach(x => x.classList.remove("mostrar"));
+        if (!ja) val.classList.add("mostrar");
+        return;
+      }
       const alvo = e.target.closest("[data-trab-abrir]");
       if (alvo) trabAbrir(alvo.dataset.trabAbrir);
     });
