@@ -55,10 +55,48 @@ window.Auth = {
         window.location.href = "login.html";
         return null;
       }
+      Auth.iniciarRenovacaoAutomatica();
       return renovado.session.user;
     }
 
+    Auth.iniciarRenovacaoAutomatica();
     return data.session.user;
+  },
+
+  // Garante um login válido AGORA: se o token vence em menos de 5 min (ou já venceu),
+  // renova. Devolve true se está tudo certo pra salvar, false se precisa entrar de novo.
+  // forcar = true renova mesmo sem estar perto de vencer (usado depois de um "JWT expired").
+  async garantirSessao(forcar) {
+    try {
+      const { data } = await sb.auth.getSession();
+      if (!data.session) return false;
+      const expiraEm = data.session.expires_at ? data.session.expires_at * 1000 : 0;
+      if (!forcar && expiraEm && expiraEm > Date.now() + 5 * 60 * 1000) return true;
+      const { data: renovado, error } = await sb.auth.refreshSession();
+      return !error && !!(renovado && renovado.session);
+    } catch (e) {
+      console.error("Não deu pra renovar o login:", e);
+      return false;
+    }
+  },
+
+  // Erro de login vencido/inválido vindo do Supabase ("JWT expired", 401...)
+  ehErroDeSessao(erro) {
+    const texto = String((erro && (erro.message || erro.msg || erro.error_description)) || erro || "");
+    return /jwt|token.*(expir|inv[aá]lid)|not authenticated|401|refresh token/i.test(texto) || (erro && (erro.status === 401 || erro.code === "PGRST301"));
+  },
+
+  // Com o painel aberto muito tempo (ou o computador "dormindo"), o navegador às vezes não
+  // renova o login sozinho e o próximo salvar dava "JWT expired". Aqui: confere a cada
+  // 4 minutos e toda vez que a aba volta a ficar visível, e renova antes de vencer.
+  iniciarRenovacaoAutomatica() {
+    if (Auth._renovacaoLigada) return;
+    Auth._renovacaoLigada = true;
+    const conferir = () => { Auth.garantirSessao(false); };
+    setInterval(conferir, 4 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") conferir(); });
+    window.addEventListener("focus", conferir);
+    window.addEventListener("online", conferir);
   },
 
   // Encerra a sessão e volta para a tela de login

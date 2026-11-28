@@ -4408,6 +4408,17 @@
     <div class="cliente-modal-corpo">
       <span class="cliente-secao-rotulo">Dados corporativos</span>
       <div class="ugc-campo largo">
+        <label>Logo da marca</label>
+        <div class="cliente-logo-campo">
+          <span id="clienteLogoPrevia"></span>
+          <div class="cliente-logo-acoes">
+            <button type="button" class="btn-fantasma" id="clienteLogoBotao">Enviar logo (PNG ou JPG)</button>
+            <button type="button" class="btn-fantasma perigo oculto" id="clienteLogoTirar">Tirar logo</button>
+          </div>
+          <input type="file" id="clienteLogoInput" accept="image/png,image/jpeg" class="oculto">
+        </div>
+      </div>
+      <div class="ugc-campo largo">
         <label>Nome da Marca / Empresa *</label>
         <input type="text" id="clienteCampoMarca" placeholder="Ex: Nike, Avon, Salão da Juju">
       </div>
@@ -6143,7 +6154,7 @@
         <h2 id="roteiroFormTitulo">Novo roteiro</h2>
 
         <div class="ugc-form-grade">
-          <div class="ugc-campo largo"><label>Marca</label><input type="text" id="roteiroCampoMarca" placeholder="Ex: Kora Natural"></div>
+          <div class="ugc-campo largo"><label>Marca</label><select id="roteiroCampoCliente"></select><p class="ugc-nota-mini oculto" id="roteiroMarcaAntigaNota"></p></div>
           <div class="ugc-campo">
             <label>Status</label>
             <select id="roteiroCampoStatus">
@@ -6193,6 +6204,32 @@
         </div>
         <div class="ugc-campo largo" style="margin-bottom:14px;"><label>Categoria</label><input type="text" id="roteiroCampoCategoria" placeholder="Ex: Conteúdo pro perfil"></div>
 
+        <!-- Versão, histórico e link de gravação (js/roteiro-blocos.js) -->
+        <div class="rb-info" id="rbInfo"></div>
+
+        <!-- ===== Roteiro em BLOCOS (padrão dos roteiros de marca) ===== -->
+        <div id="rbAreaBlocos">
+          <div class="rb-cabecalho"><label>Roteiro</label><button type="button" class="btn-fantasma" id="rbBotaoColar">📋 Colar roteiro</button></div>
+          <div class="ugc-form-grade" style="margin-top:0;">
+            <div class="ugc-campo largo"><label>Título</label><input type="text" id="rbCampoTitulo" placeholder="Ex: O meu minuto de cuidado"></div>
+            <div class="ugc-campo largo"><label>Texto na tela inicial <span class="rb-opcional">(opcional)</span></label><input type="text" id="rbCampoTelaInicial" placeholder="Ex: Pele opaca? Calma que tem jeito"></div>
+          </div>
+          <div class="ugc-campo largo" style="margin:14px 0 6px;"><label>Blocos</label></div>
+          <div id="rbBlocosLista"></div>
+          <button type="button" class="rb-add-bloco" id="rbBotaoAddBloco">+ adicionar bloco</button>
+          <div class="ugc-campo largo" style="margin-top:14px;">
+            <label>Legenda <span class="rb-opcional">(opcional)</span></label>
+            <textarea id="rbCampoLegenda" rows="4" placeholder="Legenda do post, com as hashtags"></textarea>
+          </div>
+          <div class="rb-legenda-rodape">
+            <label><input type="checkbox" id="rbCampoMostrarLegenda"> Mostrar legenda pra marca <span class="ugc-nota-mini">(trabalhos de influenciadora)</span></label>
+            <button type="button" class="trab-botao-fino" id="rbBotaoCopiarLegenda">Copiar legenda</button>
+          </div>
+        </div>
+
+        <!-- ===== Roteiro ANTIGO (texto corrido ou importado de Word) — continua abrindo ===== -->
+        <div id="rbAreaAntigo" class="oculto">
+        <div class="rb-antigo-aviso"><span>Esse é um roteiro no formato antigo (texto corrido ou Word).</span><button type="button" class="trab-botao-fino" id="rbBotaoConverter">🧩 Converter para blocos</button></div>
         <div class="ugc-campo largo" style="margin-bottom:6px;"><label>Roteiro</label></div>
         <div class="roteiro-toolbar" id="roteiroToolbar">
           <button type="button" data-comando="bold"><b>B</b></button>
@@ -6204,16 +6241,17 @@
           <input type="color" id="roteiroCorMarcador" title="Marca-texto" value="#FFF176">
         </div>
         <div class="roteiro-editor" id="roteiroEditor" contenteditable="true" data-placeholder="Escreva seu roteiro aqui... gancho, desenvolvimento, CTA"></div>
-        <p class="roteiro-divisor-ou">— ou —</p>
-        <div class="zona-upload-roteiro" id="roteiroBotaoExcel">📎 Anexar arquivo em Word (.docx) com a tabela "Cena / Ação", "Narração" e "Observações"</div>
+        <!-- Importar de Word: desativado (os roteiros agora são em blocos). Fica escondido só pra
+             não quebrar quem ainda chama esses elementos. -->
+        <div class="zona-upload-roteiro oculto" id="roteiroBotaoExcel">📎 Anexar arquivo em Word (.docx)</div>
         <input type="file" id="roteiroInputWord" accept=".docx" class="oculto">
-        <p class="roteiro-campo-nota">Ao anexar, as cenas abaixo são geradas automaticamente a partir da tabela do Word.</p>
 
         <div class="roteiro-cenas-form oculto" id="roteiroCenasFormWrap">
-          <div class="ugc-campo largo" style="margin-bottom:6px;"><label>Cenas geradas</label></div>
+          <div class="ugc-campo largo" style="margin-bottom:6px;"><label>Cenas</label></div>
           <div id="roteiroCenasFormLista"></div>
           <button type="button" class="btn-fantasma" id="roteiroBotaoAddCena" style="margin-top:6px;">+ Adicionar cena manual</button>
         </div>
+        </div><!-- /rbAreaAntigo -->
 
         <div class="ugc-campo largo" style="margin:16px 0 6px;"><label>Moodboard geral</label></div>
         <div class="roteiro-moodboard-area" id="roteiroMoodboardArea">
@@ -6232,6 +6270,40 @@
           <div style="display:flex; gap:10px;">
             <button type="button" class="botao-add-tarefa" id="roteiroBotaoCancelar" style="background:var(--branco); color:var(--coral); border:1px solid var(--coral);">Cancelar</button>
             <button type="button" class="botao-add-tarefa" id="roteiroBotaoSalvar">Salvar roteiro</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Janela "Colar roteiro" (js/roteiro-blocos.js) -->
+      <div class="ugc-modal-overlay oculto" id="rbJanelaColar" role="dialog" aria-modal="true">
+        <div class="rb-janela">
+          <h2>Colar roteiro</h2>
+          <div id="rbColarPasso1">
+            <p class="ugc-nota-mini" style="margin-bottom:10px"><strong>Pode colar direto da página do seu roteiro</strong> (selecionar tudo + copiar) — eu separo os blocos sozinha. Ou use o formato abaixo: <strong>##</strong> começa um bloco novo; CENA e TELA são opcionais; FALA pode ter mais de um parágrafo; LEGENDA pode ter várias linhas e hashtags.</p>
+            <textarea id="rbColarTexto" spellcheck="false" placeholder="TÍTULO: ...
+TEXTO NA TELA: ...
+
+## Gancho
+CENA: ...
+FALA: ...
+TELA: ...
+
+## Próximo bloco
+FALA: ...
+
+LEGENDA: ..."></textarea>
+            <div class="rb-janela-rodape">
+              <button type="button" class="btn-fantasma" data-rbc="fechar">Cancelar</button>
+              <button type="button" class="botao-add-tarefa" data-rbc="separar">Separar nos campos →</button>
+            </div>
+          </div>
+          <div id="rbColarPasso2" class="oculto">
+            <p class="ugc-nota-mini" style="margin-bottom:10px">Confira como ficou antes de usar. Nada foi salvo ainda.</p>
+            <div id="rbColarResultado"></div>
+            <div class="rb-janela-rodape">
+              <button type="button" class="btn-fantasma" data-rbc="voltar">← Voltar e corrigir o texto</button>
+              <button type="button" class="botao-add-tarefa" data-rbc="usar">Usar esses blocos</button>
+            </div>
           </div>
         </div>
       </div>
@@ -6764,89 +6836,58 @@
 
     <!-- ===================== ABA: UGC CREATOR ===================== -->
     <section id="painelUgcCreator" class="painel-tab oculto">
-      <div class="alterna-vista-ugc" id="ugcAlternaVista">
-        <button type="button" class="ativo" data-vista="lista">Visão Lista</button>
-        <button type="button" data-vista="kanban">Visão Kanban</button>
+      <!-- Moldura branca (igual à Prévia 5): sem ela, as colunas bege do Kanban somem no fundo bege da página -->
+      <div class="trab-moldura">
+      <div class="trab-barra">
+        <div class="trab-barra-lado">
+          <div class="trab-seletor" id="trabVista">
+            <button type="button" class="ativo" data-vista="lista">Visão Lista</button>
+            <button type="button" data-vista="kanban">Visão Kanban</button>
+          </div>
+          <button type="button" class="trab-btn-novo" id="trabBotaoNovo">+ novo trabalho</button>
+        </div>
+        <div class="trab-barra-lado" id="trabBarraLista">
+          <button type="button" class="trab-btn-filtro" id="trabBtnPendentes">Só pagamentos pendentes</button>
+          <button type="button" class="trab-btn-filtro" id="trabBtnArquivados">Mostrar arquivados</button>
+          <button type="button" class="trab-btn-limpar" id="trabBtnLimpar">Limpar filtros</button>
+        </div>
+        <div class="trab-barra-lado oculto" id="trabBarraKanban">
+          <div class="trab-seletor" id="trabSeletorTipo">
+            <button type="button" class="ativo" data-tipo="ugc">UGC</button>
+            <button type="button" data-tipo="influ">Influenciadora</button>
+            <button type="button" data-tipo="todos">Todos</button>
+          </div>
+        </div>
       </div>
 
       <!-- ---------- Visão Lista (padrão) ---------- -->
-      <div id="ugcVistaLista">
-        <button type="button" class="ugc-linha-add" id="ugcBotaoNovo">+ novo trabalho</button>
-
-        <div class="cartao ugc-form-novo oculto" id="ugcFormNovo">
-          <h2>Novo trabalho</h2>
-          <div class="ugc-form-grade">
-            <div class="ugc-campo largo">
-              <label>Cliente</label>
-              <select id="ugcCampoClienteId">
-                <option value="">Selecione o cliente</option>
-              </select>
-              <button type="button" class="btn-fantasma" id="ugcBotaoClienteRapido" style="margin-top:6px;">+ cadastrar cliente novo</button>
-            </div>
-            <div class="ugc-campo largo">
-              <label>Origem do lead</label>
-              <div class="ugc-origem-toggle" id="ugcOrigemToggle">
-                <span class="ativo" data-origem="Inbound">Inbound</span>
-                <span data-origem="Outbound">Outbound</span>
-              </div>
-            </div>
-            <div class="ugc-campo largo">
-              <label>Tipo de trabalho fechado</label>
-              <input type="text" id="ugcCampoTipo" placeholder="Ex: 2 vídeos com CTA">
-            </div>
-            <div class="ugc-campo">
-              <label>Valor (R$)</label>
-              <input type="number" step="0.01" id="ugcCampoValor" placeholder="1200">
-            </div>
-            <div class="ugc-campo">
-              <label>Data do fechamento</label>
-              <input type="date" id="ugcCampoDataFechamento">
-            </div>
-            <div class="ugc-campo">
-              <label>Data prevista de pagamento</label>
-              <input type="date" id="ugcCampoDataPagamento">
-            </div>
-            <div class="ugc-campo">
-              <label>Data de entrega do conteúdo</label>
-              <input type="date" id="ugcCampoDataEntrega">
-            </div>
-            <div class="ugc-campo largo">
-              <label>Contrato ativo?</label>
-              <div class="ugc-origem-toggle" id="ugcContratoAtivoToggle">
-                <span data-contrato="sim">Sim</span>
-                <span class="ativo" data-contrato="nao">Não</span>
-              </div>
-            </div>
-            <div class="ugc-campo">
-              <label>Início do tráfego pago</label>
-              <input type="date" id="ugcCampoTrafegoInicio">
-            </div>
-            <div class="ugc-campo">
-              <label>Fim do tráfego pago</label>
-              <input type="date" id="ugcCampoTrafegoFim">
-            </div>
-          </div>
-          <button type="button" class="botao-add-tarefa" id="ugcBotaoAdicionar" style="margin-top:14px;">Adicionar</button>
-        </div>
-
-        <div class="cartao ugc-lista-cartao">
-          <div class="ugc-cabecalho-lista ugc-grade-lista">
-            <span>Marca</span><span>Etapa atual</span><span>Valor</span><span>Pag.</span><span></span>
+      <div id="trabAreaLista">
+        <p class="trab-resumo" id="trabResumo"></p>
+        <div class="trab-lista">
+          <div class="trab-cabecalho trab-grade" id="trabCabecalho">
+            <div class="trab-filtro f-marca"><input type="search" class="trab-busca" id="trabBusca" placeholder="🔍 Marca" aria-label="Buscar marca"></div>
+            <div class="trab-filtro"><button type="button" class="trab-filtro-btn" data-trab-menu="tipo"></button><div class="trab-menu oculto" data-trab-menu-corpo="tipo"></div></div>
+            <div class="trab-filtro"><button type="button" class="trab-filtro-btn" data-trab-menu="etapa"></button><div class="trab-menu oculto" data-trab-menu-corpo="etapa"></div></div>
+            <div class="trab-filtro"><button type="button" class="trab-filtro-btn" data-trab-menu="entrega"></button><div class="trab-menu oculto" data-trab-menu-corpo="entrega"></div></div>
+            <div class="trab-filtro"><button type="button" class="trab-filtro-btn" data-trab-menu="valor"></button><div class="trab-menu dir oculto" data-trab-menu-corpo="valor"></div></div>
+            <div class="trab-filtro"><button type="button" class="trab-filtro-btn" data-trab-menu="pag"></button><div class="trab-menu dir oculto" data-trab-menu-corpo="pag"></div></div>
+            <span class="vazio-col"></span>
           </div>
           <div id="ugcListaCorpo"></div>
         </div>
       </div>
 
       <!-- ---------- Visão Kanban ---------- -->
-      <div id="ugcVistaKanban" class="oculto">
-        <div class="ugc-quadro-scroll">
-          <div class="ugc-quadro" id="ugcQuadro"></div>
+      <div id="trabAreaKanban" class="oculto">
+        <div class="trab-quadro-scroll">
+          <div class="trab-quadro" id="ugcQuadro"></div>
         </div>
-        <div class="ugc-legenda">
-          <span class="ugc-legenda-item"><span class="ugc-ponto-legenda" style="background:var(--dourado)"></span>aguardando aprovação / a pagar</span>
-          <span class="ugc-legenda-item"><span class="ugc-ponto-legenda" style="background:var(--verde)"></span>aprovado / pago</span>
-          <span class="ugc-legenda-item"><span class="ugc-ponto-legenda" style="background:var(--vermelho)"></span>pagamento vencido</span>
-        </div>
+      </div>
+      </div><!-- /trab-moldura -->
+
+      <!-- Janela grande do trabalho (ver / editar / criar) -->
+      <div class="trab-overlay oculto" id="trabJanela" role="dialog" aria-modal="true">
+        <div class="trab-janela" id="trabJanelaConteudo"></div>
       </div>
     </section>
 
@@ -7086,10 +7127,13 @@
   <div class="chk-corpo-diario" id="chkCorpoDiario"></div>
 </div>
 
-<script src="js/auth.js"></script>
+<script src="js/auth.js?v=20261128a"></script>
 <script src="js/push.js"></script>
 <script src="js/auto-update.js"></script>
 <script src="js/pull-refresh.js"></script>
+<!-- Aba Trabalhos: precisa vir ANTES do script principal (o painel chama funções daqui) -->
+<script src="js/trabalhos.js?v=20261128n"></script>
+<script src="js/roteiro-blocos.js?v=20261128d"></script>
 <script>
   /* =========================================================================
      ESTADO EM MEMÓRIA
@@ -7355,7 +7399,8 @@ Me entregue como CSV (separado por vírgula), pronto pra eu baixar.`;
   let roteiroCenasAtual = []; // cenas geradas do Word (ou criadas manualmente): [{tag_etapa, tempo, descricao_cena, narracao, observacao}]
   let roteiroPaletaAtual = []; // hexs identificados na imagem de referência da marca
   let roteiroComentariosCache = []; // comentários da marca no roteiro em edição (só leitura aqui)
-  const LINK_PUBLICO_ROTEIRO_BASE = "https://edilainesantos.com/roteiro.html?t=";
+  // Na prévia (localhost) o link aponta pra própria prévia; no ar, pro site.
+  const LINK_PUBLICO_ROTEIRO_BASE = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? `${location.origin}/` : "https://edilainesantos.com/") + "roteiro.html?t=";
 
   // Estado da sub-aba "Transcrição" (dentro de Roteiros): biblioteca de vídeos
   // transcritos via Supadata, separada do fluxo de aprovação de roteiro com marca.
@@ -7952,7 +7997,10 @@ Me entregue como CSV (separado por vírgula), pronto pra eu baixar.`;
         // roteiros.sql for rodado no Supabase, então essa busca pode falhar sem travar o
         // resto do painel.
         roteirosCache = await comRetry(() => buscarTudo("painel_roteiros"));
+        await rbCarregarObservacoes(); // observações da marca por bloco (js/roteiro-blocos.js)
+        rbVerificarPendente();         // roteiro que ficou sem salvar porque o login venceu
         renderizarRoteiros();
+        renderizarUgcCreator(); // seção "Roteiros" da janela do trabalho
       } catch (erroRoteiros) {
         console.error("Erro ao carregar/renderizar Roteiros:", erroRoteiros);
       }
@@ -8030,6 +8078,9 @@ Me entregue como CSV (separado por vírgula), pronto pra eu baixar.`;
         clientesCache = await comRetry(() => buscarTudo("painel_clientes"));
         renderizarClientes();
         preencherSelectClienteUgc(document.getElementById("ugcCampoClienteId"), "");
+        preencherSelectClienteRoteiro("");
+        renderizarUgcCreator(); // logos das marcas na lista/kanban
+        renderizarRoteiros();
       } catch (erroClientes) {
         console.error("Erro ao carregar/renderizar Clientes:", erroClientes);
       }
@@ -10033,43 +10084,23 @@ Me entregue como CSV (separado por vírgula), pronto pra eu baixar.`;
     document.getElementById("btnAdicionarDocTextoIara").addEventListener("click", adicionarDocumentoTextoIara);
     document.getElementById("campoArquivoPdfIara").addEventListener("change", adicionarDocumentoPdfIara);
 
-    // ---------- UGC Creator ----------
-    document.querySelectorAll("#ugcAlternaVista button").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#ugcAlternaVista button").forEach(b => b.classList.toggle("ativo", b === btn));
-        const vista = btn.dataset.vista;
-        document.getElementById("ugcVistaLista").classList.toggle("oculto", vista !== "lista");
-        document.getElementById("ugcVistaKanban").classList.toggle("oculto", vista !== "kanban");
-      });
+    // ---------- Trabalhos (antiga UGC Creator) — ver js/trabalhos.js ----------
+    configurarEventosTrabalhos();
+    configurarEventosRoteiroBlocos(); // Roteiros em blocos — ver js/roteiro-blocos.js
+    // Seletor de cliente com a bolinha da logo também na Nota Fiscal e nos Roteiros
+    trabMelhorarSelectCliente(document.getElementById("nfCampoCliente"), {});
+    trabMelhorarSelectCliente(document.getElementById("roteiroCampoCliente"), {
+      comNovo: true,
+      aoCadastrarNovo: () => { window.trabAoCriarCliente = (c) => { const s = document.getElementById("roteiroCampoCliente"); s.value = c.id; s.dispatchEvent(new Event("change")); }; }
     });
-
-    document.getElementById("ugcBotaoNovo").addEventListener("click", () => {
-      document.getElementById("ugcFormNovo").classList.toggle("oculto");
-      preencherSelectClienteUgc(document.getElementById("ugcCampoClienteId"), "");
+    // Trocou a marca do roteiro: a lista de "Trabalho vinculado" passa a mostrar só os trabalhos dela.
+    document.getElementById("roteiroCampoCliente").addEventListener("change", () => {
+      const selTrabalho = document.getElementById("roteiroCampoTrabalho");
+      const atual = ugcCache.find(t => t.id === selTrabalho.value);
+      const clienteId = document.getElementById("roteiroCampoCliente").value;
+      preencherSelectTrabalhoRoteiro(atual && (!clienteId || atual.cliente_id === clienteId) ? atual.id : "");
+      if (clienteId) document.getElementById("roteiroMarcaAntigaNota").classList.add("oculto");
     });
-
-    document.getElementById("ugcBotaoClienteRapido").addEventListener("click", () => {
-      ugcClienteRapidoAtivo = true;
-      abrirModalCliente(null);
-    });
-
-    document.getElementById("ugcOrigemToggle").querySelectorAll("span").forEach(span => {
-      span.addEventListener("click", () => {
-        document.getElementById("ugcOrigemToggle").querySelectorAll("span").forEach(s => s.classList.remove("ativo"));
-        span.classList.add("ativo");
-        ugcOrigemSelecionada = span.dataset.origem;
-      });
-    });
-
-    document.getElementById("ugcContratoAtivoToggle").querySelectorAll("span").forEach(span => {
-      span.addEventListener("click", () => {
-        document.getElementById("ugcContratoAtivoToggle").querySelectorAll("span").forEach(s => s.classList.remove("ativo"));
-        span.classList.add("ativo");
-        ugcContratoAtivoSelecionado = span.dataset.contrato === "sim";
-      });
-    });
-
-    document.getElementById("ugcBotaoAdicionar").addEventListener("click", criarTrabalhoUgc);
 
     // ---------- Abordagem ----------
     document.getElementById("abordagemBotaoNovo").addEventListener("click", () => {
@@ -11974,13 +12005,22 @@ ${MODELO_PROPOSTA_HTML}`;
           <div class="cartao-mensagem-topo" data-idx="${i}" data-id="${item.id}">
             <span class="selo-origem">${aprovado ? "✅ Aprovado" : "✏️ Ajuste pedido"}</span>
             <span class="cartao-mensagem-principal">
-              <span class="cartao-mensagem-nome">${escaparHtmlMarcas(item.marca)}</span>
+              <span class="cartao-mensagem-nome">${trabMarcaHtml(clienteDoRoteiro(roteiroAinda), item.marca)}</span>
             </span>
             <span class="cartao-mensagem-data">${data}</span>
             <button type="button" class="cartao-mensagem-excluir" data-acao="excluir-resposta-roteiro" aria-label="Excluir resposta">&times;</button>
           </div>
           <div class="cartao-mensagem-corpo oculto" id="resposta-roteiro-${i}">
-            <p>${aprovado ? "A marca aprovou o roteiro — pode seguir pra gravação." : "A marca pediu ajuste nas condições solicitadas."}</p>
+            <p>${aprovado ? "A marca aprovou o roteiro — pode seguir pra gravação." : `Pediu ajustes${item.qtd_observacoes ? ` em <strong>${item.qtd_observacoes} ${item.qtd_observacoes === 1 ? "bloco" : "blocos"}</strong>` : ""}.`}${item.versao > 1 ? ` <span class="ugc-nota-mini">(versão ${item.versao})</span>` : ""}</p>
+            ${!aprovado ? (() => {
+              // cada ajuste com o número e o nome do bloco ("Bloco 3 · Produto · ajuste da marca: ...")
+              const blocosDoRoteiro = (roteiroAinda && Array.isArray(roteiroAinda.blocos)) ? roteiroAinda.blocos : [];
+              return rbObs(item.roteiro_id, item.versao || 1).map(o => {
+                const nomeBloco = blocosDoRoteiro[o.bloco] && blocosDoRoteiro[o.bloco].titulo ? ` · ${escaparHtmlMarcas(blocosDoRoteiro[o.bloco].titulo)}` : "";
+                return `<div class="rb-obs-marca">✏️ <strong>Bloco ${o.bloco + 1}${nomeBloco} · ajuste da marca:</strong> ${escaparHtmlMarcas(o.texto)}</div>`;
+              }).join("");
+            })() : ""}
+            ${!aprovado && item.mensagem ? `<p style="white-space:pre-wrap; background:var(--creme); border-radius:10px; padding:10px 12px;"><strong>Observação geral:</strong> ${escaparHtmlMarcas(item.mensagem)}</p>` : ""}
             ${roteiroAinda ? `
               <button type="button" class="btn-fantasma" data-acao="ver-roteiro" data-id="${item.roteiro_id}" style="margin-top:8px;">Ver roteiro</button>
               <button type="button" class="btn-fantasma" data-acao="baixar-roteiro" data-id="${item.roteiro_id}" style="margin-top:8px; margin-left:8px;">⬇ Baixar roteiro (Word)</button>
@@ -15550,21 +15590,9 @@ ${MODELO_PROPOSTA_HTML}`;
     if (!error){
       registro.recebido = novoValor;
 
-      // Se esse lançamento veio de um trabalho do UGC Creator, mantém as duas telas sincronizadas
-      const trabalhoLigado = ugcCache.find(t => t.negocio_lancamento_id === id);
-      if (trabalhoLigado){
-        const camposUgc = novoValor
-          ? { status_pagamento: "pago", etapa: "pago" }
-          : { status_pagamento: "a_pagar", etapa: "entregue" };
-        const { error: erroUgc } = await Auth.client
-          .from("painel_ugc_trabalhos")
-          .update(camposUgc)
-          .eq("id", trabalhoLigado.id);
-        if (!erroUgc){
-          Object.assign(trabalhoLigado, camposUgc);
-          renderizarUgcCreator();
-        }
-      }
+      // Se esse lançamento veio de um trabalho, acerta a etiqueta de pagamento dele
+      // (Pendente / 50% pago / Pago) — a coluna do trabalho não muda. Ver js/trabalhos.js.
+      await trabAoAlternarRecebido(id, novoValor);
 
       renderizarTudoNegocio();
       renderizarNotificacoesPopup();
@@ -15583,833 +15611,17 @@ ${MODELO_PROPOSTA_HTML}`;
     }
   }
 
-  /* =========================================================================
-     ABA: UGC CREATOR
-     Duas visões (Lista e Kanban) sobre o mesmo cache (ugcCache) — mudar em
-     uma reflete na outra porque ambas são só formas diferentes de exibir os
-     mesmos dados. "A pagar"/"Pago" gravam em negocio_lancamentos (Financeiro
-     UGC), e alternarRecebidoNegocio() (acima) faz o caminho de volta.
-     ========================================================================= */
-  function nomeEtapaUgc(chave){
-    const etapa = UGC_ETAPAS.find(e => e.chave === chave);
-    return etapa ? etapa.nome : chave;
-  }
-
-  function vencidoPagamentoUgc(item){
-    if (!item.data_pagamento_prevista) return false;
-    const hoje = new Date();
-    const hojeSemHora = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
-    const [ano, mes, dia] = item.data_pagamento_prevista.split("-").map(Number);
-    return new Date(ano, mes - 1, dia) < hojeSemHora;
-  }
-
-  function classeStatusUgc(item){
-    if (item.etapa === "pago" || item.etapa === "arquivado") return "pago";
-    if (item.etapa === "entregue" && item.status_pagamento !== "pago" && vencidoPagamentoUgc(item)) return "vencida";
-    return "";
-  }
-
-  // Linha com os botões de Editar/Remover, comum a todas as etapas do detalhe.
-  function renderGerenciarUgcHtml(item){
-    return `
-      <div class="ugc-gerenciar">
-        <button type="button" class="ugc-btn-icone" data-acao="ugc-editar" data-id="${item.id}" aria-label="Editar dados do trabalho">&#9998; Editar</button>
-        <button type="button" class="ugc-btn-icone perigo" data-acao="ugc-remover" data-id="${item.id}" aria-label="Remover trabalho">&times; Remover</button>
-      </div>
-    `;
-  }
-
-  // Formulário inline de edição dos dados do trabalho (marca, valor, datas, etc.).
-  // Salvar aqui também sincroniza o lançamento ligado no Financeiro UGC, se houver.
-  function renderFormEdicaoUgcHtml(item){
-    return `
-      <div class="ugc-form-grade">
-        <div class="ugc-campo largo">
-          <label>Cliente</label>
-          <select id="ugcEdicaoClienteId-${item.id}"></select>
-          ${!item.cliente_id ? `<p class="ugc-nota-mini">Trabalho antigo, ainda sem cliente vinculado — marca salva: "${item.marca}". Selecione acima pra vincular (opcional).</p>` : ""}
-        </div>
-        <div class="ugc-campo largo">
-          <label>Origem do lead</label>
-          <div class="ugc-origem-toggle" id="ugcEdicaoOrigem-${item.id}">
-            <span class="${item.origem === "Outbound" ? "" : "ativo"}" data-origem="Inbound">Inbound</span>
-            <span class="${item.origem === "Outbound" ? "ativo" : ""}" data-origem="Outbound">Outbound</span>
-          </div>
-        </div>
-        <div class="ugc-campo largo">
-          <label>Tipo de trabalho fechado</label>
-          <input type="text" id="ugcEdicaoTipo-${item.id}" value="${item.tipo_trabalho || ""}">
-        </div>
-        <div class="ugc-campo largo">
-          <label>Etapa atual</label>
-          <select id="ugcEdicaoEtapa-${item.id}">
-            ${UGC_ETAPAS.map(e => `<option value="${e.chave}" ${e.chave === item.etapa ? "selected" : ""}>${e.nome}</option>`).join("")}
-          </select>
-        </div>
-        <div class="ugc-campo">
-          <label>Valor (R$)</label>
-          <input type="number" step="0.01" id="ugcEdicaoValor-${item.id}" value="${item.valor != null ? Number(item.valor) : ""}">
-        </div>
-        <div class="ugc-campo">
-          <label>Data do fechamento</label>
-          <input type="date" id="ugcEdicaoDataFechamento-${item.id}" value="${item.data_fechamento || ""}">
-        </div>
-        <div class="ugc-campo">
-          <label>Data prevista de pagamento</label>
-          <input type="date" id="ugcEdicaoDataPagamento-${item.id}" value="${item.data_pagamento_prevista || ""}">
-        </div>
-        <div class="ugc-campo">
-          <label>Data de entrega do conteúdo</label>
-          <input type="date" id="ugcEdicaoDataEntrega-${item.id}" value="${item.data_entrega || ""}">
-        </div>
-        <div class="ugc-campo largo">
-          <label>Contrato ativo?</label>
-          <div class="ugc-origem-toggle" id="ugcEdicaoContratoAtivo-${item.id}">
-            <span class="${item.contrato_ativo ? "ativo" : ""}" data-contrato="sim">Sim</span>
-            <span class="${item.contrato_ativo ? "" : "ativo"}" data-contrato="nao">Não</span>
-          </div>
-        </div>
-        <div class="ugc-campo largo">
-          <label>Arquivo do contrato</label>
-          <label class="cliente-area-upload" for="ugcEdicaoContratoInput-${item.id}">
-            <span class="icone-upload">📎</span>
-            <span class="principal" id="ugcEdicaoContratoTexto-${item.id}">${item.contrato_arquivo_nome || "Anexar contrato"}</span>
-            <span>PDF ou imagem</span>
-            <input type="file" id="ugcEdicaoContratoInput-${item.id}" data-ugc-contrato-input="${item.id}" accept="application/pdf,image/*" class="oculto">
-          </label>
-          <div class="${item.contrato_arquivo_url ? "" : "oculto"}" id="ugcEdicaoContratoAcoes-${item.id}" style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
-            <button type="button" class="btn-fantasma" data-acao="ugc-ver-contrato" data-id="${item.id}">👁 Abrir arquivo</button>
-            <button type="button" class="btn-fantasma perigo" data-acao="ugc-remover-contrato" data-id="${item.id}">🗑 Remover</button>
-          </div>
-          <p class="ugc-nota-mini">Assim que anexar, ele já aparece em Administrativo → Jurídico → Contratos.</p>
-        </div>
-        <div class="ugc-campo">
-          <label>Início do tráfego pago</label>
-          <input type="date" id="ugcEdicaoTrafegoInicio-${item.id}" value="${item.trafego_pago_inicio || ""}">
-        </div>
-        <div class="ugc-campo">
-          <label>Fim do tráfego pago</label>
-          <input type="date" id="ugcEdicaoTrafegoFim-${item.id}" value="${item.trafego_pago_fim || ""}">
-        </div>
-      </div>
-      <div class="ugc-branch" style="margin-top:14px;">
-        <button type="button" class="ugc-btn" data-acao="ugc-salvar-edicao" data-id="${item.id}">Salvar alterações</button>
-        <button type="button" class="ugc-btn" data-acao="ugc-cancelar-edicao" data-id="${item.id}">Cancelar</button>
-      </div>
-      ${item.negocio_lancamento_id ? `<p class="ugc-nota-mini">Marca, tipo, valor e data prevista de pagamento ficam sincronizados com o lançamento já criado no Financeiro UGC.</p>` : ""}
-      <p class="ugc-nota-mini">Mudar a etapa aqui pula direto pra ela (não precisa ir passo a passo). Escolher "Pago" já lança/atualiza o recebimento no Financeiro UGC.</p>
-    `;
-  }
-
-  // Escolha de nota fiscal do trabalho, mostrada nas etapas "Entregue" e "Pago". Ao
-  // anexar o arquivo, cria/atualiza sozinho a linha em Administrativo > Notas Fiscais
-  // (ver enviarNotaFiscalUgc), sem precisar cadastrar de novo lá.
-  function renderNotaFiscalUgcHtml(item){
-    if (!item.nf_status){
-      return `
-        <div class="ugc-campo largo" style="margin-top:10px;">
-          <label>Nota fiscal desse trabalho</label>
-          <div class="ugc-branch">
-            <button type="button" data-acao="ugc-nf-emitida" data-id="${item.id}">NF emitida</button>
-            <button type="button" data-acao="ugc-nf-sem-emissao" data-id="${item.id}">Sem emissão de NF</button>
-          </div>
-        </div>
-      `;
-    }
-    if (item.nf_status === "sem_emissao"){
-      return `
-        <div class="ugc-detalhe-linha"><span class="rotulo">Nota fiscal</span><span class="valor">Sem emissão</span></div>
-        <button type="button" class="btn-fantasma" data-acao="ugc-nf-refazer" data-id="${item.id}">Marcar que emiti NF, afinal</button>
-      `;
-    }
-    return `
-      <div class="ugc-campo largo" style="margin-top:10px;">
-        <label>Arquivo da nota fiscal</label>
-        <label class="cliente-area-upload" for="ugcNfInput-${item.id}">
-          <span class="icone-upload">📎</span>
-          <span class="principal">${item.nf_arquivo_nome || "Anexar nota fiscal"}</span>
-          <span>PDF ou imagem</span>
-          <input type="file" id="ugcNfInput-${item.id}" data-ugc-nf-input="${item.id}" accept="application/pdf,image/*" class="oculto">
-        </label>
-        ${item.nf_arquivo_url ? `<div style="display:flex; justify-content:flex-end; margin-top:10px;"><button type="button" class="btn-fantasma" data-acao="ugc-nf-abrir" data-id="${item.id}">👁 Abrir arquivo</button></div>` : ""}
-        <p class="ugc-nota-mini">Assim que anexar, ela também aparece em Administrativo → Notas Fiscais.</p>
-      </div>
-    `;
-  }
-
-  function renderDetalheUgcHtml(item){
-    const gerenciarHtml = renderGerenciarUgcHtml(item);
-
-    if (ugcEditando.has(item.id)) return gerenciarHtml + renderFormEdicaoUgcHtml(item);
-
-    const prazoLinha = (UGC_ETAPAS_ANTES_DA_ENTREGA.includes(item.etapa) && item.data_entrega)
-      ? `<div class="ugc-detalhe-linha"><span class="rotulo">Prazo de entrega</span><span class="valor">${formatarDataCurta(item.data_entrega)}</span></div>`
-      : "";
-    const trafegoLinha = item.trafego_pago_fim
-      ? `<div class="ugc-detalhe-linha"><span class="rotulo">Tráfego pago até</span><span class="valor">${formatarDataCurta(item.trafego_pago_fim)}</span></div>`
-      : "";
-    const contratoLinha = item.contrato_ativo
-      ? `<div class="ugc-detalhe-linha"><span class="rotulo">Contrato</span><span class="ugc-badge aprovado">Ativo</span></div>`
-      : "";
-
-    return gerenciarHtml + trafegoLinha + contratoLinha + (() => {
-    switch (item.etapa){
-      case "novo_lead":
-        return `
-          <div class="ugc-detalhe-linha"><span class="rotulo">Origem</span><span class="ugc-chip-origem">${item.origem || "—"}</span></div>
-          <div class="ugc-detalhe-linha"><span class="rotulo">Fechado em</span><span class="valor">${item.data_fechamento ? formatarDataCurta(item.data_fechamento) : "—"}</span></div>
-          ${prazoLinha}
-          <button type="button" class="ugc-btn" data-acao="ugc-avancar" data-id="${item.id}">Avançar para Briefing Recebido</button>
-        `;
-      case "briefing_recebido":
-        return `
-          <div class="ugc-detalhe-linha"><span class="rotulo">Origem</span><span class="ugc-chip-origem">${item.origem || "—"}</span></div>
-          ${prazoLinha}
-          ${renderBriefingUgcHtml(item)}
-          <button type="button" class="ugc-btn" data-acao="ugc-avancar" data-id="${item.id}">Avançar para Roteiro</button>
-        `;
-      case "roteiro":
-        return `
-          <textarea class="ugc-roteiro" placeholder="Escreva o roteiro aqui..." data-ugc-roteiro="${item.id}">${item.roteiro_texto || ""}</textarea>
-          ${prazoLinha}
-          <div class="ugc-status-aprovacao">
-            <span class="ugc-badge ${item.roteiro_aprovado ? "aprovado" : "aguardando"}">${item.roteiro_aprovado ? "Aprovado" : "Aguardando aprovação"}</span>
-            ${item.roteiro_aprovado ? "" : `<button type="button" class="ugc-btn" data-acao="ugc-aprovar-roteiro" data-id="${item.id}">Aprovar roteiro</button>`}
-          </div>
-          <p class="ugc-nota-mini">Só libera avançar pra Gravar depois de aprovado.</p>
-        `;
-      case "gravar":
-        return `
-          <div class="ugc-detalhe-linha"><span class="rotulo">Roteiro</span><span class="ugc-badge aprovado">Aprovado</span></div>
-          ${prazoLinha}
-          <button type="button" class="ugc-btn" data-acao="ugc-avancar" data-id="${item.id}">Gravação feita → Editar</button>
-        `;
-      case "editar":
-        return `
-          <div class="ugc-status-aprovacao">
-            <span class="ugc-badge ${item.edicao_aprovada ? "aprovado" : "aguardando"}">${item.edicao_aprovada ? "Aprovado" : "Edição em revisão"}</span>
-            ${item.edicao_aprovada ? "" : `<button type="button" class="ugc-btn" data-acao="ugc-aprovar-edicao" data-id="${item.id}">Aprovar edição</button>`}
-          </div>
-          ${prazoLinha}
-          <p class="ugc-nota-mini">Só libera avançar pra Entregue depois de aprovado.</p>
-        `;
-      case "entregue":
-        return `
-          <p class="ugc-nota-mini">Entregue — falta marcar o pagamento:</p>
-          <div class="ugc-branch">
-            <button type="button" data-acao="ugc-marcar-a-pagar" data-id="${item.id}">A pagar</button>
-            <button type="button" data-acao="ugc-marcar-pago" data-id="${item.id}">Pago</button>
-          </div>
-          ${item.status_pagamento === "a_pagar" ? `<p class="ugc-nota-mini">→ No Financeiro UGC como Pendente de recebimento.</p>` : ""}
-          ${renderNotaFiscalUgcHtml(item)}
-        `;
-      case "pago":
-        return `
-          <div class="ugc-detalhe-linha"><span class="rotulo">Financeiro UGC</span><span class="valor" style="color:var(--verde)">Recebido ✓</span></div>
-          ${renderNotaFiscalUgcHtml(item)}
-        `;
-      case "arquivado":
-        return `<div class="ugc-detalhe-linha"><span class="rotulo">Status</span><span class="valor">Concluído e arquivado</span></div>`;
-      default:
-        return "";
-    }
-    })();
-  }
-
-  function renderLinhaUgcHtml(item, contexto){
-    const aberta = ugcAbertos.has(item.id) ? " open" : "";
-    const arquivadoClasse = item.etapa === "arquivado" ? " arquivado" : "";
-    const grade = contexto === "lista" ? "ugc-grade-lista" : "ugc-grade-kanban";
-    const meio = contexto === "lista"
-      ? `<span class="ugc-etapa-pill ${classeStatusUgc(item)}">${nomeEtapaUgc(item.etapa)}</span>`
-      : `<span class="ugc-tipo">${item.tipo_trabalho || "—"}</span>`;
-    const dataTexto = item.data_pagamento_prevista ? formatarDataCurta(item.data_pagamento_prevista) : "—";
-
-    return `
-      <details class="ugc-linha${arquivadoClasse}" data-id="${item.id}"${aberta}>
-        <summary class="ugc-linha-resumo ${grade}">
-          <span class="ugc-marca">${item.marca}</span>
-          ${meio}
-          <span class="ugc-valor">${item.valor != null ? formatarMoeda(Number(item.valor)) : "—"}</span>
-          <span class="ugc-data ${classeStatusUgc(item)}">${dataTexto}</span>
-          <span class="ugc-seta">›</span>
-        </summary>
-        <div class="ugc-detalhe">${renderDetalheUgcHtml(item)}</div>
-      </details>
-    `;
-  }
-
-  function reatarEventosLinhasUgc(container){
-    container.querySelectorAll("details").forEach(det => {
-      det.addEventListener("toggle", () => {
-        if (det.open) ugcAbertos.add(det.dataset.id); else ugcAbertos.delete(det.dataset.id);
-      });
-    });
-    container.querySelectorAll("[data-acao='ugc-avancar']").forEach(btn => {
-      btn.addEventListener("click", () => avancarEtapaUgc(btn.dataset.id));
-    });
-    container.querySelectorAll("[data-acao='ugc-aprovar-roteiro']").forEach(btn => {
-      btn.addEventListener("click", () => aprovarRoteiroUgc(btn.dataset.id));
-    });
-    container.querySelectorAll("[data-acao='ugc-aprovar-edicao']").forEach(btn => {
-      btn.addEventListener("click", () => aprovarEdicaoUgc(btn.dataset.id));
-    });
-    container.querySelectorAll("[data-acao='ugc-marcar-a-pagar']").forEach(btn => {
-      btn.addEventListener("click", () => marcarPagamentoUgc(btn.dataset.id, "a_pagar"));
-    });
-    container.querySelectorAll("[data-acao='ugc-marcar-pago']").forEach(btn => {
-      btn.addEventListener("click", () => marcarPagamentoUgc(btn.dataset.id, "pago"));
-    });
-    container.querySelectorAll("[data-acao='ugc-salvar-briefing']").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const input = container.querySelector(`[data-ugc-briefing-input="${btn.dataset.id}"]`);
-        if (input && input.value.trim()) salvarBriefingUgc(btn.dataset.id, input.value.trim());
-      });
-    });
-    reatarEventosBriefingUgc(container);
-    container.querySelectorAll("[data-ugc-roteiro]").forEach(area => {
-      area.addEventListener("blur", () => salvarRoteiroUgc(area.dataset.ugcRoteiro, area.value));
-    });
-    container.querySelectorAll("[data-acao='ugc-editar']").forEach(btn => {
-      btn.addEventListener("click", () => iniciarEdicaoUgc(btn.dataset.id));
-    });
-    container.querySelectorAll("[data-acao='ugc-remover']").forEach(btn => {
-      btn.addEventListener("click", () => removerTrabalhoUgc(btn.dataset.id));
-    });
-    container.querySelectorAll("[data-acao='ugc-salvar-edicao']").forEach(btn => {
-      btn.addEventListener("click", () => salvarEdicaoUgc(btn.dataset.id));
-    });
-    container.querySelectorAll("[data-acao='ugc-cancelar-edicao']").forEach(btn => {
-      btn.addEventListener("click", () => cancelarEdicaoUgc(btn.dataset.id));
-    });
-    container.querySelectorAll("[id^='ugcEdicaoOrigem-']").forEach(toggle => {
-      toggle.querySelectorAll("span").forEach(span => {
-        span.addEventListener("click", () => {
-          toggle.querySelectorAll("span").forEach(s => s.classList.remove("ativo"));
-          span.classList.add("ativo");
-        });
-      });
-    });
-    container.querySelectorAll("[id^='ugcEdicaoContratoAtivo-']").forEach(toggle => {
-      toggle.querySelectorAll("span").forEach(span => {
-        span.addEventListener("click", () => {
-          toggle.querySelectorAll("span").forEach(s => s.classList.remove("ativo"));
-          span.classList.add("ativo");
-        });
-      });
-    });
-    container.querySelectorAll("[id^='ugcEdicaoClienteId-']").forEach(select => {
-      const trabalhoId = select.id.replace("ugcEdicaoClienteId-", "");
-      const trabalho = ugcCache.find(t => t.id === trabalhoId);
-      preencherSelectClienteUgc(select, trabalho ? trabalho.cliente_id : "");
-    });
-    container.querySelectorAll("[data-ugc-contrato-input]").forEach(input => {
-      input.addEventListener("change", (e) => {
-        if (e.target.files[0]) enviarContratoUgc(input.dataset.ugcContratoInput, e.target.files[0]);
-      });
-    });
-    container.querySelectorAll("[data-acao='ugc-ver-contrato']").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const item = ugcCache.find(t => t.id === btn.dataset.id);
-        if (item?.contrato_arquivo_url) abrirArquivoJuridico(item.contrato_arquivo_url);
-      });
-    });
-    container.querySelectorAll("[data-acao='ugc-remover-contrato']").forEach(btn => {
-      btn.addEventListener("click", () => removerContratoUgc(btn.dataset.id));
-    });
-    container.querySelectorAll("[data-acao='ugc-nf-emitida']").forEach(btn => {
-      btn.addEventListener("click", () => atualizarTrabalhoUgc(btn.dataset.id, { nf_status: "emitida" }).then(renderizarUgcCreator));
-    });
-    container.querySelectorAll("[data-acao='ugc-nf-sem-emissao']").forEach(btn => {
-      btn.addEventListener("click", () => atualizarTrabalhoUgc(btn.dataset.id, { nf_status: "sem_emissao" }).then(renderizarUgcCreator));
-    });
-    container.querySelectorAll("[data-acao='ugc-nf-refazer']").forEach(btn => {
-      btn.addEventListener("click", () => atualizarTrabalhoUgc(btn.dataset.id, { nf_status: null }).then(renderizarUgcCreator));
-    });
-    container.querySelectorAll("[data-ugc-nf-input]").forEach(input => {
-      input.addEventListener("change", (e) => {
-        if (e.target.files[0]) enviarNotaFiscalUgc(input.dataset.ugcNfInput, e.target.files[0]);
-      });
-    });
-    container.querySelectorAll("[data-acao='ugc-nf-abrir']").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const item = ugcCache.find(t => t.id === btn.dataset.id);
-        if (item?.nf_arquivo_url) abrirArquivoJuridico(item.nf_arquivo_url);
-      });
-    });
-  }
-
-  function renderListaUgc(){
-    const corpo = document.getElementById("ugcListaCorpo");
-    if (!corpo) return;
-    corpo.innerHTML = ugcCache.length
-      ? ugcCache.map(item => renderLinhaUgcHtml(item, "lista")).join("")
-      : `<p class="ugc-vazio">Nenhum trabalho cadastrado ainda.</p>`;
-    reatarEventosLinhasUgc(corpo);
-  }
-
-  function renderKanbanUgc(){
-    const quadro = document.getElementById("ugcQuadro");
-    if (!quadro) return;
-    quadro.innerHTML = UGC_ETAPAS.map(etapa => {
-      const doColuna = ugcCache.filter(t => t.etapa === etapa.chave);
-      const corpo = doColuna.length
-        ? doColuna.map(item => renderLinhaUgcHtml(item, "kanban")).join("")
-        : `<p class="ugc-vazio">Sem trabalhos aqui.</p>`;
-      return `
-        <div class="ugc-coluna">
-          <div class="ugc-coluna-topo"><span class="ugc-coluna-nome">${etapa.nome}</span><span class="ugc-coluna-contagem dado-sensivel">${doColuna.length}</span></div>
-          <div class="ugc-coluna-lista">
-            <div class="ugc-cabecalho-lista ugc-grade-kanban"><span>Marca</span><span>Tipo</span><span>Valor</span><span>Pag.</span><span></span></div>
-            <div class="ugc-coluna-corpo">${corpo}</div>
-          </div>
-        </div>
-      `;
-    }).join("");
-    reatarEventosLinhasUgc(quadro);
-  }
-
-  function renderizarUgcCreator(){
-    renderListaUgc();
-    renderKanbanUgc();
-  }
-
-  // Preenche um <select> de cliente em ordem alfabética. Reaproveitado no form de "Novo
-  // trabalho" e em cada linha de edição de trabalho já existente (vínculo retroativo).
+  // Preenche um <select> de cliente em ordem alfabética (o seletor com a logo,
+  // trabMelhorarSelectCliente em js/trabalhos.js, lê essas opções).
   function preencherSelectClienteUgc(selectEl, clienteIdSelecionado){
     if (!selectEl) return;
     const ordenados = clientesCache.slice().sort((a, b) => a.nome_marca.localeCompare(b.nome_marca));
     selectEl.innerHTML = `<option value="">Selecione o cliente</option>` +
-      ordenados.map(c => `<option value="${c.id}" ${c.id === clienteIdSelecionado ? "selected" : ""}>${c.nome_marca}</option>`).join("");
+      ordenados.map(c => `<option value="${c.id}" ${c.id === clienteIdSelecionado ? "selected" : ""}>${escaparHtmlMarcas(c.nome_marca)}</option>`).join("");
   }
 
-  async function criarTrabalhoUgc(){
-    const clienteId = document.getElementById("ugcCampoClienteId").value;
-    if (!clienteId){
-      alert("Selecione um cliente (ou cadastre um novo pelo botão ao lado) antes de adicionar o trabalho.");
-      return;
-    }
-    const cliente = clientesCache.find(c => c.id === clienteId);
-
-    const dados = {
-      cliente_id: clienteId,
-      marca: cliente.nome_marca,
-      origem: ugcOrigemSelecionada,
-      tipo_trabalho: document.getElementById("ugcCampoTipo").value.trim() || null,
-      valor: parseFloat(document.getElementById("ugcCampoValor").value) || null,
-      data_fechamento: document.getElementById("ugcCampoDataFechamento").value || null,
-      data_pagamento_prevista: document.getElementById("ugcCampoDataPagamento").value || null,
-      data_entrega: document.getElementById("ugcCampoDataEntrega").value || null,
-      contrato_ativo: ugcContratoAtivoSelecionado,
-      trafego_pago_inicio: document.getElementById("ugcCampoTrafegoInicio").value || null,
-      trafego_pago_fim: document.getElementById("ugcCampoTrafegoFim").value || null,
-      etapa: "novo_lead"
-    };
-
-    const { data: inserido, error } = await Auth.client
-      .from("painel_ugc_trabalhos")
-      .insert(dados)
-      .select();
-
-    if (!error && inserido){
-      ugcCache = ugcCache.concat(inserido);
-      document.getElementById("ugcCampoClienteId").value = "";
-      ["ugcCampoTipo", "ugcCampoValor", "ugcCampoDataFechamento", "ugcCampoDataPagamento", "ugcCampoDataEntrega", "ugcCampoTrafegoInicio", "ugcCampoTrafegoFim"].forEach(id => {
-        document.getElementById(id).value = "";
-      });
-      ugcContratoAtivoSelecionado = false;
-      document.getElementById("ugcContratoAtivoToggle").querySelectorAll("span").forEach(s => s.classList.toggle("ativo", s.dataset.contrato === "nao"));
-      document.getElementById("ugcFormNovo").classList.add("oculto");
-      renderizarUgcCreator();
-    }
-  }
-
-  async function atualizarTrabalhoUgc(id, campos){
-    const { error } = await Auth.client
-      .from("painel_ugc_trabalhos")
-      .update(campos)
-      .eq("id", id);
-
-    if (!error){
-      const registro = ugcCache.find(t => t.id === id);
-      if (registro) Object.assign(registro, campos);
-
-      // Se o trabalho já tem um lançamento ligado no Financeiro UGC e algum dos campos que
-      // aparecem lá foi alterado, atualiza o lançamento também pra não ficar desincronizado.
-      const camposLigadosAoNegocio = ["marca", "tipo_trabalho", "valor", "data_pagamento_prevista"];
-      if (registro && registro.negocio_lancamento_id && camposLigadosAoNegocio.some(c => c in campos)){
-        const dadosNegocio = {
-          descricao: registro.tipo_trabalho ? `${registro.marca} — ${registro.tipo_trabalho}` : registro.marca,
-          valor: registro.valor
-        };
-        if (registro.status_pagamento !== "pago"){
-          dadosNegocio.data_prevista_recebimento = registro.data_pagamento_prevista || null;
-        }
-        const { error: erroNegocio } = await Auth.client
-          .from("negocio_lancamentos")
-          .update(dadosNegocio)
-          .eq("id", registro.negocio_lancamento_id);
-        if (!erroNegocio){
-          const lancamento = negocioCache.find(n => n.id === registro.negocio_lancamento_id);
-          if (lancamento) Object.assign(lancamento, dadosNegocio);
-          renderizarTudoNegocio();
-        }
-      }
-
-      renderizarUgcCreator();
-    }
-    return !error;
-  }
-
-  function iniciarEdicaoUgc(id){
-    ugcAbertos.add(id);
-    ugcEditando.add(id);
-    renderizarUgcCreator();
-  }
-
-  function cancelarEdicaoUgc(id){
-    ugcEditando.delete(id);
-    renderizarUgcCreator();
-  }
-
-  async function salvarEdicaoUgc(id){
-    const registroAtual = ugcCache.find(t => t.id === id);
-    const origemAtiva = document.querySelector(`#ugcEdicaoOrigem-${id} .ativo`);
-    const novaEtapa = document.getElementById(`ugcEdicaoEtapa-${id}`).value;
-
-    // Vínculo retroativo: se a usuária selecionar um cliente aqui, "marca" passa a ser
-    // o retrato do nome dele. Se deixar em branco (comum em trabalhos antigos), mantém
-    // a marca como estava — não migra nada automaticamente, é sempre manual e opcional.
-    const clienteIdSelecionado = document.getElementById(`ugcEdicaoClienteId-${id}`).value || null;
-    const clienteSelecionado = clienteIdSelecionado ? clientesCache.find(c => c.id === clienteIdSelecionado) : null;
-
-    const campos = {
-      cliente_id: clienteIdSelecionado,
-      marca: clienteSelecionado ? clienteSelecionado.nome_marca : registroAtual.marca,
-      origem: origemAtiva ? origemAtiva.dataset.origem : null,
-      tipo_trabalho: document.getElementById(`ugcEdicaoTipo-${id}`).value.trim() || null,
-      valor: parseFloat(document.getElementById(`ugcEdicaoValor-${id}`).value) || null,
-      data_fechamento: document.getElementById(`ugcEdicaoDataFechamento-${id}`).value || null,
-      data_pagamento_prevista: document.getElementById(`ugcEdicaoDataPagamento-${id}`).value || null,
-      data_entrega: document.getElementById(`ugcEdicaoDataEntrega-${id}`).value || null,
-      contrato_ativo: !!document.querySelector(`#ugcEdicaoContratoAtivo-${id} .ativo[data-contrato="sim"]`),
-      trafego_pago_inicio: document.getElementById(`ugcEdicaoTrafegoInicio-${id}`).value || null,
-      trafego_pago_fim: document.getElementById(`ugcEdicaoTrafegoFim-${id}`).value || null
-    };
-
-    // Pular direto pra etapa "Pago" pelo formulário passa pelo mesmo caminho do botão "Pago"
-    // (marcarPagamentoUgc), que garante o lançamento no Financeiro UGC. Pra qualquer outra
-    // etapa, é só uma troca direta de status, sem efeito no Financeiro UGC.
-    const vaiParaPago = novaEtapa === "pago";
-    if (!vaiParaPago) campos.etapa = novaEtapa;
-
-    // Se o trabalho estava marcado como Pago e a nova etapa não é mais "Pago", desfaz o
-    // recebimento no lançamento ligado do Financeiro UGC também — senão ele continua
-    // contabilizado como recebido lá mesmo o trabalho tendo voltado pra uma etapa anterior.
-    const estavaPago = registroAtual && registroAtual.status_pagamento === "pago";
-    if (estavaPago && !vaiParaPago){
-      campos.status_pagamento = novaEtapa === "entregue" ? "a_pagar" : null;
-      if (registroAtual.negocio_lancamento_id){
-        const dadosNegocio = { recebido: false, data_prevista_recebimento: campos.data_pagamento_prevista };
-        const { error: erroNegocio } = await Auth.client
-          .from("negocio_lancamentos")
-          .update(dadosNegocio)
-          .eq("id", registroAtual.negocio_lancamento_id);
-        if (!erroNegocio){
-          const lancamento = negocioCache.find(n => n.id === registroAtual.negocio_lancamento_id);
-          if (lancamento) Object.assign(lancamento, dadosNegocio);
-          renderizarTudoNegocio();
-          renderizarNotificacoesPopup();
-        }
-      }
-    }
-
-    ugcEditando.delete(id);
-    await atualizarTrabalhoUgc(id, campos);
-    if (vaiParaPago) await marcarPagamentoUgc(id, "pago");
-  }
-
-  // Sobe o contrato pro Storage e salva no trabalho — a partir daí ele já aparece
-  // sozinho em Administrativo > Jurídico > Contratos (que lista todo trabalho com
-  // contrato_arquivo_url preenchido, ver renderizarTabelaContratos).
-  async function enviarContratoUgc(id, file){
-    const enviado = await enviarArquivoJuridico(file, "contratos");
-    if (!enviado) return;
-    await atualizarTrabalhoUgc(id, { contrato_arquivo_url: enviado.url, contrato_arquivo_nome: enviado.nome });
-    renderizarUgcCreator();
-    renderizarJuridico();
-  }
-
-  // Só desvincula o arquivo do trabalho (some de Jurídico > Contratos, que lista por
-  // contrato_arquivo_url) — não apaga o arquivo do Storage, mesmo padrão já usado nos
-  // outros documentos avulsos do Administrativo.
-  async function removerContratoUgc(id){
-    const item = ugcCache.find(t => t.id === id);
-    if (!item) return;
-    if (!window.confirm("Remover o contrato anexado desse trabalho? Essa ação não pode ser desfeita.")) return;
-    await atualizarTrabalhoUgc(id, { contrato_arquivo_url: null, contrato_arquivo_nome: null });
-    renderizarUgcCreator();
-    renderizarJuridico();
-  }
-
-  // Sobe a nota fiscal pro Storage e garante (cria ou atualiza) UM lançamento em
-  // painel_notas_fiscais pra esse trabalho — mesmo padrão de garantirLancamentoNegocioUgc,
-  // pra "Notas Fiscais" nunca duplicar cadastro entre o UGC Creator e o Administrativo.
-  async function enviarNotaFiscalUgc(id, file){
-    const item = ugcCache.find(t => t.id === id);
-    if (!item) return;
-
-    const enviado = await enviarArquivoJuridico(file, "notas-fiscais");
-    if (!enviado) return;
-
-    const dadosNf = {
-      data_emissao: formatarDataISO(new Date()),
-      cliente_id: item.cliente_id || null,
-      valor: item.valor,
-      arquivo_url: enviado.url,
-      arquivo_nome: enviado.nome
-    };
-
-    let notaFiscalId = item.nota_fiscal_id;
-    if (notaFiscalId){
-      const { error } = await Auth.client.from("painel_notas_fiscais").update(dadosNf).eq("id", notaFiscalId);
-      if (error) return;
-      const registro = notasFiscaisCache.find(n => n.id === notaFiscalId);
-      if (registro) Object.assign(registro, dadosNf);
-    } else {
-      const { data: inserido, error } = await Auth.client.from("painel_notas_fiscais").insert(dadosNf).select();
-      if (error || !inserido || !inserido[0]) return;
-      notasFiscaisCache = notasFiscaisCache.concat(inserido);
-      notaFiscalId = inserido[0].id;
-    }
-
-    await atualizarTrabalhoUgc(id, {
-      nf_arquivo_url: enviado.url,
-      nf_arquivo_nome: enviado.nome,
-      nota_fiscal_id: notaFiscalId
-    });
-    renderizarUgcCreator();
-    renderizarNotasFiscais();
-  }
-
-  // Remove o trabalho e, se ele já tinha gerado um lançamento no Financeiro UGC
-  // ("A pagar"/"Pago"), remove esse lançamento também pra não sobrar cadastro órfão.
-  async function removerTrabalhoUgc(id){
-    const item = ugcCache.find(t => t.id === id);
-    if (!item) return;
-    if (!window.confirm(`Remover o trabalho de "${item.marca}"? Se ele já tiver um lançamento no Financeiro UGC ou uma nota fiscal ligada, eles também serão removidos. Essa ação não pode ser desfeita.`)) return;
-
-    const { error } = await Auth.client
-      .from("painel_ugc_trabalhos")
-      .delete()
-      .eq("id", id);
-    if (error) return;
-
-    if (item.negocio_lancamento_id){
-      const { error: erroNegocio } = await Auth.client
-        .from("negocio_lancamentos")
-        .delete()
-        .eq("id", item.negocio_lancamento_id);
-      if (!erroNegocio) negocioCache = negocioCache.filter(n => n.id !== item.negocio_lancamento_id);
-    }
-
-    if (item.nota_fiscal_id){
-      const { error: erroNf } = await Auth.client
-        .from("painel_notas_fiscais")
-        .delete()
-        .eq("id", item.nota_fiscal_id);
-      if (!erroNf){
-        notasFiscaisCache = notasFiscaisCache.filter(n => n.id !== item.nota_fiscal_id);
-        renderizarNotasFiscais();
-      }
-    }
-
-    ugcCache = ugcCache.filter(t => t.id !== id);
-    ugcAbertos.delete(id);
-    ugcEditando.delete(id);
-    renderizarUgcCreator();
-    renderizarTudoNegocio();
-    renderizarNotificacoesPopup();
-  }
-
-  async function avancarEtapaUgc(id){
-    const item = ugcCache.find(t => t.id === id);
-    if (!item) return;
-    const idx = UGC_ETAPAS.findIndex(e => e.chave === item.etapa);
-    if (idx < 0 || idx >= UGC_ETAPAS.length - 1) return;
-    ugcAbertos.add(id);
-    await atualizarTrabalhoUgc(id, { etapa: UGC_ETAPAS[idx + 1].chave });
-  }
-
-  async function aprovarRoteiroUgc(id){
-    ugcAbertos.add(id);
-    await atualizarTrabalhoUgc(id, { roteiro_aprovado: true, etapa: "gravar" });
-  }
-
-  async function aprovarEdicaoUgc(id){
-    ugcAbertos.add(id);
-    await atualizarTrabalhoUgc(id, { edicao_aprovada: true, etapa: "entregue" });
-  }
-
-  async function salvarRoteiroUgc(id, texto){
-    await atualizarTrabalhoUgc(id, { roteiro_texto: texto });
-  }
-
-  async function salvarBriefingUgc(id, url){
-    ugcAbertos.add(id);
-    await atualizarTrabalhoUgc(id, { briefing_url: url });
-  }
-
-  // ---------- Briefing do trabalho: link, texto colado e arquivos anexados ----------
-  // Os três podem existir juntos. Arquivos vão pro bucket privado "documentos-juridicos"
-  // (pasta briefings/) e ficam listados em briefing_arquivos ([{ url, nome }]).
-  const ugcBriefingAba = new Map();      // id do trabalho -> "link" | "texto" | "arquivo"
-  const ugcBriefingTextoAberto = new Set();
-
-  function renderBriefingUgcHtml(item){
-    const aba = ugcBriefingAba.get(item.id) || "link";
-    const arquivos = Array.isArray(item.briefing_arquivos) ? item.briefing_arquivos : [];
-    const textoAberto = ugcBriefingTextoAberto.has(item.id);
-    const salvos = [];
-    if (item.briefing_url){
-      const href = /^https?:\/\//i.test(item.briefing_url) ? item.briefing_url : `https://${item.briefing_url}`;
-      salvos.push(`<div class="ugc-briefing-salvo"><span>🔗</span><span class="txt">${escaparHtmlMarcas(item.briefing_url)}</span><a href="${escaparHtmlMarcas(href).replace(/"/g, "&quot;")}" target="_blank" rel="noopener">abrir</a><button type="button" class="ugc-briefing-x" data-acao="ugc-briefing-remover" data-tipo="link" data-id="${item.id}" aria-label="Remover link">×</button></div>`);
-    }
-    if (item.briefing_texto){
-      salvos.push(`<div class="ugc-briefing-salvo${textoAberto ? " aberto" : ""}"><span>📝</span><span class="txt">${escaparHtmlMarcas(item.briefing_texto)}</span><button type="button" class="ugc-briefing-link" data-acao="ugc-briefing-ver-texto" data-id="${item.id}">${textoAberto ? "recolher" : "ver tudo"}</button><button type="button" class="ugc-briefing-x" data-acao="ugc-briefing-remover" data-tipo="texto" data-id="${item.id}" aria-label="Remover texto">×</button></div>`);
-    }
-    arquivos.forEach((a, i) => {
-      salvos.push(`<div class="ugc-briefing-salvo"><span>📎</span><span class="txt">${escaparHtmlMarcas(a.nome || "arquivo")}</span><button type="button" class="ugc-briefing-link" data-acao="ugc-briefing-abrir-arquivo" data-id="${item.id}" data-indice="${i}">abrir</button><button type="button" class="ugc-briefing-x" data-acao="ugc-briefing-remover" data-tipo="arquivo" data-indice="${i}" data-id="${item.id}" aria-label="Remover arquivo">×</button></div>`);
-    });
-
-    return `
-      <div class="ugc-briefing">
-        <span class="rotulo-briefing">Briefing</span>
-        <div class="ugc-briefing-abas">
-          <button type="button" class="${aba === "link" ? "ativo" : ""}" data-acao="ugc-briefing-aba" data-aba="link" data-id="${item.id}">🔗 Link</button>
-          <button type="button" class="${aba === "texto" ? "ativo" : ""}" data-acao="ugc-briefing-aba" data-aba="texto" data-id="${item.id}">📝 Colar texto</button>
-          <button type="button" class="${aba === "arquivo" ? "ativo" : ""}" data-acao="ugc-briefing-aba" data-aba="arquivo" data-id="${item.id}">📎 Anexar arquivo</button>
-        </div>
-        ${aba === "link" ? `
-          <div class="ugc-input-briefing"><input type="text" placeholder="Cole o link do briefing" data-ugc-briefing-input="${item.id}" value="${escaparHtmlMarcas(item.briefing_url || "").replace(/"/g, "&quot;")}"><button type="button" class="ugc-btn" data-acao="ugc-salvar-briefing" data-id="${item.id}">Salvar</button></div>` : ""}
-        ${aba === "texto" ? `
-          <div class="ugc-input-briefing ugc-briefing-coluna"><textarea placeholder="Cole aqui o texto do briefing que a marca mandou (e-mail, WhatsApp, documento...)" data-ugc-briefing-texto="${item.id}">${escaparHtmlMarcas(item.briefing_texto || "")}</textarea><button type="button" class="ugc-btn" data-acao="ugc-briefing-salvar-texto" data-id="${item.id}">Salvar texto</button></div>` : ""}
-        ${aba === "arquivo" ? `
-          <div class="ugc-input-briefing"><input type="file" data-ugc-briefing-arquivo="${item.id}"><button type="button" class="ugc-btn" data-acao="ugc-briefing-anexar" data-id="${item.id}">Anexar</button></div>` : ""}
-        ${salvos.length ? `<div class="ugc-briefing-salvos">${salvos.join("")}</div>` : ""}
-      </div>`;
-  }
-
-  function reatarEventosBriefingUgc(container){
-    container.querySelectorAll("[data-acao='ugc-briefing-aba']").forEach(btn => {
-      btn.addEventListener("click", () => {
-        ugcBriefingAba.set(btn.dataset.id, btn.dataset.aba);
-        ugcAbertos.add(btn.dataset.id);
-        renderizarUgcCreator();
-      });
-    });
-    container.querySelectorAll("[data-acao='ugc-briefing-ver-texto']").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const id = btn.dataset.id;
-        if (ugcBriefingTextoAberto.has(id)) ugcBriefingTextoAberto.delete(id); else ugcBriefingTextoAberto.add(id);
-        ugcAbertos.add(id);
-        renderizarUgcCreator();
-      });
-    });
-    container.querySelectorAll("[data-acao='ugc-briefing-salvar-texto']").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        const area = container.querySelector(`[data-ugc-briefing-texto="${btn.dataset.id}"]`);
-        ugcAbertos.add(btn.dataset.id);
-        await atualizarTrabalhoUgc(btn.dataset.id, { briefing_texto: area.value.trim() || null });
-      });
-    });
-    container.querySelectorAll("[data-acao='ugc-briefing-anexar']").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        const input = container.querySelector(`[data-ugc-briefing-arquivo="${btn.dataset.id}"]`);
-        const arquivo = input?.files?.[0];
-        if (!arquivo){ alert("Escolha um arquivo primeiro."); return; }
-        btn.disabled = true;
-        btn.textContent = "Enviando...";
-        const enviado = await enviarArquivoJuridico(arquivo, "briefings");
-        if (!enviado){ btn.disabled = false; btn.textContent = "Anexar"; return; }
-        const item = ugcCache.find(t => t.id === btn.dataset.id);
-        const lista = (Array.isArray(item?.briefing_arquivos) ? item.briefing_arquivos : []).concat([{ url: enviado.url, nome: enviado.nome }]);
-        ugcAbertos.add(btn.dataset.id);
-        await atualizarTrabalhoUgc(btn.dataset.id, { briefing_arquivos: lista });
-      });
-    });
-    container.querySelectorAll("[data-acao='ugc-briefing-abrir-arquivo']").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const item = ugcCache.find(t => t.id === btn.dataset.id);
-        const arq = (item?.briefing_arquivos || [])[Number(btn.dataset.indice)];
-        if (arq) abrirArquivoJuridico(arq.url);
-      });
-    });
-    container.querySelectorAll("[data-acao='ugc-briefing-remover']").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        const id = btn.dataset.id;
-        const item = ugcCache.find(t => t.id === id);
-        if (!item) return;
-        const nomes = { link: "o link do briefing", texto: "o texto do briefing", arquivo: "esse arquivo" };
-        if (!confirm(`Remover ${nomes[btn.dataset.tipo]}?`)) return;
-        ugcAbertos.add(id);
-        if (btn.dataset.tipo === "link") return atualizarTrabalhoUgc(id, { briefing_url: null });
-        if (btn.dataset.tipo === "texto") return atualizarTrabalhoUgc(id, { briefing_texto: null });
-        const lista = (item.briefing_arquivos || []).slice();
-        const [removido] = lista.splice(Number(btn.dataset.indice), 1);
-        const ok = await atualizarTrabalhoUgc(id, { briefing_arquivos: lista });
-        if (ok && removido?.url) Auth.client.storage.from("documentos-juridicos").remove([removido.url]);
-      });
-    });
-  }
-
-  // Garante que existe (ou atualiza) UM lançamento em negocio_lancamentos pra esse trabalho,
-  // pra "A pagar"/"Pago" nunca duplicarem cadastro entre UGC Creator e Financeiro UGC.
-  async function garantirLancamentoNegocioUgc(item, recebido){
-    const dados = {
-      descricao: item.tipo_trabalho ? `${item.marca} — ${item.tipo_trabalho}` : item.marca,
-      tipo: "ganho",
-      valor: item.valor,
-      recebido: recebido,
-      data_prevista_recebimento: recebido ? null : (item.data_pagamento_prevista || null)
-    };
-
-    if (item.negocio_lancamento_id){
-      const { error } = await Auth.client
-        .from("negocio_lancamentos")
-        .update(dados)
-        .eq("id", item.negocio_lancamento_id);
-      if (error) return null;
-      const registro = negocioCache.find(n => n.id === item.negocio_lancamento_id);
-      if (registro) Object.assign(registro, dados);
-      return item.negocio_lancamento_id;
-    }
-
-    const { data: inserido, error } = await Auth.client
-      .from("negocio_lancamentos")
-      .insert({ ...dados, data: item.data_fechamento || formatarDataISO(new Date()) })
-      .select();
-    if (error || !inserido || !inserido[0]) return null;
-    negocioCache = negocioCache.concat(inserido);
-    return inserido[0].id;
-  }
-
-  async function marcarPagamentoUgc(id, status){
-    const item = ugcCache.find(t => t.id === id);
-    if (!item) return;
-
-    ugcAbertos.add(id);
-
-    const lancamentoId = await garantirLancamentoNegocioUgc(item, status === "pago");
-    if (!lancamentoId) return;
-
-    const campos = { status_pagamento: status, negocio_lancamento_id: lancamentoId };
-    if (status === "pago") campos.etapa = "pago";
-
-    await atualizarTrabalhoUgc(id, campos);
-    renderizarTudoNegocio();
-    renderizarNotificacoesPopup();
-  }
+  /* ABA TRABALHOS: a lista, o Kanban, a janela do trabalho, o formulário e o
+     pagamento ficam em js/trabalhos.js (carregado antes deste script). */
 
   // Pop-up de prazo de entrega: avisa 3 dias antes (ou se já venceu), separado do
   // pop-up de cobrança (esse aparece no centro da tela, uma vez, e você fecha).
@@ -16459,23 +15671,6 @@ ${MODELO_PROPOSTA_HTML}`;
     if (modal) modal.classList.add("oculto");
   }
 
-  function irParaTrabalhoUgc(id){
-    fecharModalPrazoEntregaUgc();
-    trocarAba("ugc-creator");
-    document.querySelectorAll("#ugcAlternaVista button").forEach(b => b.classList.toggle("ativo", b.dataset.vista === "lista"));
-    document.getElementById("ugcVistaLista").classList.remove("oculto");
-    document.getElementById("ugcVistaKanban").classList.add("oculto");
-    ugcAbertos.add(id);
-    renderizarUgcCreator();
-    requestAnimationFrame(() => {
-      const el = document.querySelector(`#ugcListaCorpo [data-id="${id}"]`);
-      if (el){
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-        el.classList.add("ugc-linha-flash");
-        setTimeout(() => el.classList.remove("ugc-linha-flash"), 1400);
-      }
-    });
-  }
 
   /* =========================================================================
      ABA: ABORDAGEM
@@ -18800,7 +17995,7 @@ ${MODELO_PROPOSTA_HTML}`;
   function clienteTemTrabalhoAtivoAgora(cliente){
     const hojeISO = formatarDataISO(new Date());
     return ugcCache.some(t => t.cliente_id === cliente.id && (
-      !["pago", "arquivado"].includes(t.etapa) ||
+      !["pago", "concluido", "arquivado"].includes(t.etapa) ||
       (t.trafego_pago_fim && t.trafego_pago_fim >= hojeISO)
     ));
   }
@@ -18840,7 +18035,7 @@ ${MODELO_PROPOSTA_HTML}`;
 
     return `
       <tr data-id="${c.id}">
-        <td class="cliente-empresa-nome dado-sensivel"><button type="button" class="cliente-nome-abrir" data-acao="cliente-abrir-detalhe" data-id="${c.id}">${escaparHtmlMarcas(c.nome_marca)}</button></td>
+        <td class="cliente-empresa-nome dado-sensivel"><button type="button" class="cliente-nome-abrir" data-acao="cliente-abrir-detalhe" data-id="${c.id}">${trabMarcaHtml(c)}</button></td>
         <td>${formatarNichoCliente(c)}</td>
         <td class="dado-sensivel">${contatoHtml}</td>
         <td>${c.ja_trabalhou ? `<span class="cliente-tag trabalhou">Já trabalhou</span>` : "—"}</td>
@@ -20856,13 +20051,30 @@ ${corpoHtml}
   // As 10 contas fixas não têm equivalente aqui — mas assim como lá, o dropdown de
   // "Trabalho vinculado" só mostra trabalhos que ainda fazem sentido escolher (não os já
   // arquivados), pra não poluir a lista com histórico antigo.
+  // Com uma marca escolhida, mostra só os trabalhos dessa marca (o já vinculado sempre aparece).
   function preencherSelectTrabalhoRoteiro(valorAtual){
     const select = document.getElementById("roteiroCampoTrabalho");
     if (!select) return;
-    const disponiveis = ugcCache.filter(t => t.etapa !== "arquivado");
+    const clienteId = (document.getElementById("roteiroCampoCliente") || {}).value || "";
+    const disponiveis = ugcCache.filter(t =>
+      t.id === valorAtual || (t.etapa !== "arquivado" && (!clienteId || t.cliente_id === clienteId)));
     select.innerHTML = `<option value="">Nenhum</option>` +
       disponiveis.map(t => `<option value="${t.id}">${escaparHtmlMarcas(nomeTrabalhoRoteiro(t))}</option>`).join("");
     select.value = valorAtual || "";
+  }
+
+  // A marca do roteiro é escolhida da lista de clientes (com a bolinha da logo).
+  // Roteiro antigo sem cliente: tenta achar o cliente pelo nome digitado.
+  function clienteDoRoteiro(item){
+    if (!item) return null;
+    if (item.cliente_id) return clientesCache.find(c => c.id === item.cliente_id) || null;
+    const nome = (item.marca || "").trim().toLowerCase();
+    return nome ? (clientesCache.find(c => (c.nome_marca || "").trim().toLowerCase() === nome) || null) : null;
+  }
+  function preencherSelectClienteRoteiro(valor){
+    const select = document.getElementById("roteiroCampoCliente");
+    if (!select) return;
+    preencherSelectClienteUgc(select, valor || "");
   }
 
   // Posição das fotos é guardada como % da área (x/y de 0 a 100), não pixel — assim o
@@ -21229,9 +20441,11 @@ ${corpo}
     roteiroComentariosCache = [];
 
     document.getElementById("roteiroFormTitulo").textContent = "Novo roteiro";
-    ["roteiroCampoMarca", "roteiroCampoProduto", "roteiroCampoDuracao", "roteiroCampoCategoria"].forEach(id => {
+    ["roteiroCampoProduto", "roteiroCampoDuracao", "roteiroCampoCategoria"].forEach(id => {
       document.getElementById(id).value = "";
     });
+    preencherSelectClienteRoteiro("");
+    document.getElementById("roteiroMarcaAntigaNota").classList.add("oculto");
     document.getElementById("roteiroCampoStatus").value = "rascunho";
     document.getElementById("roteiroCampoPersonalizar").checked = false;
     document.getElementById("roteiroOpcoesCor").classList.add("oculto");
@@ -21246,6 +20460,7 @@ ${corpo}
     preencherSelectTrabalhoRoteiro("");
     renderizarMoodboardFormRoteiro();
     renderizarCenasFormRoteiro();
+    rbAoAbrirNovo(); // roteiro novo já nasce em blocos
 
     document.getElementById("roteiroFormNovo").classList.remove("oculto");
     document.getElementById("roteiroFormNovo").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -21267,7 +20482,11 @@ ${corpo}
     roteiroPaletaAtual = Array.isArray(item.paleta_marca) ? item.paleta_marca.slice() : [];
 
     document.getElementById("roteiroFormTitulo").textContent = "Editar roteiro";
-    document.getElementById("roteiroCampoMarca").value = item.marca || "";
+    const clienteRoteiro = clienteDoRoteiro(item);
+    preencherSelectClienteRoteiro(clienteRoteiro ? clienteRoteiro.id : "");
+    const notaMarcaAntiga = document.getElementById("roteiroMarcaAntigaNota");
+    notaMarcaAntiga.textContent = `Roteiro antigo — marca digitada: "${item.marca || ""}". Escolha o cliente acima pra vincular.`;
+    notaMarcaAntiga.classList.toggle("oculto", !!clienteRoteiro);
     document.getElementById("roteiroCampoStatus").value = item.status || "rascunho";
     document.getElementById("roteiroCampoProduto").value = item.produto || "";
     document.getElementById("roteiroCampoDuracao").value = item.duracao_prevista || "";
@@ -21302,6 +20521,7 @@ ${corpo}
 
     renderizarMoodboardFormRoteiro();
     renderizarCenasFormRoteiro();
+    rbAoEditar(item); // blocos, versão, histórico e link de gravação (ou o editor antigo)
     carregarComentariosRoteiro(id);
     document.getElementById("roteiroFormNovo").classList.remove("oculto");
     document.getElementById("roteiroFormNovo").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -21346,12 +20566,17 @@ ${corpo}
   }
 
   async function salvarRoteiro(){
-    const marca = document.getElementById("roteiroCampoMarca").value.trim();
-    if (!marca){ alert("Digite o nome da marca."); return; }
+    const clienteId = document.getElementById("roteiroCampoCliente").value;
+    const clienteEscolhido = clienteId ? clientesCache.find(c => c.id === clienteId) : null;
+    const roteiroAtual = roteiroEditandoId ? roteirosCache.find(r => r.id === roteiroEditandoId) : null;
+    // Roteiro antigo ainda sem cliente pode ser salvo com a marca digitada de antes.
+    const marca = clienteEscolhido ? clienteEscolhido.nome_marca : (roteiroAtual ? roteiroAtual.marca : "");
+    if (!marca){ alert("Escolha a marca (ou cadastre um cliente novo)."); return; }
 
     const personalizar = document.getElementById("roteiroCampoPersonalizar").checked;
     const payload = {
       marca,
+      cliente_id: clienteEscolhido ? clienteEscolhido.id : null,
       status: document.getElementById("roteiroCampoStatus").value,
       personalizar_cor: personalizar,
       cor_marca: personalizar ? document.getElementById("roteiroCampoCorManual").value : null,
@@ -21365,21 +20590,52 @@ ${corpo}
       cenas: roteiroCenasAtual,
       paleta_marca: roteiroPaletaAtual.length ? roteiroPaletaAtual : null
     };
+    // Roteiro em blocos: título, blocos, legenda + regra de versões (Versão 2, 3...).
+    // null = ela cancelou o aviso "Esse roteiro já foi aprovado...".
+    const camposBlocos = rbCamposParaSalvar(payload.status);
+    if (camposBlocos === null) return;
+    Object.assign(payload, camposBlocos);
 
+    await gravarRoteiro(payload, roteiroEditandoId, camposBlocos);
+  }
+
+  // Grava o roteiro no banco. Se o login venceu ("JWT expired"): renova e tenta de novo;
+  // se nem assim der, guarda o roteiro no navegador (não perde nada) e pede pra ela entrar
+  // de novo — depois salva com um clique (ver rbGuardarPendente em js/roteiro-blocos.js).
+  async function gravarRoteiro(payload, idEditando, camposBlocos){
     const botao = document.getElementById("roteiroBotaoSalvar");
     botao.disabled = true;
     botao.textContent = "Salvando...";
 
-    try {
-      if (roteiroEditandoId){
-        const { data, error } = await Auth.client.from("painel_roteiros").update(payload).eq("id", roteiroEditandoId).select();
+    const executar = async () => {
+      if (idEditando){
+        const { data, error } = await Auth.client.from("painel_roteiros").update(payload).eq("id", idEditando).select();
         if (error) throw error;
-        const idx = roteirosCache.findIndex(r => r.id === roteiroEditandoId);
+        if (!data || !data[0]) throw new Error("JWT expired"); // sem login válido o banco não devolve nada
+        const idx = roteirosCache.findIndex(r => r.id === idEditando);
         if (idx !== -1) roteirosCache[idx] = data[0];
-        fecharFormRoteiro();
-      } else {
-        const { data, error } = await Auth.client.from("painel_roteiros").insert(payload).select();
-        if (error) throw error;
+        if (roteiroEditandoId === idEditando) fecharFormRoteiro();
+        return data[0];
+      }
+      const { data, error } = await Auth.client.from("painel_roteiros").insert(payload).select();
+      if (error) throw error;
+      return { novo: data };
+    };
+
+    try {
+      await Auth.garantirSessao(false); // renova antes, se estiver perto de vencer
+      let resultado;
+      try {
+        resultado = await executar();
+      } catch (erro) {
+        if (!Auth.ehErroDeSessao(erro)) throw erro;
+        // login venceu: renova e tenta mais uma vez
+        if (!(await Auth.garantirSessao(true))) throw erro;
+        resultado = await executar();
+      }
+      rbLimparPendente();
+      if (resultado && resultado.novo){
+        const data = resultado.novo;
         roteirosCache = roteirosCache.concat(data);
         // Fica na edição (em vez de fechar) pra já mostrar o link público gerado
         roteiroEditandoId = data[0].id;
@@ -21391,11 +20647,25 @@ ${corpo}
           a.textContent = url;
         }
         document.getElementById("roteiroFormTitulo").textContent = "Editar roteiro";
+        rbAoEditar(data[0]); // mostra versão e link de gravação do roteiro recém-criado
+      }
+      if (camposBlocos.versao) alert(`Salvo como Versão ${camposBlocos.versao} — voltou pra "Enviado pra aprovação". É só reenviar o link pra marca.${camposBlocos.alterado_apos_aprovacao ? "\n\nO link de gravação agora mostra um aviso vermelho até a marca aprovar de novo." : ""}`);
+      // Reenviou o roteiro pra marca depois dos ajustes? Tira a etiqueta "Ajustes pedidos" do trabalho.
+      const trabalhoDoRoteiro = payload.trabalho_id ? ugcCache.find(t => t.id === payload.trabalho_id) : null;
+      if (trabalhoDoRoteiro && payload.status === "enviado" && trabalhoDoRoteiro.roteiro_ajustes_pedidos){
+        await atualizarTrabalhoUgc(trabalhoDoRoteiro.id, { roteiro_ajustes_pedidos: false });
       }
       renderizarRoteiros();
+      renderizarUgcCreator();
     } catch (erro) {
       console.error("Erro ao salvar roteiro:", erro);
-      alert(`Não deu pra salvar o roteiro.\n\nMotivo: ${erro?.message || erro}`);
+      if (Auth.ehErroDeSessao(erro)){
+        // Não perde o que ela digitou: guarda e pede pra entrar de novo
+        rbGuardarPendente(payload, idEditando, camposBlocos);
+        rbMostrarSessaoExpirada();
+      } else {
+        alert(`Não deu pra salvar o roteiro.\n\nMotivo: ${erro?.message || erro}`);
+      }
     } finally {
       botao.disabled = false;
       botao.textContent = "Salvar roteiro";
@@ -21419,7 +20689,7 @@ ${corpo}
   }
 
   function copiarRoteiroCompleto(){
-    const texto = document.getElementById("roteiroEditor").innerText.trim();
+    const texto = rbEstado.modo === "blocos" ? rbTextoAtualParaColar().trim() : document.getElementById("roteiroEditor").innerText.trim();
     if (!texto){ alert("O campo de roteiro ainda está vazio."); return; }
     navigator.clipboard.writeText(texto)
       .then(() => alert("Roteiro copiado!"))
@@ -21432,7 +20702,7 @@ ${corpo}
     return `
       <div class="roteiro-linha" data-id="${item.id}">
         <div class="roteiro-linha-info">
-          <div class="nome">${escaparHtmlMarcas(item.marca)}</div>
+          <div class="nome">${trabMarcaHtml(clienteDoRoteiro(item), item.marca)}</div>
           <div class="sub">${escaparHtmlMarcas(subInfo || "—")}</div>
         </div>
         <span class="roteiro-pill-status ${item.status}">${nomeStatusRoteiro(item.status)}</span>
@@ -21490,6 +20760,7 @@ ${corpo}
     document.getElementById("modalClienteTitulo").textContent = cliente ? "🏢 Editar Cliente" : "🏢 Novo Cliente";
     document.getElementById("clienteModalSalvar").textContent = cliente ? "Salvar alterações" : "Criar Cliente";
     document.getElementById("clienteCampoMarca").value = cliente ? cliente.nome_marca : "";
+    trabLogoClientePreencher(cliente); // logo da marca (js/trabalhos.js)
     document.getElementById("clienteCampoRazaoSocial").value = cliente ? (cliente.razao_social || "") : "";
     document.getElementById("clienteCampoCnpj").value = cliente ? (cliente.cnpj || "") : "";
     document.getElementById("clienteCampoNicho").value = cliente ? (cliente.nicho || "") : "";
@@ -21594,6 +20865,7 @@ ${corpo}
     clienteEditandoId = null;
     clienteAbordagemOrigemId = null;
     ugcClienteRapidoAtivo = false;
+    window.trabAoCriarCliente = null;
   }
 
   async function salvarCliente(){
@@ -21612,16 +20884,28 @@ ${corpo}
       ja_trabalhou: document.getElementById("clienteCampoJaTrabalhou").checked,
       contato_nome: document.getElementById("clienteCampoContatoNome").value.trim() || null,
       contato_email: document.getElementById("clienteCampoContatoEmail").value.trim() || null,
-      contato_telefone: document.getElementById("clienteCampoContatoTelefone").value.trim() || null
+      contato_telefone: document.getElementById("clienteCampoContatoTelefone").value.trim() || null,
+      logo_url: trabLogoClienteValor() // bolinha com a logo (js/trabalhos.js)
+    };
+
+    // Depois de salvar: atualiza as logos/nomes em todo lugar que mostra a marca.
+    const atualizarTelasComMarca = () => {
+      const selUgc = document.getElementById("ugcCampoClienteId");
+      if (selUgc) preencherSelectClienteUgc(selUgc, selUgc.value);
+      const selRoteiro = document.getElementById("roteiroCampoCliente");
+      if (selRoteiro) preencherSelectClienteRoteiro(selRoteiro.value);
+      renderizarUgcCreator();
+      renderizarRoteiros();
     };
 
     if (clienteEditandoId){
       const { error } = await Auth.client.from("painel_clientes").update(dados).eq("id", clienteEditandoId);
+      if (error){ alert("Não deu pra salvar o cliente: " + error.message); return; }
       if (!error){
         const registro = clientesCache.find(c => c.id === clienteEditandoId);
         if (registro) Object.assign(registro, dados);
         renderizarClientes();
-        preencherSelectClienteUgc(document.getElementById("ugcCampoClienteId"), document.getElementById("ugcCampoClienteId").value);
+        atualizarTelasComMarca();
         fecharModalCliente();
       }
     } else {
@@ -21646,9 +20930,17 @@ ${corpo}
         // Se veio do atalho "+ cadastrar cliente novo" do form de Trabalho UGC, já
         // deixa o cliente recém-criado selecionado ali (ugcClienteRapidoAtivo é lido
         // aqui, antes de fecharModalCliente() resetar a flag).
-        preencherSelectClienteUgc(document.getElementById("ugcCampoClienteId"), ugcClienteRapidoAtivo ? inserido[0].id : "");
+        const selUgc = document.getElementById("ugcCampoClienteId");
+        if (selUgc) preencherSelectClienteUgc(selUgc, ugcClienteRapidoAtivo ? inserido[0].id : selUgc.value);
+        const selRoteiro = document.getElementById("roteiroCampoCliente");
+        if (selRoteiro) preencherSelectClienteRoteiro(selRoteiro.value);
+        // Cadastro aberto pelo "+ cadastrar cliente novo" de outra tela (ex.: Roteiros): já escolhe ele lá.
+        if (typeof window.trabAoCriarCliente === "function"){ const aoCriar = window.trabAoCriarCliente; window.trabAoCriarCliente = null; aoCriar(inserido[0]); }
+        renderizarUgcCreator();
         fecharModalCliente();
         if (abordagemParaLicenciar) abrirModalLicenciamento(abordagemParaLicenciar);
+      } else if (error){
+        alert("Não deu pra criar o cliente: " + error.message);
       }
     }
   }
@@ -22830,7 +22122,9 @@ ${corpo}
   function abrirModalLicenciamento(abordagem){
     abordagemLicenciamentoAbertaId = abordagem.id;
     licenciamentoArquivoSelecionado = null;
-    document.getElementById("licenciamentoSubtitulo").textContent = `${abordagem.marca} — pra gerar o acompanhamento automático de vencimento`;
+    const clienteLicenciamento = abordagem.cliente_id ? clientesCache.find(c => c.id === abordagem.cliente_id) : null;
+    document.getElementById("licenciamentoSubtitulo").innerHTML =
+      `<span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">${trabMarcaHtml(clienteLicenciamento, abordagem.marca)} — pra gerar o acompanhamento automático de vencimento</span>`;
     document.getElementById("licenciamentoArquivoInput").value = "";
     document.getElementById("licenciamentoArquivoNomeExibicao").textContent = "PDF, imagem — pode anexar depois";
     document.getElementById("licenciamentoCampoValor").value = "";

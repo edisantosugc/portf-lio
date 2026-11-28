@@ -6,331 +6,315 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Roteiro para aprovação | Edilaine Santos</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💙</text></svg>">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Oswald:wght@700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<!--
+  LINK DA MARCA (aprovação do roteiro) — visual do "Modelo padrão de roteiro @byedisantos".
+  A marca vê o roteiro, comenta cada bloco ("Comentar este bloco"), deixa comentário geral
+  e clica em Aprovar ou Realizar ajustes. Tudo passa por funções do banco que exigem o
+  token secreto do link (?t=...) — ver roteiros_blocos.sql.
+  Roteiros antigos (texto corrido / Word) também abrem aqui, convertidos em blocos só pra mostrar.
+-->
 <style>
   :root{
-    --coral: #000080; --coral-escuro: #00004d; --creme: #F3EEE9; --branco: #FFFFFF;
-    --grafite: #2A2622; --texto-suave: #6B645C; --borda: #CCC2BC; --verde: #2D7A4F;
-    --vermelho: #C4453C; --dourado: #C9A66B;
+    --creme: #f3eee9; --creme-escuro: #ccc2bc; --dourado: #d4af37; --navy: #000080;
+    --tinta: #2a2622; --tinta-suave: #5c554d; --branco: #ffffff;
+    --sombra-dura: 6px 6px 0 var(--tinta); --sombra-dura-sm: 4px 4px 0 var(--tinta);
+    --verde: #2d7a4f; --vermelho: #b3261e;
+    color-scheme: light;
   }
-  *{ box-sizing:border-box; margin:0; padding:0; }
-  body{
-    background:var(--creme); color:var(--grafite); font-family:'Outfit',sans-serif;
-    padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
-    min-height:100vh;
+  *{ box-sizing: border-box; margin: 0; padding: 0; }
+  body{ background: var(--creme); color: var(--tinta); font-family: 'Lato', sans-serif; line-height: 1.65; font-size: 17px; padding: 48px 24px; padding-top: max(48px, env(safe-area-inset-top)); }
+  h1, h2, h3{ font-family: 'Oswald', sans-serif; font-weight: 700; line-height: 1.15; text-wrap: balance; color: var(--tinta); }
+  .wrap{ max-width: 780px; margin: 0 auto; }
+  .marcador{ font-family: 'Alex Brush', cursive; color: var(--navy); }
+  .capa{ padding-block: 8px 40px; border-bottom: 3px solid var(--tinta); margin-bottom: 48px; }
+  .capa .eyebrow{ font-family: 'Oswald', sans-serif; font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: var(--navy); margin-bottom: 18px; }
+  .capa h1{ font-size: clamp(2.1rem, 6vw, 3.1rem); margin-bottom: 10px; }
+  .capa .marcador{ font-size: 1.6rem; }
+  .selo-versao{ display: inline-block; font-family: 'Oswald', sans-serif; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; background: var(--navy); color: var(--branco); padding: 3px 10px; margin-left: 10px; vertical-align: middle; }
+  section{ margin-bottom: 52px; }
+  .tag{ display: inline-block; font-family: 'Oswald', sans-serif; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--navy); background: var(--branco); border: 2px solid var(--tinta); padding: 5px 14px; margin-bottom: 16px; }
+  .rotulo{ font-family: 'Oswald', sans-serif; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-suave); margin-bottom: 4px; }
+  .fala{ font-size: 1.08rem; white-space: pre-line; }
+  .tela{ border-left: 4px solid var(--dourado); padding: 6px 0 6px 14px; font-weight: 700; color: var(--navy); white-space: pre-line; }
+  .tela-inicial{ background: var(--branco); border: 3px solid var(--tinta); box-shadow: var(--sombra-dura-sm); padding: 16px 20px; }
+  .topicos{ list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .topicos li{ display: flex; gap: 16px; align-items: flex-start; background: var(--branco); border: 2px solid var(--tinta); padding: 18px 20px; }
+  .topicos li > div:last-child{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .num{ font-family: 'Oswald', sans-serif; font-size: 1.05rem; color: var(--branco); background: var(--navy); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .topicos h3{ font-size: 1.02rem; }
+  .nota{ font-style: italic; color: var(--tinta-suave); font-size: .95rem; white-space: pre-line; }
+  .legenda-box{ background: var(--tinta); color: var(--creme); border: 3px solid var(--tinta); box-shadow: var(--sombra-dura); padding: 28px 26px; display: flex; flex-direction: column; gap: 14px; }
+  .legenda-box .rotulo{ color: var(--dourado); }
+  .legenda-box p{ font-size: 1.08rem; color: var(--branco); white-space: pre-line; }
+  .btn{ align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 12px 28px; background: var(--navy); color: var(--branco); border: 3px solid var(--creme); box-shadow: 4px 4px 0 var(--dourado); transition: transform .15s ease, box-shadow .15s ease; }
+  .btn:hover{ transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--dourado); }
+  .btn:focus-visible{ outline: 3px dashed var(--dourado); outline-offset: 3px; }
+  .btn:disabled{ opacity: .55; cursor: default; transform: none; }
+  footer{ margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--creme-escuro); text-align: center; font-size: .85rem; color: var(--tinta-suave); }
+  footer strong{ color: var(--tinta); }
+
+  /* Observação da marca por bloco: botão discreto que abre a caixinha (cabe no celular) */
+  .obs-bloco{ border-top: 1px dashed var(--creme-escuro); margin-top: 4px; padding-top: 10px; }
+  .botao-comentar{ font: 700 .82rem 'Lato', sans-serif; color: var(--tinta-suave); background: none; border: 0; cursor: pointer; padding: 2px 0; }
+  .botao-comentar:hover{ color: var(--navy); text-decoration: underline; }
+  /* "Solicitar ajuste neste bloco": link azul */
+  .link-ajuste{ font: 700 .9rem 'Lato', sans-serif; color: var(--navy); background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .link-ajuste:hover{ text-decoration-thickness: 2px; }
+  .resumo-ajustes{ font-size: 1rem; }
+  .caixinha textarea, .card-geral input, .card-geral textarea{ width: 100%; font: .95rem 'Lato', sans-serif; padding: 10px 12px; border: 2px solid var(--tinta); background: var(--creme); resize: vertical; color: var(--tinta); }
+  .caixinha textarea{ min-height: 76px; }
+  .caixinha textarea:focus, .card-geral input:focus, .card-geral textarea:focus{ outline: none; border-color: var(--navy); background: var(--branco); }
+  .caixinha-botoes{ display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .btn-peq{ font: 700 .82rem 'Oswald', sans-serif; letter-spacing: .04em; padding: 6px 16px; border: 2px solid var(--tinta); background: var(--branco); color: var(--tinta); cursor: pointer; }
+  .btn-peq.cheio{ background: var(--navy); color: var(--branco); border-color: var(--navy); }
+  .btn-peq:disabled{ opacity: .55; cursor: default; }
+  .obs-enviada{ background: var(--creme); border-left: 4px solid var(--navy); padding: 8px 12px; margin-bottom: 8px; font-size: .95rem; }
+  .obs-enviada .rotulo{ color: var(--navy); margin-bottom: 2px; }
+  .obs-enviada .texto{ white-space: pre-line; }
+  .obs-acoes{ display: flex; gap: 14px; margin-top: 4px; }
+  .obs-acoes button{ font: .8rem 'Lato', sans-serif; color: var(--tinta-suave); background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0; }
+  .card-geral{ background: var(--branco); border: 3px solid var(--tinta); box-shadow: var(--sombra-dura); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .card-geral textarea{ min-height: 80px; }
+  .botoes-resposta{ display: flex; gap: 12px; flex-wrap: wrap; }
+  .botoes-resposta .btn{ flex: 1; min-width: 200px; }
+  .btn.verde{ background: var(--verde); }
+  .btn.claro{ background: var(--branco); color: var(--tinta); border-color: var(--tinta); box-shadow: 4px 4px 0 var(--tinta); }
+  .resposta-ok{ font-family: 'Oswald', sans-serif; font-size: 1.05rem; color: var(--navy); }
+  .aviso{ font-size: .88rem; }
+  .aviso.erro{ color: var(--vermelho); }
+  .aviso.ok{ color: var(--verde); }
+  .estado{ text-align: center; padding: 80px 10px; color: var(--tinta-suave); }
+  .estado h1{ font-size: 1.6rem; margin-bottom: 10px; }
+  [hidden]{ display: none !important; }
+  @media (max-width: 480px){
+    body{ padding: 32px 16px; font-size: 16px; }
+    .legenda-box, .card-geral{ padding: 20px; }
+    .topicos li{ padding: 16px; gap: 12px; }
+    .botoes-resposta .btn{ min-width: 100%; }
   }
-  h1,h2,h3{ font-family:'Fraunces',serif; font-weight:600; text-wrap:balance; }
-  .pagina{ max-width:760px; margin:0 auto; padding:28px 18px 60px; }
-  img{ max-width:100%; }
-
-  .capa-roteiro{
-    border-radius:16px; padding:26px 28px; color:var(--branco); margin-bottom:16px;
-    background:linear-gradient(135deg, var(--cor-marca, var(--coral)), var(--cor-marca-escura, var(--coral-escuro)));
-  }
-  .capa-roteiro-topo{ display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; }
-  .capa-roteiro-topo .assinatura{ font-family:'Fraunces',serif; font-style:italic; font-size:.95rem; opacity:.9; }
-  .capa-roteiro-topo .etiqueta{ font-size:.68rem; font-weight:700; letter-spacing:.08em; opacity:.8; }
-  .capa-roteiro h1{ color:var(--branco); font-size:1.7rem; margin:14px 0 6px; line-height:1.25; }
-  .capa-roteiro .categoria{ font-size:.85rem; opacity:.85; margin-bottom:10px; }
-  .selo-formato{ display:inline-block; font-size:.72rem; font-weight:700; padding:5px 12px; border-radius:999px; background:rgba(255,255,255,.16); }
-
-  .card-cena{ background:var(--branco); border-radius:14px; padding:18px 20px; margin-bottom:14px; box-shadow:0 4px 14px rgba(0,0,0,.05); }
-  .card-cena-topo{ display:flex; align-items:center; gap:12px; margin-bottom:10px; flex-wrap:wrap; }
-  .card-cena-numero{ font-family:'Fraunces',serif; font-size:1.6rem; color:var(--borda); font-weight:600; }
-  .tag-etapa{ font-size:.66rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; padding:4px 10px; border-radius:999px; color:var(--branco); }
-  .tag-etapa.hook{ background:var(--cor-marca, var(--coral)); }
-  .tag-etapa.contexto{ background:var(--dourado); color:var(--grafite); }
-  .tag-etapa.desenvolvimento{ background:var(--verde); }
-  .tag-etapa.cta{ background:var(--vermelho); }
-  .card-cena-tempo{ margin-left:auto; font-size:.76rem; color:var(--texto-suave); }
-  .card-cena-corpo{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
-  .card-cena-corpo .bloco h5{ font-size:.66rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--texto-suave); margin-bottom:4px; }
-  .card-cena-corpo .bloco p{ font-size:.85rem; line-height:1.55; white-space:pre-wrap; }
-  .bloco-observacao textarea{
-    width:100%; min-height:60px; border:1px dashed var(--borda); border-radius:8px; padding:8px; font-family:'Outfit',sans-serif;
-    font-size:.8rem; color:var(--grafite); background:var(--creme); resize:vertical;
-  }
-  .bloco-observacao textarea:focus{ outline:none; border-color:var(--cor-marca, var(--coral)); }
-  .status-obs{ font-size:.68rem; color:var(--verde); margin-top:4px; height:1em; }
-
-  .card-texto-livre{ background:var(--branco); border-radius:14px; padding:20px 22px; margin-bottom:14px; box-shadow:0 4px 14px rgba(0,0,0,.05); font-size:.9rem; line-height:1.7; }
-
-  .caixa-comentario{ background:var(--branco); border-radius:14px; padding:20px 22px; margin-top:6px; }
-  .caixa-comentario input, .caixa-comentario textarea{
-    width:100%; padding:10px 12px; border:1px solid var(--borda); border-radius:9px; font-family:'Outfit',sans-serif;
-    font-size:.85rem; margin-top:10px;
-  }
-  .caixa-comentario input:focus, .caixa-comentario textarea:focus{ outline:none; border-color:var(--cor-marca, var(--coral)); }
-  .caixa-comentario textarea{ min-height:70px; resize:vertical; }
-  .botao-primario{
-    background:var(--cor-marca, var(--coral)); color:var(--branco); border:none; border-radius:10px; padding:10px 20px;
-    font-weight:600; font-size:.85rem; cursor:pointer; font-family:'Outfit',sans-serif; margin-top:10px;
-  }
-  .botao-primario:disabled{ opacity:.6; cursor:default; }
-  .aviso-envio{ font-size:.8rem; margin-top:8px; }
-  .aviso-envio.sucesso{ color:var(--verde); }
-  .aviso-envio.erro{ color:var(--vermelho); }
-
-  .caixa-aprovacao{ background:var(--branco); border-radius:14px; padding:20px 22px; margin-top:14px; text-align:center; }
-  .botoes-aprovacao{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
-  .botao-aprovar, .botao-ajustar{
-    flex:1; min-width:180px; padding:12px 18px; border-radius:10px; font-weight:600; font-size:.85rem; cursor:pointer;
-    font-family:'Outfit',sans-serif; border:none;
-  }
-  .botao-aprovar{ background:var(--verde); color:var(--branco); }
-  .botao-ajustar{ background:var(--branco); color:var(--grafite); border:1px solid var(--borda); }
-  .botao-aprovar:disabled, .botao-ajustar:disabled{ opacity:.5; cursor:default; }
-  .selo-resposta-registrada{ font-size:.85rem; font-weight:600; padding:10px; }
-
-  .rodape-roteiro{ text-align:center; padding:18px 10px 4px; font-size:.78rem; color:var(--texto-suave); }
-  .rodape-roteiro strong{ font-family:'Fraunces',serif; font-style:italic; color:var(--grafite); display:block; margin-bottom:3px; }
-
-  .estado-carregando, .estado-erro{ text-align:center; padding:80px 20px; color:var(--texto-suave); }
-  .estado-erro h1{ font-size:1.3rem; margin-bottom:8px; color:var(--grafite); }
-  [hidden]{ display:none !important; }
-
-  @media (max-width: 640px){
-    .card-cena-corpo{ grid-template-columns:1fr; }
-    .capa-roteiro h1{ font-size:1.35rem; }
-  }
+  @media (prefers-reduced-motion: reduce){ .btn{ transition: none; } }
 </style>
 </head>
 <body>
-
-<div class="pagina">
-  <div class="estado-carregando" id="estadoCarregando">Carregando roteiro...</div>
-
-  <div class="estado-erro" id="estadoErro" hidden>
+<div class="wrap">
+  <div class="estado" id="estadoCarregando">Carregando roteiro...</div>
+  <div class="estado" id="estadoErro" hidden>
     <h1>Não encontramos esse roteiro</h1>
     <p>Confira se o link foi copiado certinho, ou peça pra Edilaine te mandar de novo.</p>
   </div>
-
-  <div id="conteudoRoteiro" hidden>
-    <div class="capa-roteiro" id="capaRoteiro">
-      <div class="capa-roteiro-topo">
-        <span class="assinatura">Edilaine Santos</span>
-        <span class="etiqueta">ROTEIRO PARA APROVAÇÃO</span>
-      </div>
-      <h1 id="tituloRoteiro"></h1>
-      <p class="categoria" id="categoriaRoteiro"></p>
-      <span class="selo-formato" id="seloFormato" hidden></span>
-    </div>
-
-    <div id="listaCenas"></div>
-    <div class="card-texto-livre" id="textoLivre" hidden></div>
-
-    <div class="caixa-comentario">
-      <h3 style="font-size:1.05rem;">Deixar um comentário</h3>
-      <p style="font-size:.8rem; color:var(--texto-suave); margin-top:4px;">Alguma observação geral sobre o roteiro? Escreve aqui que eu recebo.</p>
-      <input type="text" id="campoAutorComentario" placeholder="Seu nome (opcional)">
-      <textarea id="campoMensagemComentario" placeholder="Escreva seu comentário..."></textarea>
-      <button type="button" class="botao-primario" id="botaoEnviarComentario">Enviar comentário</button>
-      <p class="aviso-envio" id="avisoComentario"></p>
-    </div>
-
-    <div class="caixa-aprovacao" id="caixaAprovacao">
-      <h3 style="font-size:1.05rem;">O que achou do roteiro?</h3>
-      <div class="botoes-aprovacao">
-        <button type="button" class="botao-aprovar" id="botaoAprovar">✅ Aprovar</button>
-        <button type="button" class="botao-ajustar" id="botaoAjustar">✏️ Realizar ajustes necessários</button>
-      </div>
-      <p class="aviso-envio" id="avisoAprovacao"></p>
-    </div>
-
-    <div class="rodape-roteiro">
-      <strong>Edi Santos</strong>
-      Dúvidas ou ajustes? É só responder a mensagem que te mandou esse link.
-    </div>
-  </div>
+  <div id="conteudo" hidden></div>
+  <footer>Roteiro de <strong>Edilaine Santos</strong> · UGC Creator</footer>
 </div>
 
 <script>
   const SUPABASE_URL = "https://dqtoxxngjqyoibdgmrjr.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxdG94eG5nanF5b2liZGdtcmpyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3NzYyNDMsImV4cCI6MjA5OTM1MjI0M30.sC16nHTB5f_cieiuIGOd86qb3186m4pnC2J2IWODPSc";
-
-  const TAGS_ETAPA = { hook: "Hook", contexto: "Contexto", desenvolvimento: "Desenvolvimento", cta: "CTA" };
-
+  const NOMES_ETAPA = { hook: "Gancho", contexto: "Contexto", desenvolvimento: "Desenvolvimento", cta: "CTA" };
   const token = new URLSearchParams(location.search).get("t");
 
-  async function chamarFuncaoPublica(nome, corpo){
+  let r = null;               // roteiro vindo do banco
+  let blocos = [];            // blocos pra mostrar (roteiro novo ou antigo convertido)
+  let observacoes = [];       // [{id, bloco, texto}] da versão atual
+  const ui = { abertos: new Set(), editando: null, ocupado: false, resposta: null, obsGeral: "" };
+
+  async function chamar(nome, corpo){
     const resposta = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nome}`, {
       method: "POST",
-      headers: {
-        "apikey": SUPABASE_ANON_KEY,
-        "Authorization": "Bearer " + SUPABASE_ANON_KEY,
-        "Content-Type": "application/json"
-      },
+      headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY, "Content-Type": "application/json" },
       body: JSON.stringify(corpo)
     });
     if (!resposta.ok) throw new Error(await resposta.text());
     const texto = await resposta.text();
     return texto ? JSON.parse(texto) : null;
   }
+  function esc(t){ const d = document.createElement("div"); d.textContent = t == null ? "" : String(t); return d.innerHTML; }
 
-  function escaparHtml(texto){
-    const div = document.createElement("div");
-    div.textContent = texto == null ? "" : String(texto);
-    return div.innerHTML;
-  }
-
-  function mostrarErro(){
-    document.getElementById("estadoCarregando").hidden = true;
-    document.getElementById("estadoErro").hidden = false;
-  }
-
-  function aplicarCorMarca(roteiro){
-    if (roteiro.personalizar_cor && roteiro.cor_marca){
-      const raiz = document.documentElement;
-      raiz.style.setProperty("--cor-marca", roteiro.cor_marca);
-      raiz.style.setProperty("--cor-marca-escura", escurecerHex(roteiro.cor_marca));
+  // Roteiro antigo (cenas do Word ou texto corrido) → blocos, só pra mostrar
+  function montarBlocos(x){
+    if (Array.isArray(x.blocos) && x.blocos.length) return x.blocos;
+    if (Array.isArray(x.cenas) && x.cenas.length){
+      return x.cenas.map((c, i) => ({ titulo: NOMES_ETAPA[c.tag_etapa] || `Bloco ${i + 1}`, cena: c.descricao_cena || "", fala: c.narracao || "", tela: c.texto_tela || "" }));
     }
-  }
-
-  function escurecerHex(hex){
-    const n = hex.replace("#", "");
-    const r = Math.max(0, parseInt(n.substring(0, 2), 16) - 55);
-    const g = Math.max(0, parseInt(n.substring(2, 4), 16) - 55);
-    const b = Math.max(0, parseInt(n.substring(4, 6), 16) - 55);
-    return "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
-  }
-
-  function renderizarCabecalho(roteiro){
-    const partes = [roteiro.produto, roteiro.marca].filter(Boolean);
-    document.getElementById("tituloRoteiro").textContent = partes.join(" — ") || "Roteiro";
-    document.getElementById("categoriaRoteiro").textContent = roteiro.categoria || "";
-    if (roteiro.duracao_prevista){
-      const selo = document.getElementById("seloFormato");
-      selo.hidden = false;
-      selo.textContent = roteiro.duracao_prevista;
+    if (x.roteiro_html){
+      const div = document.createElement("div");
+      div.innerHTML = x.roteiro_html.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|h\d)>/gi, "\n\n");
+      return (div.textContent || "").split(/\n\s*\n/).map(s => s.trim()).filter(Boolean).map((p, i) => ({ titulo: `Parte ${i + 1}`, cena: "", fala: p, tela: "" }));
     }
+    return [];
   }
 
-  function renderizarCenas(cenas){
-    const lista = document.getElementById("listaCenas");
-    lista.innerHTML = cenas.map((cena, indice) => `
-      <div class="card-cena">
-        <div class="card-cena-topo">
-          <span class="card-cena-numero">${String(indice + 1).padStart(2, "0")}</span>
-          <span class="tag-etapa ${escaparHtml(cena.tag_etapa || "desenvolvimento")}">${escaparHtml(TAGS_ETAPA[cena.tag_etapa] || "Cena")}</span>
-          ${cena.tempo ? `<span class="card-cena-tempo">${escaparHtml(cena.tempo)}</span>` : ""}
-        </div>
-        <div class="card-cena-corpo">
-          ${cena.descricao_cena ? `<div class="bloco"><h5>Cena / Ação</h5><p>${escaparHtml(cena.descricao_cena)}</p></div>` : ""}
-          ${cena.narracao ? `<div class="bloco"><h5>Narração</h5><p>${escaparHtml(cena.narracao)}</p></div>` : ""}
-          <div class="bloco bloco-observacao">
-            <h5>Observação da marca</h5>
-            <textarea data-indice="${indice}" placeholder="Sugestão de ajuste nessa cena...">${escaparHtml(cena.observacao || "")}</textarea>
-            <p class="status-obs" data-status="${indice}"></p>
-          </div>
-        </div>
-      </div>
-    `).join("");
+  function aplicarCorMarca(x){
+    // "Cor da marca" do link: troca o azul-marinho do modelo pela cor escolhida
+    if (x.personalizar_cor && /^#[0-9a-f]{6}$/i.test(x.cor_marca || "")) document.documentElement.style.setProperty("--navy", x.cor_marca);
+  }
 
-    lista.querySelectorAll("textarea[data-indice]").forEach(area => {
-      area.addEventListener("blur", async () => {
-        const indice = Number(area.dataset.indice);
-        const status = document.querySelector(`[data-status="${indice}"]`);
-        status.textContent = "Salvando...";
-        try {
-          await chamarFuncaoPublica("salvar_observacao_cena_publico", { p_token: token, p_indice: indice, p_observacao: area.value });
-          status.textContent = "Salvo ✓";
-          setTimeout(() => { status.textContent = ""; }, 2500);
-        } catch (erro) {
-          console.error("Erro ao salvar observação:", erro);
-          status.textContent = "Não deu pra salvar, tenta de novo.";
+  const travado = () => !!(r && r.travado) || ui.resposta;
+  const obsDoBloco = (i) => observacoes.filter(o => o.bloco === i);
+
+  // Ajuste é sempre POR BLOCO: link azul "Solicitar ajuste neste bloco" → caixinha → "Salvar ajuste".
+  function obsHtml(i){
+    const lista = obsDoBloco(i);
+    const enviadas = lista.map(o => ui.editando === o.id ? `
+      <div class="caixinha"><textarea data-edicao="${o.id}" maxlength="4000">${esc(o.texto)}</textarea>
+        <div class="caixinha-botoes"><button type="button" class="btn-peq" data-acao="cancelar-ed">Cancelar</button><button type="button" class="btn-peq cheio" data-acao="salvar-ed" data-id="${o.id}">Salvar ajuste</button></div></div>` : `
+      <div class="obs-enviada"><div class="rotulo">Ajuste solicitado</div><div class="texto">${esc(o.texto)}</div>
+        ${travado() ? "" : `<div class="obs-acoes"><button type="button" data-acao="editar" data-id="${o.id}">Editar</button><button type="button" data-acao="apagar" data-id="${o.id}">Remover</button></div>`}</div>`).join("");
+    const caixa = ui.abertos.has(i) ? `
+      <div class="caixinha"><textarea data-novo="${i}" maxlength="4000" placeholder="O que você quer ajustar nesse bloco?"></textarea>
+        <div class="caixinha-botoes"><button type="button" class="btn-peq" data-acao="fechar" data-i="${i}">Cancelar</button><button type="button" class="btn-peq cheio" data-acao="enviar" data-i="${i}">Salvar ajuste</button></div></div>`
+      : (travado() || lista.length ? "" : `<button type="button" class="link-ajuste" data-acao="abrir" data-i="${i}">Solicitar ajuste neste bloco</button>`);
+    return enviadas || caixa ? `<div class="obs-bloco">${enviadas}${caixa}</div>` : "";
+  }
+
+  const blocosComAjuste = () => new Set(observacoes.map(o => o.bloco)).size;
+  const temAjustePendente = () => blocosComAjuste() > 0 || !!(ui.obsGeral || "").trim();
+
+  // Botões do card final: com ajuste pedido → "Enviar ajustes" (principal) + "Aprovar roteiro" (secundário)
+  function botoesFinaisHtml(){
+    return temAjustePendente()
+      ? `<button type="button" class="btn" data-acao="enviar-ajustes" ${ui.ocupado ? "disabled" : ""}>Enviar ajustes</button>
+         <button type="button" class="btn claro" data-acao="aprovar" ${ui.ocupado ? "disabled" : ""}>Aprovar roteiro</button>`
+      : `<button type="button" class="btn verde" data-acao="aprovar" ${ui.ocupado ? "disabled" : ""}>✅ Aprovar roteiro</button>`;
+  }
+  function resumoHtml(){
+    const n = blocosComAjuste();
+    return n ? `Você pediu ajuste em <strong>${n} ${n === 1 ? "bloco" : "blocos"}</strong>.` : "Nenhum ajuste pedido.";
+  }
+
+  function respostaHtml(){
+    const status = ui.resposta || (r.status === "aprovado" ? "aprovado" : r.status === "aguardando_ajustes" ? "ajustes" : null);
+    if (status === "aprovado") return `<p class="resposta-ok">✅ Aprovado! A Edilaine já foi avisada.</p>`;
+    if (status === "ajustes") return `<p class="resposta-ok">✏️ Ajustes enviados! A Edilaine já foi avisada e vai revisar.</p>`;
+    return `
+      <p class="resumo-ajustes" id="resumoAjustes">${resumoHtml()}</p>
+      <label class="rotulo" for="campoObsGeral">Observação geral (opcional)</label>
+      <textarea id="campoObsGeral" maxlength="4000" placeholder="Algo que não é de um bloco específico...">${esc(ui.obsGeral || "")}</textarea>
+      <div class="botoes-resposta" id="botoesFinais">${botoesFinaisHtml()}</div>`;
+  }
+
+  function render(){
+    const c = document.getElementById("conteudo");
+    const titulo = r.titulo || [r.produto, r.marca].filter(Boolean).join(" — ") || "Roteiro";
+    const eyebrow = ["Roteiro para aprovação", r.marca, r.produto, r.duracao_prevista].filter(Boolean).map(esc).join(" · ");
+    c.innerHTML = `
+      <header class="capa">
+        <div class="eyebrow">${eyebrow}</div>
+        <h1>${esc(titulo)}${(r.versao || 1) > 1 ? `<span class="selo-versao">Versão ${r.versao}</span>` : ""}</h1>
+        <span class="marcador">por Edilaine Santos</span>
+      </header>
+      ${r.texto_tela_inicial ? `<section><div class="tag">Texto na tela</div><div class="tela-inicial"><p class="tela">${esc(r.texto_tela_inicial)}</p></div></section>` : ""}
+      <section>
+        <div class="tag">Roteiro</div>
+        <ol class="topicos">
+          ${blocos.map((b, i) => `<li><div class="num">${i + 1}</div><div>
+            <h3>${esc(b.titulo || "Bloco " + (i + 1))}</h3>
+            ${b.cena ? `<p class="nota">${esc(b.cena)}</p>` : ""}
+            ${b.fala ? `<p class="fala">${esc(b.fala)}</p>` : ""}
+            ${b.tela ? `<p class="tela">${esc(b.tela)}</p>` : ""}
+            ${obsHtml(i)}
+          </div></li>`).join("")}
+        </ol>
+      </section>
+      ${r.legenda ? `<section><div class="tag">Legenda</div><div class="legenda-box"><p class="rotulo">Legenda do post</p><p>${esc(r.legenda)}</p></div></section>` : ""}
+      <section>
+        <div class="tag">O que achou do roteiro?</div>
+        <div class="card-geral">${respostaHtml()}</div>
+      </section>`;
+  }
+
+  async function acao(e){
+    const b = e.target.closest("[data-acao]");
+    if (!b || ui.ocupado) return;
+    const i = Number(b.dataset.i);
+    const id = b.dataset.id;
+    try {
+      switch (b.dataset.acao){
+        case "abrir": ui.abertos.add(i); render(); document.querySelector(`[data-novo="${i}"]`).focus(); return;
+        case "fechar": ui.abertos.delete(i); break;
+        case "enviar": {
+          const t = document.querySelector(`[data-novo="${i}"]`).value.trim();
+          if (!t) return;
+          ui.ocupado = true; b.disabled = true; b.textContent = "Enviando...";
+          const novoId = await chamar("observacao_bloco_publico", { p_token: token, p_acao: "criar", p_bloco: i, p_texto: t });
+          observacoes.push({ id: novoId, bloco: i, texto: t });
+          ui.abertos.delete(i);
+          break;
         }
-      });
-    });
-  }
-
-  function renderizarTextoLivre(html){
-    const bloco = document.getElementById("textoLivre");
-    bloco.hidden = false;
-    bloco.innerHTML = html;
+        case "editar": ui.editando = id; break;
+        case "cancelar-ed": ui.editando = null; break;
+        case "salvar-ed": {
+          const t = document.querySelector(`[data-edicao="${id}"]`).value.trim();
+          if (!t) return;
+          ui.ocupado = true;
+          await chamar("observacao_bloco_publico", { p_token: token, p_acao: "editar", p_id: id, p_texto: t });
+          observacoes.find(o => o.id === id).texto = t;
+          ui.editando = null;
+          break;
+        }
+        case "apagar":
+          if (!confirm("Remover esse ajuste?")) return;
+          ui.ocupado = true;
+          await chamar("observacao_bloco_publico", { p_token: token, p_acao: "apagar", p_id: id });
+          observacoes = observacoes.filter(o => o.id !== id);
+          break;
+        case "enviar-ajustes": {
+          if (!temAjustePendente()) return;
+          const t = (ui.obsGeral || "").trim();
+          ui.ocupado = true; render();
+          await chamar("responder_roteiro_publico", t ? { p_token: token, p_tipo: "ajustes", p_mensagem: t } : { p_token: token, p_tipo: "ajustes" });
+          ui.resposta = "ajustes"; ui.abertos.clear(); ui.editando = null;
+          break;
+        }
+        case "aprovar":
+          // Aprovar com ajustes pendentes: confirma que os ajustes vão ser descartados
+          if (temAjustePendente() && !confirm("Você pediu ajustes. Quer aprovar mesmo assim e descartar os ajustes?")) return;
+          ui.ocupado = true; render();
+          await chamar("responder_roteiro_publico", { p_token: token, p_tipo: "aprovado" });
+          ui.resposta = "aprovado"; ui.abertos.clear(); ui.editando = null;
+          observacoes = []; ui.obsGeral = ""; // descartados no banco também (ver roteiros_blocos_ajustes.sql)
+          break;
+        default: return;
+      }
+    } catch (erro) {
+      console.error("Erro:", erro);
+      alert(/respondido/.test(erro.message) ? "Esse roteiro já foi respondido." : "Não deu pra salvar agora. Tenta de novo em instantes.");
+    } finally {
+      ui.ocupado = false;
+    }
+    render();
   }
 
   async function iniciar(){
     if (!token){ mostrarErro(); return; }
     try {
-      const roteiro = await chamarFuncaoPublica("obter_roteiro_publico", { p_token: token });
-      if (!roteiro){ mostrarErro(); return; }
-
-      aplicarCorMarca(roteiro);
-      renderizarCabecalho(roteiro);
-
-      const cenas = Array.isArray(roteiro.cenas) ? roteiro.cenas : [];
-      if (cenas.length){
-        renderizarCenas(cenas);
-      } else if (roteiro.roteiro_html){
-        renderizarTextoLivre(roteiro.roteiro_html);
-      }
-
+      r = await chamar("obter_roteiro_publico", { p_token: token });
+      if (!r){ mostrarErro(); return; }
+      aplicarCorMarca(r);
+      blocos = montarBlocos(r);
+      observacoes = Array.isArray(r.observacoes) ? r.observacoes : [];
+      render();
       document.getElementById("estadoCarregando").hidden = true;
-      document.getElementById("conteudoRoteiro").hidden = false;
+      document.getElementById("conteudo").hidden = false;
+      document.getElementById("conteudo").addEventListener("click", acao);
+      // Observação geral: atualiza só o resumo/botões (sem redesenhar a página e perder o cursor)
+      document.getElementById("conteudo").addEventListener("input", (e) => {
+        if (e.target.id !== "campoObsGeral") return;
+        ui.obsGeral = e.target.value;
+        const botoes = document.getElementById("botoesFinais");
+        if (botoes) botoes.innerHTML = botoesFinaisHtml();
+      });
     } catch (erro) {
       console.error("Erro ao carregar roteiro público:", erro);
       mostrarErro();
     }
   }
-
-  document.getElementById("botaoEnviarComentario").addEventListener("click", async () => {
-    const mensagem = document.getElementById("campoMensagemComentario").value.trim();
-    const aviso = document.getElementById("avisoComentario");
-    if (!mensagem){
-      aviso.textContent = "Escreva um comentário antes de enviar.";
-      aviso.className = "aviso-envio erro";
-      return;
-    }
-    const botao = document.getElementById("botaoEnviarComentario");
-    botao.disabled = true;
-    try {
-      await chamarFuncaoPublica("enviar_comentario_roteiro_publico", {
-        p_token: token,
-        p_autor: document.getElementById("campoAutorComentario").value.trim(),
-        p_mensagem: mensagem
-      });
-      aviso.textContent = "Comentário enviado! Obrigada 💙";
-      aviso.className = "aviso-envio sucesso";
-      document.getElementById("campoMensagemComentario").value = "";
-      document.getElementById("campoAutorComentario").value = "";
-    } catch (erro) {
-      console.error("Erro ao enviar comentário:", erro);
-      aviso.textContent = "Não deu pra enviar agora. Tenta de novo em instantes.";
-      aviso.className = "aviso-envio erro";
-    } finally {
-      botao.disabled = false;
-    }
-  });
-
-  async function responderRoteiro(tipo){
-    const botaoAprovar = document.getElementById("botaoAprovar");
-    const botaoAjustar = document.getElementById("botaoAjustar");
-    const aviso = document.getElementById("avisoAprovacao");
-    botaoAprovar.disabled = true;
-    botaoAjustar.disabled = true;
-    try {
-      await chamarFuncaoPublica("responder_roteiro_publico", { p_token: token, p_tipo: tipo });
-      document.querySelector(".botoes-aprovacao").hidden = true;
-      aviso.className = "selo-resposta-registrada";
-      aviso.textContent = tipo === "aprovado"
-        ? "✅ Aprovado! A Edilaine já foi avisada."
-        : "✏️ Ajuste registrado! A Edilaine já foi avisada e vai revisar.";
-    } catch (erro) {
-      console.error("Erro ao registrar resposta do roteiro:", erro);
-      aviso.className = "aviso-envio erro";
-      aviso.textContent = "Não deu pra registrar agora. Tenta de novo em instantes.";
-      botaoAprovar.disabled = false;
-      botaoAjustar.disabled = false;
-    }
+  function mostrarErro(){
+    document.getElementById("estadoCarregando").hidden = true;
+    document.getElementById("estadoErro").hidden = false;
   }
-
-  document.getElementById("botaoAprovar").addEventListener("click", () => responderRoteiro("aprovado"));
-  document.getElementById("botaoAjustar").addEventListener("click", () => responderRoteiro("ajustes"));
-
   iniciar();
 </script>
 </body>

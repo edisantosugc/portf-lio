@@ -27,7 +27,7 @@ Deno.serve(async (req: Request) => {
     return respostaJson({ error: "Não autorizado." }, 401);
   }
 
-  let corpoRequisicao: { marca?: string; tipo?: string } = {};
+  let corpoRequisicao: { marca?: string; tipo?: string; qtd_observacoes?: number; mensagem?: string | null; versao?: number | null } = {};
   try {
     corpoRequisicao = await req.json();
   } catch (_erro) {
@@ -36,19 +36,27 @@ Deno.serve(async (req: Request) => {
 
   const { marca, tipo } = corpoRequisicao;
   const aprovado = tipo === "aprovado";
+  // Quantos comentários a marca deixou nos blocos do roteiro (e o texto do ajuste, se escreveu)
+  const qtd = Math.max(0, Number(corpoRequisicao.qtd_observacoes) || 0);
+  const textoQtd = qtd ? ` em ${qtd} ${qtd === 1 ? "bloco" : "blocos"}` : ""; // "Pediu ajustes em 3 blocos"
+  const versao = Number(corpoRequisicao.versao) || 0;
   const marcaSegura = escapeHtml(marca ?? "Uma marca");
-  const assunto = aprovado ? `✅ ${marca ?? "Marca"} aprovou o roteiro` : `✏️ ${marca ?? "Marca"} pediu ajuste no roteiro`;
+  const assunto = aprovado
+    ? `✅ ${marca ?? "Marca"} aprovou o roteiro`
+    : `✏️ ${marca ?? "Marca"} pediu ajustes${textoQtd}`;
   const mensagem = aprovado
-    ? "A marca visualizou o roteiro e aprovou — pode seguir pra gravação."
-    : "A marca visualizou o roteiro e pediu ajustes nas condições. Confira o roteiro no painel.";
+    ? "A marca visualizou o roteiro e aprovou — pode seguir pra gravação. O link de gravação já está pronto no painel."
+    : `Pediu ajustes${textoQtd}. Confira o roteiro no painel.`;
+  const pedido = (corpoRequisicao.mensagem ?? "").trim();
 
   const html = `
     <!DOCTYPE html>
     <html><head><meta charset="utf-8"></head><body>
     <div style="font-family:Arial,sans-serif;color:#111;max-width:600px;">
       <h2 style="color:#000080;margin-bottom:4px;">${aprovado ? "Roteiro aprovado 💙" : "Ajuste solicitado no roteiro"}</h2>
-      <p><strong>Marca:</strong> ${marcaSegura}</p>
-      <p>${mensagem}</p>
+      <p><strong>Marca:</strong> ${marcaSegura}${versao > 1 ? ` · versão ${versao}` : ""}</p>
+      <p>${escapeHtml(mensagem)}</p>
+      ${pedido ? `<p style="background:#f3eee9;border-left:4px solid #000080;padding:10px 12px;white-space:pre-wrap;"><strong>Observação geral:</strong><br>${escapeHtml(pedido)}</p>` : ""}
       <p style="margin-top:24px;"><a href="https://edilainesantos.com/painel.html">Abrir o painel</a></p>
     </div>
     </body></html>
