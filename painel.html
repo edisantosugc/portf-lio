@@ -3068,7 +3068,7 @@
     #seletorTipoPrecificacao{ flex-wrap: wrap; }
     .tabela-desconto-precif{ display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
-    /* Linhas de lançamento (Financeiro UGC — Investimentos/Ganhos/Fechamento por
+    /* Linhas de lançamento (Financeiro PJ — Investimentos/Ganhos/Fechamento por
        ano): reestrutura pra 4 linhas — (1) data + excluir, (2) descrição,
        (3) previsto, (4) valor + bolinha de pago. */
     .linha-negocio{ flex-wrap: wrap; align-items: center; gap: 4px 12px; }
@@ -4809,7 +4809,7 @@
       </button>
       <button class="menu-item" data-tab="negocio">
         <svg viewBox="0 0 16 16"><path d="M12.136.326A1.5 1.5 0 0 1 14 1.78V3h.5A1.5 1.5 0 0 1 16 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-9a1.5 1.5 0 0 1 1.432-1.499L12.136.326zM5.562 3H13V1.78a.5.5 0 0 0-.621-.484L5.562 3zM1.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-13z"/></svg>
-        Financeiro UGC
+        Financeiro PJ
         <span class="badge-alerta-sidebar oculto" id="badgeAlertaNegocio"></span>
       </button>
       <button class="menu-item" data-tab="banco-criativo">
@@ -5377,14 +5377,17 @@
 
     <!-- ===================== ABA: FINANÇAS UGC (negócio) ===================== -->
     <section id="painelNegocio" class="painel-tab oculto">
+      <div id="asnAvisos"></div>
       <div class="sub-abas-negocio" id="subAbasNegocio">
         <button type="button" class="sub-aba-btn ativo" data-subaba="mensal">Mensal</button>
         <button type="button" class="sub-aba-btn" data-subaba="anual">Anual</button>
         <button type="button" class="sub-aba-btn" data-subaba="geral">Total Geral</button>
+        <button type="button" class="sub-aba-btn" data-subaba="assinaturas">Assinaturas</button>
       </div>
 
       <!-- ---------- Sub-aba: Mensal ---------- -->
       <div id="negocioMensal">
+        <div id="pjSemFonte"></div>
         <div class="cartao">
           <div class="financas-mes-topo">
             <div class="financas-mes-nav">
@@ -5412,6 +5415,7 @@
               Já recebi esse valor
             </label>
             <input type="date" id="campoNegocioDataPrevista" class="oculto" title="Previsto para receber">
+            <div id="pjExtraGanho" class="oculto"></div>
 
             <button type="submit" class="botao-add-lancamento">Adicionar</button>
           </form>
@@ -5425,8 +5429,9 @@
 
         <div class="grade-negocio" style="margin-top: 20px;">
           <div class="cartao">
-            <h2>Investimentos e custos UGC</h2>
+            <h2>Investimentos e custos</h2>
             <p class="resumo-linha" id="totalInvestimentosUGC" style="margin-bottom: 14px;"></p>
+            <div id="asnSeparacao" style="margin: -6px 0 14px;"></div>
             <div id="areaInvestimentosUGC"></div>
           </div>
 
@@ -5437,6 +5442,8 @@
             <div id="areaGanhosUGC"></div>
           </div>
         </div>
+
+        <div class="cartao" style="margin-top: 20px;" id="pjPorFonteMensal"></div>
       </div>
 
       <!-- ---------- Sub-aba: Anual ---------- -->
@@ -5452,10 +5459,16 @@
       <div id="negocioGeral" class="oculto">
         <div class="cartao">
           <h2>Total geral desde o início</h2>
-          <p class="sub-secao-financas">Somando todos os meses e anos já lançados na sua carreira UGC.</p>
+          <p class="sub-secao-financas">Somando todos os meses e anos já lançados no Financeiro PJ.</p>
           <div class="resumo-caixa" id="resumoCaixaGeral"></div>
           <div class="financas-totais" id="totaisGeralNegocio" style="margin-top: 16px;"></div>
+          <div id="pjPorFonteGeral"></div>
         </div>
+      </div>
+
+      <!-- ---------- Sub-aba: Assinaturas (js/assinaturas.js) ---------- -->
+      <div id="negocioAssinaturas" class="oculto">
+        <div id="asnArea"></div>
       </div>
     </section>
 
@@ -6852,6 +6865,7 @@ LEGENDA: ..."></textarea>
           <button type="button" class="trab-btn-novo" id="trabBotaoNovo">+ novo trabalho</button>
         </div>
         <div class="trab-barra-lado" id="trabBarraLista">
+          <button type="button" class="trab-btn-filtro ativo oculto" id="trabBtnComCusto" title="Tirar este filtro">Com custo · a receber ✕</button>
           <button type="button" class="trab-btn-filtro" id="trabBtnPendentes">Só pagamentos pendentes</button>
           <button type="button" class="trab-btn-filtro" id="trabBtnAguardandoNf">Aguardando nota fiscal</button>
           <button type="button" class="trab-btn-filtro" id="trabBtnArquivados">Mostrar arquivados</button>
@@ -7140,9 +7154,11 @@ LEGENDA: ..."></textarea>
 <script src="js/auto-update.js"></script>
 <script src="js/pull-refresh.js"></script>
 <!-- Aba Trabalhos: precisa vir ANTES do script principal (o painel chama funções daqui) -->
-<script src="js/trabalhos.js?v=20261128r"></script>
+<script src="js/trabalhos.js?v=20261128t"></script>
 <script src="js/nf-trabalhos.js?v=20261128d"></script>
-<script src="js/custos-trabalho.js?v=20261128b"></script>
+<script src="js/custos-trabalho.js?v=20261128d"></script>
+<script src="js/financeiro-pj.js?v=20261128b"></script>
+<script src="js/assinaturas.js?v=20261128a"></script>
 <script src="js/roteiro-blocos.js?v=20261128d"></script>
 <script>
   /* =========================================================================
@@ -7221,7 +7237,7 @@ LEGENDA: ..."></textarea>
     }
   }
 
-  // Estado da aba Finanças UGC (negócio): mês/ano exibidos
+  // Estado da aba Financeiro PJ (negócio): mês/ano exibidos
   let mesNegocioVisivel = hojeAgenda.getMonth();
   let anoNegocioVisivel = hojeAgenda.getFullYear();
   let negocioCache = [];
@@ -7687,7 +7703,7 @@ Me entregue como CSV (separado por vírgula), pronto pra eu baixar.`;
   });
   window.addEventListener("focus", conferirAdiamentosVencidos);
 
-  // Guarda quais anos estão com o detalhe expandido na aba Finanças UGC > Anual
+  // Guarda quais anos estão com o detalhe expandido na aba Financeiro PJ > Anual
   let anosNegocioExpandidos = new Set();
 
   // EDITE AQUI se precisar adicionar/remover uma conta fixa mensal
@@ -7919,7 +7935,7 @@ Me entregue como CSV (separado por vírgula), pronto pra eu baixar.`;
       try {
         renderizarTudoNegocio();
       } catch (erroNegocio) {
-        console.error("Erro ao renderizar Finanças UGC:", erroNegocio);
+        console.error("Erro ao renderizar Financeiro PJ:", erroNegocio);
       }
       try {
         renderizarUgcCreator();
@@ -8127,6 +8143,22 @@ Me entregue como CSV (separado por vírgula), pronto pra eu baixar.`;
         renderizarTudoNegocio();
       } catch (erroCustos) {
         console.error("Erro ao carregar custos dos trabalhos:", erroCustos);
+      }
+      try {
+        // Marcas/plataformas de afiliação do Financeiro PJ (js/financeiro-pj.js). Isolado.
+        await comRetry(() => pjCarregar());
+        renderizarTudoNegocio();
+      } catch (erroPj) {
+        console.error("Erro ao carregar plataformas do Financeiro PJ:", erroPj);
+      }
+      try {
+        // Assinaturas do Financeiro PJ (js/assinaturas.js). Isolado.
+        await comRetry(() => asnCarregar());
+        renderizarAssinaturas();
+        renderizarTudoNegocio();
+        renderizarNotificacoesPopup();
+      } catch (erroAssinaturas) {
+        console.error("Erro ao carregar assinaturas:", erroAssinaturas);
       }
       try {
         // Isolado do carregamento principal: mesma lógica acima, pro seletor "Em quais
@@ -10014,7 +10046,7 @@ Me entregue como CSV (separado por vírgula), pronto pra eu baixar.`;
     document.getElementById("formLancamento").addEventListener("submit", adicionarLancamento);
     document.getElementById("formNovaContaFixa").addEventListener("submit", adicionarContaFixa);
 
-    // ---------- Finanças UGC (negócio) ----------
+    // ---------- Financeiro PJ (negócio) ----------
     document.getElementById("negocioMesAnterior").addEventListener("click", () => {
       mesNegocioVisivel--;
       if (mesNegocioVisivel < 0){ mesNegocioVisivel = 11; anoNegocioVisivel--; }
@@ -10038,6 +10070,7 @@ Me entregue como CSV (separado por vírgula), pronto pra eu baixar.`;
       const ehGanho = e.target.value === "ganho";
       document.getElementById("labelNegocioRecebido").classList.toggle("oculto", !ehGanho);
       if (!ehGanho) document.getElementById("campoNegocioDataPrevista").classList.add("oculto");
+      pjAoMudarTipo(ehGanho); // fonte de renda (js/financeiro-pj.js)
     });
     document.getElementById("campoNegocioRecebido").addEventListener("change", (e) => {
       document.getElementById("campoNegocioDataPrevista").classList.toggle("oculto", e.target.checked);
@@ -10106,6 +10139,8 @@ Me entregue como CSV (separado por vírgula), pronto pra eu baixar.`;
     configurarEventosTrabalhos();
     configurarEventosRoteiroBlocos(); // Roteiros em blocos — ver js/roteiro-blocos.js
     configurarEventosNfTrabalhos();   // Notas fiscais ligadas aos trabalhos — ver js/nf-trabalhos.js
+    configurarEventosFinanceiroPj();  // Fonte de renda dos ganhos — ver js/financeiro-pj.js
+    configurarEventosAssinaturas();   // Assinaturas (gastos recorrentes) — ver js/assinaturas.js
     // Seletor de cliente com a bolinha da logo também na Nota Fiscal e nos Roteiros
     trabMelhorarSelectCliente(document.getElementById("nfCampoCliente"), {});
     trabMelhorarSelectCliente(document.getElementById("roteiroCampoCliente"), {
@@ -10595,6 +10630,8 @@ Me entregue como CSV (separado por vírgula), pronto pra eu baixar.`;
     document.getElementById("negocioMensal").classList.toggle("oculto", sub !== "mensal");
     document.getElementById("negocioAnual").classList.toggle("oculto", sub !== "anual");
     document.getElementById("negocioGeral").classList.toggle("oculto", sub !== "geral");
+    document.getElementById("negocioAssinaturas").classList.toggle("oculto", sub !== "assinaturas");
+    if (sub === "assinaturas") renderizarAssinaturas();
   }
 
   function trocarSubAbaMensagens(sub){
@@ -10686,7 +10723,7 @@ Me entregue como CSV (separado por vírgula), pronto pra eu baixar.`;
     document.getElementById("painelRoteiros").classList.toggle("oculto", aba !== "roteiros");
     document.getElementById("painelLinks").classList.toggle("oculto", aba !== "links");
 
-    const titulos = { principal: "Dashboard", portfolio: "Portfólio", agenda: "Agenda", mensagens: "Mensagens", financas: "Financeiro", negocio: "Financeiro UGC", abordagem: "Marcas", clientes: "Clientes", prospeccao: "Disparo de E-mails", iara: '<span class="marca-iara">I</span>Ara', "ugc-creator": "Trabalhos", projetos: "Manager", "banco-criativo": "Ideias Criativas", instagram: "Instagram", administrativo: "Administrativo", roteiros: "Roteiros", links: "Links", assistente: escaparHtmlMarcas(document.getElementById("menuNomeAssistente").textContent) };
+    const titulos = { principal: "Dashboard", portfolio: "Portfólio", agenda: "Agenda", mensagens: "Mensagens", financas: "Financeiro", negocio: "Financeiro PJ", abordagem: "Marcas", clientes: "Clientes", prospeccao: "Disparo de E-mails", iara: '<span class="marca-iara">I</span>Ara', "ugc-creator": "Trabalhos", projetos: "Manager", "banco-criativo": "Ideias Criativas", instagram: "Instagram", administrativo: "Administrativo", roteiros: "Roteiros", links: "Links", assistente: escaparHtmlMarcas(document.getElementById("menuNomeAssistente").textContent) };
     document.getElementById("tituloTopo").innerHTML = titulos[aba];
 
     // Aba Assistente carrega os próprios dados só quando é aberta (ver js/assistente.js)
@@ -14814,7 +14851,7 @@ ${MODELO_PROPOSTA_HTML}`;
     return `Vence em ${item.diasParaVencer} dias`;
   }
 
-  // Alertas de "a receber": ganhos da Finanças UGC ainda não recebidos, com data prevista.
+  // Alertas de "a receber": ganhos da Financeiro PJ ainda não recebidos, com data prevista.
   // Mesma janela de aviso das contas a pagar (3 dias antes, 1 dia antes, no dia, depois atrasado).
   function obterAlertasRecebimentos(){
     const hoje = new Date();
@@ -14937,7 +14974,8 @@ ${MODELO_PROPOSTA_HTML}`;
     briefing: "Mensagens",
     clientes: "Clientes",
     "ugc-creator": "Trabalhos",
-    negocio: "Financeiro UGC",
+    negocio: "Financeiro PJ",
+    assinaturas: "Assinaturas",
     "marcas-followup": "follow ups",
     "marcas-followup-2": "follow ups"
   };
@@ -15020,6 +15058,13 @@ ${MODELO_PROPOSTA_HTML}`;
       rotulo: (n) => n === 1 ? "tráfego pago vencendo" : "tráfegos pagos vencendo"
     },
     {
+      // Renovação das assinaturas anuais (js/assinaturas.js) — 7 dias antes e até ela responder
+      grupo: "assinaturas",
+      obter: asnRenovacoesPendentes,
+      rotulo: (n) => n === 1 ? "assinatura anual pra renovar" : "assinaturas anuais pra renovar",
+      tituloCustom: asnTituloAviso
+    },
+    {
       grupo: "negocio",
       obter: obterAlertasRecebimentos,
       rotulo: (n) => n === 1 ? "recebimento pendente" : "recebimentos pendentes"
@@ -15048,6 +15093,7 @@ ${MODELO_PROPOSTA_HTML}`;
     if (grupo === "marcas-followup") return abrirCardFollowUpsMarcas(1);
     if (grupo === "marcas-followup-2") return abrirCardFollowUpsMarcas(2);
     if (grupo === "ugc-creator") return irParaTrabalhoUgc(itemMaisUrgente.id);
+    if (grupo === "assinaturas"){ trocarAba("negocio"); return trocarSubAbaNegocio("assinaturas"); }
     if (grupo === "portfolio"){
       trocarAba("mensagens");
       trocarSubAbaMensagens("portfolio");
@@ -15398,10 +15444,19 @@ ${MODELO_PROPOSTA_HTML}`;
     document.getElementById("resumoCaixa").innerHTML = `
       <p class="valor-caixa dado-sensivel ${caixa >= 0 ? "lucro" : "prejuizo"}">${formatarMoeda(caixa)}</p>
       <p class="rotulo-caixa">${caixa >= 0 ? "Lucro do mês" : "Saldo negativo do mês"}</p>
+      ${ctbCaixaPendenteHtml(lancamentosDoMes) /* custos de trabalhos ainda não pagos (js/custos-trabalho.js) */}
     `;
+    const verAReceber = document.querySelector("#resumoCaixa [data-ctb-ver-a-receber]");
+    if (verAReceber) verAReceber.addEventListener("click", ctbVerTrabalhosAReceber);
 
     renderizarListaNegocio("areaInvestimentosUGC", investimentos, "investimento", "Nenhum investimento lançado esse mês ainda.");
     renderizarListaNegocio("areaGanhosUGC", ganhos, "ganho", "Nenhum ganho lançado esse mês ainda.");
+    // Fonte de renda (js/financeiro-pj.js): resumo do mês + ganhos antigos pra classificar
+    document.getElementById("pjPorFonteMensal").innerHTML = pjPorFonteHtml(lancamentosDoMes, "mes");
+    pjRenderSemFonte();
+    // Assinaturas (js/assinaturas.js): separação das saídas + aviso de renovação das anuais
+    document.getElementById("asnSeparacao").innerHTML = asnSeparacaoHtml(investimentos);
+    renderizarAvisosAssinaturas();
   }
 
   // Chama as três visões (mensal, anual, geral) de uma vez, usada sempre que negocioCache muda
@@ -15454,7 +15509,7 @@ ${MODELO_PROPOSTA_HTML}`;
             <span class="ano-dado ${caixa >= 0 ? "caixa-lucro" : "caixa-prejuizo"}">${caixa >= 0 ? "Lucro" : "Saldo negativo"}<strong>${formatarMoeda(caixa)}</strong></span>
             <button type="button" class="ano-negocio-toggle" data-acao="toggle-ano" aria-label="Ver detalhes do ano">&#8964;</button>
           </div>
-          <div class="lista-negocio lista-ano-negocio">${listaHtml}</div>
+          <div class="lista-negocio lista-ano-negocio">${pjPorFonteHtml(dados.itens, "ano-" + ano)}${listaHtml}</div>
         </div>
       `;
     }).join("");
@@ -15521,6 +15576,7 @@ ${MODELO_PROPOSTA_HTML}`;
         <p class="financas-total-valor" style="color: var(--dourado);">${formatarMoeda(totalAReceber)}</p>
       </div>` : ""}
     `;
+    document.getElementById("pjPorFonteGeral").innerHTML = pjPorFonteHtml(negocioCache, "geral");
   }
 
   function renderizarListaNegocio(idContainer, lista, tipo, mensagemVazia){
@@ -15550,21 +15606,23 @@ ${MODELO_PROPOSTA_HTML}`;
     });
   }
 
-  // Linha usada tanto na lista mensal quanto na lista de cada ano expandido (Finanças UGC)
+  // Linha usada tanto na lista mensal quanto na lista de cada ano expandido (Financeiro PJ)
   function linhaNegocioHtml(n){
     const pendente = n.tipo === "ganho" && !n.recebido;
     // Custo de trabalho (js/custos-trabalho.js): etiqueta + atalho pro trabalho; apaga/edita só pelo trabalho
     const custo = ctbLinhaFinanceiroExtra(n);
+    // Assinatura (js/assinaturas.js): etiqueta + "confirmar valor"; também sem ×
+    const asn = asnLinhaFinanceiroExtra(n);
     return `
       <div class="linha-negocio ${pendente ? "pendente" : ""}" data-id="${n.id}">
         <span class="linha-negocio-data">${formatarDataCurta(n.data)}</span>
         <span class="linha-negocio-descricao dado-sensivel">${igEscaparHtml(n.descricao)}${custo.detalhe}</span>
-        ${custo.etiqueta}
+        ${custo.etiqueta}${asn.etiqueta}${pjEtiquetaHtml(n) /* fonte de renda (js/financeiro-pj.js) */}
         ${pendente ? `<span class="selo-pendente-recebimento">${n.data_prevista_recebimento ? "Previsto p/ " + formatarDataCurta(n.data_prevista_recebimento) : "Pendente"}</span>` : ""}
         <span class="linha-negocio-valor ${n.tipo} dado-sensivel">${formatarMoeda(n.valor)}</span>
         ${n.tipo === "ganho" ? `<button type="button" class="botao-recebido-toggle ${n.recebido ? "recebido" : ""}" data-acao="alternar-recebido" aria-label="Marcar como recebido">&#10003;</button>` : ""}
-        ${custo.etiqueta ? "" : `<button type="button" class="lancamento-excluir" data-acao="excluir-negocio" aria-label="Excluir lançamento">&times;</button>`}
-      </div>
+        ${custo.etiqueta || asn.ehAssinatura ? "" : `<button type="button" class="lancamento-excluir" data-acao="excluir-negocio" aria-label="Excluir lançamento">&times;</button>`}
+      </div>${asn.depois}
     `;
   }
 
@@ -15580,17 +15638,23 @@ ${MODELO_PROPOSTA_HTML}`;
       ? (document.getElementById("campoNegocioDataPrevista").value || null)
       : null;
 
-    if (!descricao || !data || isNaN(valor)) return;
+    // Ganho manual: fonte de renda obrigatória; descrição opcional (js/financeiro-pj.js)
+    const pj = tipo === "ganho" ? pjCamposDoForm() : null;
+    if (tipo === "ganho" && !pj) return;
+    const descricaoFinal = descricao || (pj ? pj.descricaoPadrao : "");
+
+    if (!descricaoFinal || !data || isNaN(valor)) return;
 
     const { data: inserido, error } = await Auth.client
       .from("negocio_lancamentos")
       .insert({
-        descricao: descricao,
+        descricao: descricaoFinal,
         tipo: tipo,
         data: data,
         valor: valor,
         recebido: recebido,
-        data_prevista_recebimento: dataPrevistaRecebimento
+        data_prevista_recebimento: dataPrevistaRecebimento,
+        ...(pj ? pj.campos : {})
       })
       .select();
 
@@ -15600,8 +15664,11 @@ ${MODELO_PROPOSTA_HTML}`;
       definirDataComExibicao("campoNegocioData", "campoNegocioDataExibicao", formatarDataISO(new Date()));
       document.getElementById("labelNegocioRecebido").classList.add("oculto");
       document.getElementById("campoNegocioDataPrevista").classList.add("oculto");
+      pjLimparForm();
       renderizarTudoNegocio();
       renderizarNotificacoesPopup();
+    } else if (error){
+      alert("Não deu pra salvar o lançamento agora. Tenta de novo.");
     }
   }
 

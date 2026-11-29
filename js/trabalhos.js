@@ -17,7 +17,7 @@
      (card pequeno, setinhas ← →, seletor UGC | Influenciadora | Todos).
    - Janela grande do trabalho (detalhes, Pagamento, Roteiros, briefing, NF).
    - Formulário de criar/editar (Tipo, formatos, origem, pagamento...).
-   - Pagamento separado das colunas, sincronizado com o Financeiro UGC
+   - Pagamento separado das colunas, sincronizado com o Financeiro PJ
      (50% pago = dois lançamentos: metade recebida + metade a receber).
    - Bolinha com a logo da marca (ou iniciais) e o seletor de cliente com logo.
    ========================================================================= */
@@ -69,7 +69,7 @@ const trabEstado = {
 let trabFormatosCache = null; // [{ id, nome, ordem }]
 
 function trabFiltrosVazios(){
-  return { busca: "", tipo: "todos", etapas: new Set(), entregas: new Set(), pags: new Set(), ordem: null, arquivados: false, aguardandoNf: false };
+  return { busca: "", tipo: "todos", etapas: new Set(), entregas: new Set(), pags: new Set(), ordem: null, arquivados: false, aguardandoNf: false, comCustoAReceber: false };
 }
 trabEstado.filtros = trabFiltrosVazios();
 
@@ -261,7 +261,7 @@ const TRAB_FAIXAS_ENTREGA = [
 ];
 function trabFiltrosLigados(){
   const f = trabEstado.filtros;
-  return !!(f.busca || f.tipo !== "todos" || f.etapas.size || f.entregas.size || f.pags.size || f.ordem || f.arquivados || f.aguardandoNf);
+  return !!(f.busca || f.tipo !== "todos" || f.etapas.size || f.entregas.size || f.pags.size || f.ordem || f.arquivados || f.aguardandoNf || f.comCustoAReceber);
 }
 // "Emite nota fiscal? Sim" e ainda sem nota vinculada (js/nf-trabalhos.js)
 function trabAguardandoNf(t){ return t.emite_nf === true && !nftNotasDoTrabalho(t).length; }
@@ -281,7 +281,8 @@ function trabListaFiltrada(){
       (!f.etapas.size || f.etapas.has(etapa)) &&
       (!f.entregas.size || f.entregas.has(trabPrazo(t).faixa)) &&
       (!f.pags.size || f.pags.has(trabSituacao(t))) &&
-      (!f.aguardandoNf || trabAguardandoNf(t)); // atalho "Aguardando nota fiscal"
+      (!f.aguardandoNf || trabAguardandoNf(t)) && // atalho "Aguardando nota fiscal"
+      (!f.comCustoAReceber || ctbTemCusto(t)); // "ver trabalhos" do Caixa do mês (js/custos-trabalho.js)
   });
   const venc = t => (trabSituacao(t) === "pago" || !t.data_pagamento_prevista) ? Infinity : trabDataISO(t.data_pagamento_prevista).getTime();
   if (f.ordem === "valor_desc") lista.sort((a, b) => (Number(b.valor) || 0) - (Number(a.valor) || 0));
@@ -318,6 +319,7 @@ function trabRenderLista(){
 
   document.getElementById("trabBtnPendentes").classList.toggle("ativo", trabEhSoPendentes());
   document.getElementById("trabBtnAguardandoNf").classList.toggle("ativo", !!f.aguardandoNf);
+  document.getElementById("trabBtnComCusto").classList.toggle("oculto", !f.comCustoAReceber);
   // Trabalhos que ainda não responderam "Emite nota fiscal?" (os que já existiam): card pra marcar
   const semResposta = ugcCache.filter(t => t.emite_nf == null && trabEtapa(t) !== "arquivado");
   document.getElementById("trabNfSemResposta").innerHTML = semResposta.length ? `
@@ -489,7 +491,7 @@ function trabSecaoPagamentoHtml(t){
   const s = trabSituacao(t);
   const cond = TRAB_CONDICOES.find(([k]) => k === t.pagamento_condicao);
   const condTexto = cond ? (cond[0] === "outro" ? (t.pagamento_condicao_outro || "Outro") : cond[1]) : "—";
-  const lanc = t.negocio_lancamento_id ? `<p class="ugc-nota-mini">→ Sincronizado com o Financeiro UGC${t.negocio_lancamento_2_id ? " (em duas metades)" : ""}.</p>` : "";
+  const lanc = t.negocio_lancamento_id ? `<p class="ugc-nota-mini">→ Sincronizado com o Financeiro PJ${t.negocio_lancamento_2_id ? " (em duas metades)" : ""}.</p>` : "";
   return `
     <div class="trab-secao">
       <h3>Pagamento</h3>
@@ -809,7 +811,7 @@ function trabRenderForm(t){
           <input type="date" id="trabFormDataPago" value="${v("data_pago")}">
         </div>
       </div>
-      <p class="ugc-nota-mini">A situação mexe no Financeiro UGC: 50% pago divide o lançamento em duas metades (uma recebida, outra a receber).</p>
+      <p class="ugc-nota-mini">A situação mexe no Financeiro PJ: 50% pago divide o lançamento em duas metades (uma recebida, outra a receber).</p>
     </div>
 
     <div class="trab-secao">
@@ -1055,7 +1057,7 @@ async function criarTrabalhoUgc(){
   // Daqui pra frente o trabalho JÁ ESTÁ SALVO: se algo falhar ao mostrar, avisa em vez de
   // deixar o botão preso em "Salvando..." (e ela não tenta salvar de novo, duplicando).
   try {
-    // Já fechou pagando (50% ou tudo)? Lança no Financeiro UGC.
+    // Já fechou pagando (50% ou tudo)? Lança no Financeiro PJ.
     if (fm.situacao !== "pendente") await trabAplicarSituacao(inserido[0].id, fm.situacao, datas);
     trabEstado.form = null;
     trabAbrir(inserido[0].id);
@@ -1168,7 +1170,7 @@ async function salvarRoteiroUgc(id, texto){ await atualizarTrabalhoUgc(id, { rot
 async function salvarBriefingUgc(id, url){ await atualizarTrabalhoUgc(id, { briefing_url: url }); }
 
 /* =========================================================================
-   SALVAR NO BANCO + SINCRONIA COM O FINANCEIRO UGC
+   SALVAR NO BANCO + SINCRONIA COM O FINANCEIRO PJ
    ========================================================================= */
 async function atualizarTrabalhoUgc(id, campos){
   const { error } = await Auth.client.from("painel_ugc_trabalhos").update(campos).eq("id", id);
@@ -1197,14 +1199,14 @@ async function trabGravarLancamento(idAtual, dados, dataCriacao){
   const existe = idAtual && negocioCache.some(n => n.id === idAtual);
   if (existe){
     const { error } = await Auth.client.from("negocio_lancamentos").update(dados).eq("id", idAtual);
-    if (error){ alert("Não deu pra atualizar o Financeiro UGC: " + error.message); return null; }
+    if (error){ alert("Não deu pra atualizar o Financeiro PJ: " + error.message); return null; }
     const registro = negocioCache.find(n => n.id === idAtual);
     if (registro) Object.assign(registro, dados);
     return idAtual;
   }
   const { data, error } = await Auth.client.from("negocio_lancamentos")
     .insert({ tipo: "ganho", data: dataCriacao || trabHojeISO(), ...dados }).select();
-  if (error || !data || !data[0]){ alert("Não deu pra lançar no Financeiro UGC: " + (error?.message || "")); return null; }
+  if (error || !data || !data[0]){ alert("Não deu pra lançar no Financeiro PJ: " + (error?.message || "")); return null; }
   negocioCache = negocioCache.concat(data);
   return data[0].id;
 }
@@ -1247,7 +1249,7 @@ async function trabMudarSituacao(id, situacao){
   await trabAplicarSituacao(id, situacao, datas);
 }
 
-// Coração do pagamento. Muda só a etiqueta (nunca a coluna) e acerta o Financeiro UGC:
+// Coração do pagamento. Muda só a etiqueta (nunca a coluna) e acerta o Financeiro PJ:
 //  - Pendente: um lançamento "a receber" com o valor inteiro.
 //  - 50% pago: dois lançamentos — 1ª metade recebida (na data em que recebeu) e
 //    2ª metade a receber (na data prevista).
@@ -1295,7 +1297,7 @@ async function trabAplicarSituacao(id, situacao, datas){
   }
 
   const { error } = await Auth.client.from("painel_ugc_trabalhos").update(campos).eq("id", id);
-  if (error){ alert("O Financeiro UGC foi atualizado, mas não deu pra salvar a etiqueta do trabalho: " + error.message); return; }
+  if (error){ alert("O Financeiro PJ foi atualizado, mas não deu pra salvar a etiqueta do trabalho: " + error.message); return; }
   Object.assign(t, campos);
   renderizarUgcCreator();
   renderizarTudoNegocio();
@@ -1307,7 +1309,7 @@ async function marcarPagamentoUgc(id, status){
   return trabAplicarSituacao(id, status === "pago" ? "pago" : "pendente", { pago: trabHojeISO() });
 }
 
-// Chamado pelo Financeiro UGC quando o ✓ de "recebido" de um lançamento muda:
+// Chamado pelo Financeiro PJ quando o ✓ de "recebido" de um lançamento muda:
 // acerta a etiqueta do trabalho ligado (sem mexer na coluna).
 async function trabAoAlternarRecebido(lancamentoId, recebido){
   const t = ugcCache.find(x => x.negocio_lancamento_id === lancamentoId || x.negocio_lancamento_2_id === lancamentoId);
@@ -1365,11 +1367,11 @@ async function enviarNotaFiscalUgc(id, file){
   renderizarNotasFiscais();
 }
 
-// Remove o trabalho e o que ele criou: lançamentos no Financeiro UGC e nota fiscal.
+// Remove o trabalho e o que ele criou: lançamentos no Financeiro PJ e nota fiscal.
 async function removerTrabalhoUgc(id){
   const item = ugcCache.find(t => t.id === id);
   if (!item) return;
-  if (!window.confirm(`Remover o trabalho de "${item.marca}"? Se ele já tiver lançamento no Financeiro UGC ou nota fiscal ligada, eles também serão removidos. Essa ação não pode ser desfeita.`)) return;
+  if (!window.confirm(`Remover o trabalho de "${item.marca}"? Se ele já tiver lançamento no Financeiro PJ ou nota fiscal ligada, eles também serão removidos. Essa ação não pode ser desfeita.`)) return;
   const { error } = await Auth.client.from("painel_ugc_trabalhos").delete().eq("id", id);
   if (error){ alert("Não deu pra remover. Tenta de novo."); return; }
   await trabApagarLancamento(item.negocio_lancamento_id);
@@ -1626,6 +1628,13 @@ function configurarEventosTrabalhos(){
     const f = trabEstado.filtros;
     if (trabEhSoPendentes()){ f.pags.clear(); f.ordem = null; }
     else { f.pags = new Set(["pendente", "parcial"]); f.ordem = "vence"; }
+    trabRenderLista();
+  });
+  // Filtro que vem do "ver trabalhos" do Caixa do mês: o ✕ desliga (e tira o "a receber" junto)
+  document.getElementById("trabBtnComCusto").addEventListener("click", () => {
+    const f = trabEstado.filtros;
+    f.comCustoAReceber = false;
+    f.pags.clear();
     trabRenderLista();
   });
   document.getElementById("trabBtnAguardandoNf").addEventListener("click", () => {

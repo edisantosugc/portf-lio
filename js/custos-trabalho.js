@@ -8,7 +8,7 @@
      "Teve custo neste trabalho?" Sim/Não (ela marca; nada é marcado sozinho),
      os custos (tipo, descrição, valor, data, comprovante) e o resumo
      Valor / Custos / Lucro real.
-   - Cada custo vira uma SAÍDA no Financeiro UGC (negocio_lancamentos,
+   - Cada custo vira uma SAÍDA no Financeiro PJ (negocio_lancamentos,
      tipo "investimento", categoria "custo_trabalho", trabalho_id), na data do
      custo. Editou/apagou aqui, o Financeiro acompanha. A entrada do trabalho
      continua sendo o valor cheio.
@@ -112,7 +112,7 @@ function ctbSecaoHtml(t){
       <span class="r">Custos</span><span class="v dado-sensivel">− ${formatarMoeda(total)}</span>
       <div class="ctb-lucro"><span>Lucro real</span><strong class="dado-sensivel">${formatarMoeda(ctbLucro(t))}</strong></div>
     </div>
-    <p class="ctb-nota">Cada custo vira uma <strong>saída</strong> no Financeiro UGC ("Custo de trabalho"), na data do custo. Editou ou apagou aqui, o Financeiro acompanha.</p>` : "";
+    <p class="ctb-nota">Cada custo vira uma <strong>saída</strong> no Financeiro PJ ("Custo de trabalho"), na data do custo. Editou ou apagou aqui, o Financeiro acompanha.</p>` : "";
 
   return `
     <div class="trab-secao ctb-secao">
@@ -184,7 +184,7 @@ async function ctbMarcarTeve(trabalhoId, sim){
   if (!t || t.teve_custo === sim) return;
   const custos = ctbCustosDo(trabalhoId);
   if (!sim && custos.length){
-    if (!confirm(`Esse trabalho tem ${trabPlural(custos.length, "custo cadastrado", "custos cadastrados")}. Marcar "Não" apaga ${custos.length === 1 ? "ele" : "eles"} e ${custos.length === 1 ? "a saída" : "as saídas"} no Financeiro UGC. Continuar?`)) return;
+    if (!confirm(`Esse trabalho tem ${trabPlural(custos.length, "custo cadastrado", "custos cadastrados")}. Marcar "Não" apaga ${custos.length === 1 ? "ele" : "eles"} e ${custos.length === 1 ? "a saída" : "as saídas"} no Financeiro PJ. Continuar?`)) return;
     for (const c of custos){ if (!(await ctbApagarUm(c))) { alert("Não deu pra apagar os custos agora. Tenta de novo."); return; } }
   }
   if (!sim){ ctbDescartarComprovanteNovo(); ctbFormAberto = null; }
@@ -271,7 +271,7 @@ async function ctbApagarUm(c){
 async function ctbApagar(id){
   const c = ctbCache.find(x => x.id === id);
   if (!c) return;
-  if (!confirm("Apagar esse custo? A saída no Financeiro UGC também sai.")) return;
+  if (!confirm("Apagar esse custo? A saída no Financeiro PJ também sai.")) return;
   if (!(await ctbApagarUm(c))){ alert("Não deu pra apagar agora. Tenta de novo."); return; }
   if (ctbFormAberto && ctbFormAberto.custoId === id) ctbFormAberto = null;
   renderizarUgcCreator();
@@ -285,7 +285,7 @@ function ctbAoRemoverTrabalho(trabalhoId){
   negocioCache = negocioCache.filter(n => n.trabalho_id !== trabalhoId || n.categoria !== CTB_CATEGORIA);
 }
 
-/* ---------------------------- Financeiro UGC ---------------------------- */
+/* ---------------------------- Financeiro PJ ---------------------------- */
 function ctbEhCustoTrabalho(n){ return n && n.categoria === CTB_CATEGORIA; }
 // Etiqueta + linha de baixo (descrição do custo e atalho pro trabalho)
 function ctbLinhaFinanceiroExtra(n){
@@ -300,6 +300,42 @@ function ctbLinhaFinanceiroExtra(n){
 function ctbAbrirTrabalhoDoFinanceiro(trabalhoId){
   trocarAba("ugc-creator");
   trabAbrir(trabalhoId);
+}
+
+// Caixa do mês: linha pequena embaixo do saldo quando, no mês, tem custo de trabalho
+// que a marca ainda não pagou. O saldo em si NÃO muda (é o que bate com o extrato).
+// Regras (aprovadas 28/11): custos lançados no mês + trabalho ainda não "Pago";
+// "vão pagar" = quanto falta receber desses trabalhos (50% pago = só a metade);
+// "previsto até" = vencimento mais distante entre eles (some se nenhum tiver).
+function ctbCaixaPendenteHtml(lancamentosDoMes){
+  const porTrabalho = new Map();
+  let investido = 0;
+  (lancamentosDoMes || []).forEach(n => {
+    if (!ctbEhCustoTrabalho(n) || !n.trabalho_id) return;
+    const t = ugcCache.find(x => x.id === n.trabalho_id);
+    if (!t || trabSituacao(t) === "pago") return;
+    investido += Number(n.valor) || 0;
+    porTrabalho.set(t.id, t);
+  });
+  if (!porTrabalho.size || investido <= 0) return "";
+  const trabalhos = [...porTrabalho.values()];
+  const vaoPagar = trabalhos.reduce((s, t) => s + trabFaltaReceber(t), 0);
+  const vencs = trabalhos.map(t => t.data_pagamento_prevista).filter(Boolean).sort();
+  const previsto = vencs.length ? ` (previsto até ${formatarDataCurta(String(vencs[vencs.length - 1]).slice(0, 10))})` : "";
+  return `<p class="ctb-caixa-pendente"><strong class="dado-sensivel">${formatarMoeda(Math.round(investido * 100) / 100)}</strong> investidos em trabalhos que ainda vão pagar <strong class="dado-sensivel">${formatarMoeda(Math.round(vaoPagar * 100) / 100)}</strong>${previsto}. <button type="button" data-ctb-ver-a-receber>ver trabalhos</button></p>`;
+}
+// "ver trabalhos": abre Trabalhos → Lista só com trabalhos com custo e pagamento a receber
+function ctbVerTrabalhosAReceber(){
+  trocarAba("ugc-creator");
+  trabEstado.vista = "lista";
+  trabEstado.abertoId = null;
+  const f = trabFiltrosVazios();
+  f.pags = new Set(["pendente", "parcial"]);
+  f.comCustoAReceber = true;
+  trabEstado.filtros = f;
+  const busca = document.getElementById("trabBusca");
+  if (busca) busca.value = "";
+  renderizarUgcCreator();
 }
 
 /* ---------------------------- carregar + estilos ---------------------------- */
@@ -343,6 +379,9 @@ function ctbInjetarEstilos(){
   .ctb-cat-saida{ display:inline-block; font-size:.68rem; font-weight:700; color:var(--vermelho); border:1px solid var(--vermelho); border-radius:999px; padding:1px 8px; white-space:nowrap; flex-shrink:0; }
   .ctb-fin-detalhe{ display:block; font-size:.76rem; color:var(--texto-suave); margin-top:2px; }
   .ctb-fin-detalhe .trab-link{ padding:0; font-size:.76rem; }
+  .ctb-caixa-pendente{ margin:12px auto 0; max-width:440px; font-size:.8rem; line-height:1.5; color:var(--texto-suave); border-top:1px dashed var(--borda); padding-top:10px; }
+  .ctb-caixa-pendente strong{ color:var(--grafite); font-weight:600; }
+  .ctb-caixa-pendente button{ font:inherit; color:var(--coral); background:none; border:0; padding:0; text-decoration:underline; cursor:pointer; font-weight:600; white-space:nowrap; }
   @media (max-width:640px){
     .ctb-custo{ grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"tipo val" "desc desc" "data acoes"; row-gap:6px; }
     .ctb-form{ grid-template-columns:1fr; }
