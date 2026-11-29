@@ -5388,6 +5388,7 @@
       <!-- ---------- Sub-aba: Mensal ---------- -->
       <div id="negocioMensal">
         <div id="pjSemFonte"></div>
+        <div id="pjSemCategoria"></div>
         <div class="cartao">
           <div class="financas-mes-topo">
             <div class="financas-mes-nav">
@@ -5430,20 +5431,20 @@
         <div class="grade-negocio" style="margin-top: 20px;">
           <div class="cartao">
             <h2>Investimentos e custos</h2>
-            <p class="resumo-linha" id="totalInvestimentosUGC" style="margin-bottom: 14px;"></p>
+            <p class="resumo-linha" id="totalInvestimentosUGC" style="margin-bottom: 14px;" data-pj-total="mes-inv" role="button" tabindex="0" title="Ver investido por categoria"></p>
+            <div id="pjDetInvMes"></div>
             <div id="asnSeparacao" style="margin: -6px 0 14px;"></div>
             <div id="areaInvestimentosUGC"></div>
           </div>
 
           <div class="cartao">
             <h2>Ganhos</h2>
-            <p class="resumo-linha" id="totalGanhosUGC" style="margin-bottom: 8px;"></p>
+            <p class="resumo-linha" id="totalGanhosUGC" style="margin-bottom: 8px;" data-pj-total="mes-rec" role="button" tabindex="0" title="Ver recebido por fonte"></p>
+            <div id="pjDetRecMes"></div>
             <p class="resumo-linha linha-a-receber oculto" id="totalAReceberUGC" style="margin-bottom: 14px;"></p>
             <div id="areaGanhosUGC"></div>
           </div>
         </div>
-
-        <div class="cartao" style="margin-top: 20px;" id="pjPorFonteMensal"></div>
       </div>
 
       <!-- ---------- Sub-aba: Anual ---------- -->
@@ -7157,7 +7158,7 @@ LEGENDA: ..."></textarea>
 <script src="js/trabalhos.js?v=20261128t"></script>
 <script src="js/nf-trabalhos.js?v=20261128d"></script>
 <script src="js/custos-trabalho.js?v=20261128d"></script>
-<script src="js/financeiro-pj.js?v=20261128b"></script>
+<script src="js/financeiro-pj.js?v=20261129a"></script>
 <script src="js/assinaturas.js?v=20261128a"></script>
 <script src="js/roteiro-blocos.js?v=20261128d"></script>
 <script>
@@ -15431,9 +15432,9 @@ ${MODELO_PROPOSTA_HTML}`;
     const caixa = totalGanhos - totalInvestimentos;
 
     document.getElementById("totalInvestimentosUGC").innerHTML =
-      `<span>Total investido</span><strong>${formatarMoeda(totalInvestimentos)}</strong>`;
+      `<span>Total investido${pjSetaTotal("mes-inv")}</span><strong>${formatarMoeda(totalInvestimentos)}</strong>`;
     document.getElementById("totalGanhosUGC").innerHTML =
-      `<span>Total recebido</span><strong>${formatarMoeda(totalGanhos)}</strong>`;
+      `<span>Total recebido${pjSetaTotal("mes-rec")}</span><strong>${formatarMoeda(totalGanhos)}</strong>`;
 
     const areaAReceberUGC = document.getElementById("totalAReceberUGC");
     areaAReceberUGC.classList.toggle("oculto", totalAReceber === 0);
@@ -15452,8 +15453,11 @@ ${MODELO_PROPOSTA_HTML}`;
     renderizarListaNegocio("areaInvestimentosUGC", investimentos, "investimento", "Nenhum investimento lançado esse mês ainda.");
     renderizarListaNegocio("areaGanhosUGC", ganhos, "ganho", "Nenhum ganho lançado esse mês ainda.");
     // Fonte de renda (js/financeiro-pj.js): resumo do mês + ganhos antigos pra classificar
-    document.getElementById("pjPorFonteMensal").innerHTML = pjPorFonteHtml(lancamentosDoMes, "mes");
+    // Totais clicáveis (js/financeiro-pj.js): Investido por categoria / Recebido por fonte
+    document.getElementById("pjDetInvMes").innerHTML = pjDetalheTotalHtml("mes-inv", lancamentosDoMes);
+    document.getElementById("pjDetRecMes").innerHTML = pjDetalheTotalHtml("mes-rec", lancamentosDoMes);
     pjRenderSemFonte();
+    pjRenderSemCategoria();
     // Assinaturas (js/assinaturas.js): separação das saídas + aviso de renovação das anuais
     document.getElementById("asnSeparacao").innerHTML = asnSeparacaoHtml(investimentos);
     renderizarAvisosAssinaturas();
@@ -15503,13 +15507,14 @@ ${MODELO_PROPOSTA_HTML}`;
         <div class="linha-ano-negocio-wrap ${expandido ? "expandido" : ""}" data-ano="${ano}">
           <div class="linha-ano-negocio">
             <span class="ano-nome">${ano}</span>
-            <span class="ano-dado">Investido<strong>${formatarMoeda(dados.investido)}</strong></span>
-            <span class="ano-dado">Recebido<strong>${formatarMoeda(dados.ganho)}</strong></span>
+            <span class="ano-dado" data-pj-total="ano-${ano}-inv" role="button" tabindex="0" title="Ver investido por categoria">Investido<strong>${formatarMoeda(dados.investido)}${pjSetaTotal("ano-" + ano + "-inv")}</strong></span>
+            <span class="ano-dado" data-pj-total="ano-${ano}-rec" role="button" tabindex="0" title="Ver recebido por fonte">Recebido<strong>${formatarMoeda(dados.ganho)}${pjSetaTotal("ano-" + ano + "-rec")}</strong></span>
             ${dados.aReceber > 0 ? `<span class="ano-dado ano-a-receber">A receber<strong>${formatarMoeda(dados.aReceber)}</strong></span>` : ""}
             <span class="ano-dado ${caixa >= 0 ? "caixa-lucro" : "caixa-prejuizo"}">${caixa >= 0 ? "Lucro" : "Saldo negativo"}<strong>${formatarMoeda(caixa)}</strong></span>
             <button type="button" class="ano-negocio-toggle" data-acao="toggle-ano" aria-label="Ver detalhes do ano">&#8964;</button>
           </div>
-          <div class="lista-negocio lista-ano-negocio">${pjPorFonteHtml(dados.itens, "ano-" + ano)}${listaHtml}</div>
+          ${pjDetalheTotalHtml("ano-" + ano + "-inv", dados.itens)}${pjDetalheTotalHtml("ano-" + ano + "-rec", dados.itens)}
+          <div class="lista-negocio lista-ano-negocio">${listaHtml}</div>
         </div>
       `;
     }).join("");
@@ -15562,12 +15567,12 @@ ${MODELO_PROPOSTA_HTML}`;
     `;
 
     document.getElementById("totaisGeralNegocio").innerHTML = `
-      <div class="financas-total-cartao">
-        <p class="financas-total-nome">Total investido</p>
+      <div class="financas-total-cartao" data-pj-total="geral-inv" role="button" tabindex="0" title="Ver investido por categoria">
+        <p class="financas-total-nome">Total investido${pjSetaTotal("geral-inv")}</p>
         <p class="financas-total-valor">${formatarMoeda(totalInvestido)}</p>
       </div>
-      <div class="financas-total-cartao">
-        <p class="financas-total-nome">Total recebido</p>
+      <div class="financas-total-cartao" data-pj-total="geral-rec" role="button" tabindex="0" title="Ver recebido por fonte">
+        <p class="financas-total-nome">Total recebido${pjSetaTotal("geral-rec")}</p>
         <p class="financas-total-valor">${formatarMoeda(totalGanho)}</p>
       </div>
       ${totalAReceber > 0 ? `
@@ -15576,7 +15581,7 @@ ${MODELO_PROPOSTA_HTML}`;
         <p class="financas-total-valor" style="color: var(--dourado);">${formatarMoeda(totalAReceber)}</p>
       </div>` : ""}
     `;
-    document.getElementById("pjPorFonteGeral").innerHTML = pjPorFonteHtml(negocioCache, "geral");
+    document.getElementById("pjPorFonteGeral").innerHTML = pjDetalheTotalHtml("geral-inv", negocioCache) + pjDetalheTotalHtml("geral-rec", negocioCache);
   }
 
   function renderizarListaNegocio(idContainer, lista, tipo, mensagemVazia){
@@ -15639,8 +15644,8 @@ ${MODELO_PROPOSTA_HTML}`;
       : null;
 
     // Ganho manual: fonte de renda obrigatória; descrição opcional (js/financeiro-pj.js)
-    const pj = tipo === "ganho" ? pjCamposDoForm() : null;
-    if (tipo === "ganho" && !pj) return;
+    const pj = pjCamposDoForm(tipo); // ganho: fonte de renda · investimento: categoria
+    if (!pj) return;
     const descricaoFinal = descricao || (pj ? pj.descricaoPadrao : "");
 
     if (!descricaoFinal || !data || isNaN(valor)) return;
