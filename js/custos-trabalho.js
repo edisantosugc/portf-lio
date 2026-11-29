@@ -54,12 +54,14 @@ function ctbValorListaHtml(t){
     : (t.teve_custo === false ? "Sem custos neste trabalho" : "Sem custos cadastrados");
   return `<span class="ctb-valor" data-ctb-dica tabindex="-1">${trabMoeda(t.valor)}<span class="ctb-dica">${dica}</span></span>`;
 }
-// Pedaço do resumo do topo: lucro real dos trabalhos da lista que têm custo.
+// Pedaço do resumo do topo: lucro real de TODOS os trabalhos da lista
+// (valor total menos todos os custos). Sem nenhum custo na lista, não mostra nada.
 function ctbResumoListaHtml(lista){
-  const comCusto = lista.filter(ctbTemCusto);
-  if (!comCusto.length) return "";
-  const lucro = comCusto.reduce((s, t) => s + ctbLucro(t), 0);
-  return `lucro real <strong class="dado-sensivel">${formatarMoeda(Math.round(lucro * 100) / 100)}</strong> <span class="ctb-nota">(${trabPlural(comCusto.length, "trabalho com custo", "trabalhos com custo")})</span>`;
+  const custos = Math.round(lista.reduce((s, t) => s + ctbTotal(t), 0) * 100) / 100;
+  if (!(custos > 0)) return "";
+  const valor = lista.reduce((s, t) => s + (Number(t.valor) || 0), 0);
+  const lucro = Math.round((valor - custos) * 100) / 100;
+  return `lucro real <strong class="dado-sensivel">${formatarMoeda(lucro)}</strong> <span class="ctb-nota dado-sensivel">(${formatarMoeda(custos)} em custos)</span>`;
 }
 
 /* ---------------------------- Janela do trabalho ---------------------------- */
