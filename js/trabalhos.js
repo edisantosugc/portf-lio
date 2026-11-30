@@ -526,7 +526,7 @@ function trabStatusRoteiroHtml(r){
 function trabSecaoRoteirosHtml(t){
   const roteiros = trabRoteirosDo(t.id);
   const itens = roteiros.map(r => {
-    const nome = r.titulo || [r.produto, r.categoria].filter(Boolean).join(" · ") || `Roteiro de ${r.created_at ? new Date(r.created_at).toLocaleDateString("pt-BR") : ""}`;
+    const nome = (typeof rbTemaRoteiro === "function" ? rbTemaRoteiro(r, trabCliente(t) ? trabCliente(t).nome_marca : t.marca) : r.titulo) || [r.produto, r.categoria].filter(Boolean).join(" · ") || `Roteiro de ${r.created_at ? new Date(r.created_at).toLocaleDateString("pt-BR") : ""}`;
     // Link de gravação: só existe depois que a marca aprova (js/roteiro-blocos.js)
     const gravacao = typeof rbLinkGravacao === "function" ? rbLinkGravacao(r) : "";
     const alterado = r.alterado_apos_aprovacao && r.status !== "aprovado";

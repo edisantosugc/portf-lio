@@ -3740,6 +3740,7 @@
   .roteiro-linha-info{ flex:1; min-width:180px; }
   .roteiro-linha-info .nome{ font-weight:600; font-size:.9rem; }
   .roteiro-linha-info .sub{ font-size:.78rem; color:var(--texto-suave); margin-top:2px; }
+  .roteiro-linha-info .roteiro-tema{ font-size:.88rem; color:var(--grafite); margin-top:4px; overflow-wrap:anywhere; }
   .roteiro-pill-status{ font-size:.7rem; font-weight:700; padding:5px 12px; border-radius:999px; border:1px solid var(--borda); flex-shrink:0; }
   .roteiro-pill-status.rascunho{ background:rgba(107,100,92,.1); border-color:var(--texto-suave); color:var(--texto-suave); }
   .roteiro-pill-status.enviado{ background:rgba(0,0,128,.08); border-color:var(--coral); color:var(--coral); }
@@ -7155,12 +7156,12 @@ LEGENDA: ..."></textarea>
 <script src="js/auto-update.js"></script>
 <script src="js/pull-refresh.js"></script>
 <!-- Aba Trabalhos: precisa vir ANTES do script principal (o painel chama funções daqui) -->
-<script src="js/trabalhos.js?v=20261128t"></script>
+<script src="js/trabalhos.js?v=20261130a"></script>
 <script src="js/nf-trabalhos.js?v=20261128d"></script>
 <script src="js/custos-trabalho.js?v=20261129a"></script>
 <script src="js/financeiro-pj.js?v=20261129a"></script>
 <script src="js/assinaturas.js?v=20261128a"></script>
-<script src="js/roteiro-blocos.js?v=20261128d"></script>
+<script src="js/roteiro-blocos.js?v=20261130a"></script>
 <script>
   /* =========================================================================
      ESTADO EM MEMÓRIA
@@ -20799,10 +20800,14 @@ ${corpo}
   function renderLinhaRoteiroHtml(item){
     const dataTexto = item.created_at ? new Date(item.created_at).toLocaleDateString("pt-BR") : "";
     const subInfo = [item.produto, item.categoria, dataTexto].filter(Boolean).join(" · ");
+    // Tema do roteiro (título sem a marca), pra saber qual é qual quando a marca tem vários
+    const cliente = clienteDoRoteiro(item);
+    const tema = rbTemaRoteiro(item, cliente ? cliente.nome_marca : item.marca);
     return `
       <div class="roteiro-linha" data-id="${item.id}">
         <div class="roteiro-linha-info">
-          <div class="nome">${trabMarcaHtml(clienteDoRoteiro(item), item.marca)}</div>
+          <div class="nome">${trabMarcaHtml(cliente, item.marca)}</div>
+          ${tema ? `<div class="roteiro-tema">${escaparHtmlMarcas(tema)}</div>` : ""}
           <div class="sub">${escaparHtmlMarcas(subInfo || "—")}</div>
         </div>
         <span class="roteiro-pill-status ${item.status}">${nomeStatusRoteiro(item.status)}</span>

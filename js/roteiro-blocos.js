@@ -34,6 +34,20 @@ function rbDdmm(ts){ if (!ts) return ""; const d = new Date(ts); return `${Strin
 function rbEhBlocos(item){ return !item || Array.isArray(item.blocos) || !(item.roteiro_html || (Array.isArray(item.cenas) && item.cenas.length)); }
 function rbObs(roteiroId, versao){ return roteirosObservacoesCache.filter(o => o.roteiro_id === roteiroId && (versao == null || o.versao === versao)); }
 
+// Tema do roteiro pra listas: o título sem repetir a marca do começo
+// ("Kora Natural · Vídeo 2 · O Théo na casa nova" → "Vídeo 2 · O Théo na casa nova").
+function rbTemaRoteiro(r, nomeMarca){
+  const titulo = String((r && r.titulo) || "").trim();
+  if (!titulo) return "";
+  const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  const nomes = [nomeMarca, r.marca].filter(Boolean);
+  for (const nome of nomes){
+    const m = titulo.match(/^(.+?)\s*[·|\-–—:]\s*(.+)$/);
+    if (m && norm(m[1]) === norm(nome)) return m[2].trim();
+  }
+  return titulo;
+}
+
 async function rbCarregarObservacoes(){
   try { roteirosObservacoesCache = await buscarTudo("painel_roteiros_observacoes_bloco"); }
   catch (e) { console.error("Observações por bloco ainda não disponíveis:", e); roteirosObservacoesCache = []; }
