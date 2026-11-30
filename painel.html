@@ -6237,6 +6237,8 @@
           <div class="ugc-campo largo" style="margin:14px 0 6px;"><label>Blocos</label></div>
           <div id="rbBlocosLista"></div>
           <button type="button" class="rb-add-bloco" id="rbBotaoAddBloco">+ adicionar bloco</button>
+          <!-- Marca escolhe o gancho (aparece com 2+ blocos "Gancho") — js/roteiro-blocos.js -->
+          <div class="rb-ganchos" id="rbGanchosEscolha"></div>
           <div class="ugc-campo largo" style="margin-top:14px;">
             <label>Legenda <span class="rb-opcional">(opcional)</span></label>
             <textarea id="rbCampoLegenda" rows="4" placeholder="Legenda do post, com as hashtags"></textarea>
@@ -7156,12 +7158,12 @@ LEGENDA: ..."></textarea>
 <script src="js/auto-update.js"></script>
 <script src="js/pull-refresh.js"></script>
 <!-- Aba Trabalhos: precisa vir ANTES do script principal (o painel chama funções daqui) -->
-<script src="js/trabalhos.js?v=20261130a"></script>
+<script src="js/trabalhos.js?v=20261130b"></script>
 <script src="js/nf-trabalhos.js?v=20261128d"></script>
 <script src="js/custos-trabalho.js?v=20261129a"></script>
 <script src="js/financeiro-pj.js?v=20261129a"></script>
 <script src="js/assinaturas.js?v=20261128a"></script>
-<script src="js/roteiro-blocos.js?v=20261130a"></script>
+<script src="js/roteiro-blocos.js?v=20261130b"></script>
 <script>
   /* =========================================================================
      ESTADO EM MEMÓRIA
@@ -20691,6 +20693,8 @@ ${corpo}
       cenas: roteiroCenasAtual,
       paleta_marca: roteiroPaletaAtual.length ? roteiroPaletaAtual : null
     };
+    // 2+ ganchos e ainda sem resposta: pergunta se usa todos ou se a marca escolhe um
+    if (!(await rbPerguntarGanchos())) return;
     // Roteiro em blocos: título, blocos, legenda + regra de versões (Versão 2, 3...).
     // null = ela cancelou o aviso "Esse roteiro já foi aprovado...".
     const camposBlocos = rbCamposParaSalvar(payload.status);
@@ -20808,6 +20812,7 @@ ${corpo}
         <div class="roteiro-linha-info">
           <div class="nome">${trabMarcaHtml(cliente, item.marca)}</div>
           ${tema ? `<div class="roteiro-tema">${escaparHtmlMarcas(tema)}</div>` : ""}
+          ${rbGanchoEscolhidoHtml(item)}
           <div class="sub">${escaparHtmlMarcas(subInfo || "—")}</div>
         </div>
         <span class="roteiro-pill-status ${item.status}">${nomeStatusRoteiro(item.status)}</span>

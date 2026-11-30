@@ -22,7 +22,7 @@
    ========================================================================= */
 
 let roteirosObservacoesCache = []; // painel_roteiros_observacoes_bloco
-const rbEstado = { modo: "blocos", blocos: [], item: null, colado: null, verHistorico: false };
+const rbEstado = { modo: "blocos", blocos: [], item: null, colado: null, verHistorico: false, ganchosEscolhe: null };
 
 /* ---------------------------- utilitários ---------------------------- */
 const rbEsc = (t) => escaparHtmlMarcas(t);
@@ -46,6 +46,60 @@ function rbTemaRoteiro(r, nomeMarca){
     if (m && norm(m[1]) === norm(nome)) return m[2].trim();
   }
   return titulo;
+}
+
+// Marca escolhe o gancho: blocos com "Gancho" no nome
+function rbEhGancho(b){ return /gancho/i.test((b && b.titulo) || ""); }
+function rbQtdGanchos(blocos){ return (blocos || []).filter(rbEhGancho).length; }
+// Pra listas/janela: "Gancho escolhido: opção 2" (só depois que a marca escolheu)
+function rbGanchoEscolhidoHtml(r){
+  if (!r || !r.ganchos_marca_escolhe || !Number.isInteger(r.gancho_escolhido) || !Array.isArray(r.blocos)) return "";
+  const b = r.blocos[r.gancho_escolhido];
+  if (!b) return "";
+  const m = String(b.titulo || "").match(/\(([^)]+)\)/);
+  return `<span class="rb-tag-gancho">Gancho escolhido: ${rbEsc(m ? m[1] : b.titulo)}</span>`;
+}
+// Antes de salvar: roteiro com 2+ ganchos e ainda sem resposta → pergunta (Promise: true = seguir)
+function rbPerguntarGanchos(){
+  if (rbEstado.modo !== "blocos") return Promise.resolve(true);
+  const qtd = rbQtdGanchos(rbEstado.blocos);
+  if (qtd < 2 || rbEstado.ganchosEscolhe !== null) return Promise.resolve(true);
+  return new Promise(resolve => {
+    const fundo = document.createElement("div");
+    fundo.className = "rb-pergunta-fundo";
+    fundo.innerHTML = `
+      <div class="rb-pergunta" role="dialog" aria-modal="true">
+        <h3>Esse roteiro tem ${qtd} ganchos</h3>
+        <p>Vão ser usados todos os ganchos, ou a marca vai escolher um?</p>
+        <button type="button" class="rb-op" data-op="todos"><strong>Usar todos os ganchos</strong><span>O link da marca fica como hoje.</span></button>
+        <button type="button" class="rb-op" data-op="escolhe"><strong>A marca escolhe um</strong><span>Cada gancho ganha o botão "Aprovo esse gancho".</span></button>
+        <button type="button" class="trab-link" data-op="voltar">Voltar pro roteiro</button>
+      </div>`;
+    document.body.appendChild(fundo);
+    fundo.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-op]");
+      if (!b) return;
+      fundo.remove();
+      if (b.dataset.op === "voltar") return resolve(false);
+      rbEstado.ganchosEscolhe = b.dataset.op === "escolhe";
+      rbRenderGanchos();
+      resolve(true);
+    });
+  });
+}
+// Escolha no editor (pra trocar depois): só aparece com 2+ ganchos
+function rbRenderGanchos(){
+  const area = document.getElementById("rbGanchosEscolha");
+  if (!area) return;
+  const qtd = rbQtdGanchos(rbEstado.blocos);
+  if (qtd < 2){ area.innerHTML = ""; return; }
+  const v = rbEstado.ganchosEscolhe;
+  area.innerHTML = `<label>Ganchos <span class="rb-opcional">(${qtd} opções)</span></label>
+    <div class="rb-ganchos-chips">
+      <button type="button" class="trab-chip${v === false ? " ativo" : ""}" data-rb-ganchos="todos">Usar todos os ganchos</button>
+      <button type="button" class="trab-chip${v === true ? " ativo" : ""}" data-rb-ganchos="escolhe">A marca escolhe um</button>
+    </div>
+    ${rbEstado.item ? rbGanchoEscolhidoHtml(rbEstado.item) : ""}`;
 }
 
 async function rbCarregarObservacoes(){
@@ -288,6 +342,7 @@ function rbAoAbrirNovo(){
   document.getElementById("rbCampoLegenda").value = "";
   document.getElementById("rbCampoMostrarLegenda").checked = false;
   rbEstado.blocos = [{ titulo: "Gancho", cena: "", fala: "", tela: "" }];
+  rbEstado.ganchosEscolhe = null;
   rbRenderBlocos();
   rbRenderInfo();
 }
@@ -302,6 +357,7 @@ function rbAoEditar(item){
   document.getElementById("rbCampoLegenda").value = item.legenda || "";
   document.getElementById("rbCampoMostrarLegenda").checked = !!item.mostrar_legenda_marca;
   rbEstado.blocos = Array.isArray(item.blocos) ? item.blocos.map(b => ({ titulo: b.titulo || "", cena: b.cena || "", fala: b.fala || "", tela: b.tela || "" })) : [];
+  rbEstado.ganchosEscolhe = item.ganchos_marca_escolhe == null ? null : !!item.ganchos_marca_escolhe;
   rbRenderBlocos();
   rbRenderInfo();
 }
@@ -333,6 +389,7 @@ function rbRenderBlocos(){
       <div class="ugc-campo"><label>Texto na tela do bloco <span class="rb-opcional">(opcional)</span></label><textarea rows="1" data-campo="tela">${rbEsc(b.tela)}</textarea></div>
       ${obs.filter(o => o.bloco === i).map(o => `<div class="rb-obs-marca">✏️ <strong>Bloco ${i + 1}${b.titulo ? " · " + rbEsc(b.titulo) : ""} · ajuste da marca:</strong> ${rbEsc(o.texto)}</div>`).join("")}
     </div>`).join("") : `<p class="ugc-vazio">Nenhum bloco ainda. Use "+ adicionar bloco" ou "📋 Colar roteiro".</p>`;
+  rbRenderGanchos();
 }
 
 /* ---------------------------- links, versão e histórico ---------------------------- */
@@ -385,8 +442,12 @@ function rbCamposParaSalvar(statusEscolhido){
     legenda: document.getElementById("rbCampoLegenda").value.trim() || null,
     mostrar_legenda_marca: document.getElementById("rbCampoMostrarLegenda").checked
   };
-  const extra = { ...dados, roteiro_html: rbHtmlDosBlocos(dados), cenas: [] };
+  // Marca escolhe o gancho (null = roteiro sem 2+ ganchos / não perguntado)
+  const ganchos = rbQtdGanchos(dados.blocos) >= 2 ? rbEstado.ganchosEscolhe : null;
+  const extra = { ...dados, roteiro_html: rbHtmlDosBlocos(dados), cenas: [], ganchos_marca_escolhe: ganchos };
   if (!item) return extra;
+  // Mudou o texto ou desligou a escolha: a escolha antiga da marca não vale mais
+  if (!ganchos || JSON.stringify(item.blocos || []) !== JSON.stringify(dados.blocos)) extra.gancho_escolhido = null;
 
   const conteudo = (x) => JSON.stringify([x.titulo || null, x.texto_tela_inicial || null, x.blocos || [], x.legenda || null]);
   const mudou = conteudo(item) !== conteudo(dados);
@@ -400,7 +461,8 @@ function rbCamposParaSalvar(statusEscolhido){
     // Aprovação marcada à mão (ex.: a marca aprovou pelo WhatsApp): gera o link de gravação também
     Object.assign(extra, {
       aprovado_em: new Date().toISOString(), alterado_apos_aprovacao: false,
-      aprovado_snapshot: { versao, marca: item.marca, produto: item.produto, duracao_prevista: item.duracao_prevista, ...dados }
+      aprovado_snapshot: { versao, marca: item.marca, produto: item.produto, duracao_prevista: item.duracao_prevista, ...dados,
+                           ganchos_marca_escolhe: !!ganchos, gancho_escolhido: ganchos ? (extra.gancho_escolhido === null ? null : item.gancho_escolhido ?? null) : null }
     });
   }
   return extra;
@@ -547,6 +609,14 @@ function configurarEventosRoteiroBlocos(){
     if (b.dataset.rb === "apagar"){ if (!confirm(`Apagar o bloco ${i + 1}?`)) return; bl.splice(i, 1); }
     rbRenderBlocos();
   });
+  // Título do bloco mudou (ex.: virou "Gancho (opção 2)"): atualiza a escolha de ganchos
+  lista.addEventListener("change", (e) => { if (e.target.dataset.campo === "titulo") rbRenderGanchos(); });
+  document.getElementById("rbGanchosEscolha").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-rb-ganchos]");
+    if (!b) return;
+    rbEstado.ganchosEscolhe = b.dataset.rbGanchos === "escolhe";
+    rbRenderGanchos();
+  });
   document.getElementById("rbBotaoAddBloco").addEventListener("click", () => {
     rbEstado.blocos.push({ titulo: "", cena: "", fala: "", tela: "" });
     rbRenderBlocos();
@@ -592,6 +662,19 @@ function rbInjetarEstilos(){
   const el = document.createElement("style");
   el.id = "rbEstilos";
   el.textContent = `
+  .rb-ganchos{ margin:4px 0 14px; }
+  .rb-ganchos label{ display:block; font-size:.78rem; font-weight:600; color:var(--texto-suave); margin-bottom:6px; }
+  .rb-ganchos-chips{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+  .rb-tag-gancho{ display:inline-block; font-size:.72rem; font-weight:600; color:var(--verde); border:1px solid var(--verde); border-radius:999px; padding:2px 9px; white-space:nowrap; }
+  .rb-pergunta-fundo{ position:fixed; inset:0; background:rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center; z-index:9999; padding:16px; }
+  .rb-pergunta{ background:var(--branco); border-radius:16px; padding:22px; max-width:440px; width:100%; display:flex; flex-direction:column; gap:8px; }
+  .rb-pergunta h3{ font-family:'Fraunces', serif; font-size:1.15rem; margin:0; }
+  .rb-pergunta p{ font-size:.9rem; margin:0 0 6px; }
+  .rb-op{ text-align:left; font:inherit; background:var(--branco); border:1px solid var(--borda); border-radius:12px; padding:12px 14px; cursor:pointer; }
+  .rb-op:hover{ border-color:var(--coral); box-shadow:0 0 0 1px var(--coral); }
+  .rb-op strong{ display:block; font-size:.92rem; }
+  .rb-op span{ font-size:.8rem; color:var(--texto-suave); }
+  .rb-pergunta .trab-link{ align-self:center; margin-top:4px; }
   .rb-cabecalho{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin:6px 0 10px; }
   .rb-cabecalho label{ font-size:.78rem; font-weight:600; color:var(--texto-suave); }
   .rb-opcional{ font-weight:400; }

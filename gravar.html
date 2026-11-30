@@ -37,6 +37,7 @@
   .tag{ display: inline-block; font-family: 'Oswald', sans-serif; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--navy); background: var(--branco); border: 2px solid var(--tinta); padding: 5px 14px; margin-bottom: 16px; }
   .rotulo{ font-family: 'Oswald', sans-serif; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-suave); margin-bottom: 4px; }
   .fala{ font-size: 1.08rem; white-space: pre-line; }
+  .selo-escolhido{ display: inline-block; font: 900 .7rem 'Lato', sans-serif; letter-spacing: .04em; text-transform: uppercase; background: #2D7A4F; color: #fff; border-radius: 999px; padding: 3px 10px; margin-left: 8px; vertical-align: middle; }
   .tela{ border-left: 4px solid var(--dourado); padding: 6px 0 6px 14px; font-weight: 700; color: var(--navy); white-space: pre-line; }
   .tela-rotulo{ display: block; font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dourado); margin-bottom: 2px; white-space: normal; }
   .tela-inicial{ background: var(--branco); border: 3px solid var(--tinta); box-shadow: var(--sombra-dura-sm); padding: 16px 20px; }
@@ -114,7 +115,11 @@
       if (!g.aprovado || !g.roteiro){ mostrarEstado("Aguardando aprovação da marca", "O roteiro aparece aqui assim que a marca aprovar."); return; }
 
       const a = g.roteiro; // sempre a última versão que a marca aprovou
-      const blocos = montarBlocos(a);
+      // Marca escolheu um gancho: mostra só ele (os reprovados somem pra não confundir na gravação)
+      const todos = montarBlocos(a);
+      const escolhido = a.ganchos_marca_escolhe && Number.isInteger(a.gancho_escolhido) ? a.gancho_escolhido : null;
+      const blocos = escolhido === null ? todos
+        : todos.map((b, i) => ({ ...b, _escolhido: i === escolhido })).filter((b, i) => i === escolhido || !/gancho/i.test(b.titulo || ""));
       const titulo = a.titulo || [a.produto, a.marca].filter(Boolean).join(" — ") || "Roteiro";
       const eyebrow = ["UGC", a.marca, a.produto, a.duracao_prevista].filter(Boolean).map(esc).join(" · ");
       document.title = `${titulo} | pra gravar`;
@@ -133,7 +138,7 @@
           <div class="tag">Roteiro</div>
           <ol class="topicos">
             ${blocos.map((b, i) => `<li><div class="num">${i + 1}</div><div>
-              <h3>${esc(b.titulo || "Bloco " + (i + 1))}</h3>
+              <h3>${esc(b.titulo || "Bloco " + (i + 1))}${b._escolhido ? ` <span class="selo-escolhido">Escolhido pela marca</span>` : ""}</h3>
               ${b.cena ? `<p class="nota">${esc(b.cena)}</p>` : ""}
               ${b.fala ? `<p class="fala">${esc(b.fala)}</p>` : ""}
               ${b.tela ? `<p class="tela"><span class="tela-rotulo">Texto na tela</span>${esc(b.tela)}</p>` : ""}

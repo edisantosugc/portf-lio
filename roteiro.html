@@ -62,6 +62,19 @@
   .botao-comentar{ font: 700 .82rem 'Lato', sans-serif; color: var(--tinta-suave); background: none; border: 0; cursor: pointer; padding: 2px 0; }
   .botao-comentar:hover{ color: var(--navy); text-decoration: underline; }
   /* "Solicitar ajuste neste bloco": link azul */
+  /* Marca escolhe o gancho */
+  .gancho-aviso{ background: var(--branco); border: 2px dashed var(--navy); padding: 12px 16px; margin-bottom: 14px; font-size: .95rem; }
+  .topicos li.gancho-ok{ border-color: #2D7A4F; box-shadow: 0 0 0 2px #2D7A4F; }
+  .topicos li.gancho-no{ opacity: .55; }
+  .gancho-selo{ display: inline-block; font: 900 .7rem 'Lato', sans-serif; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 3px 10px; margin-left: 8px; vertical-align: middle; }
+  .gancho-selo.ok{ background: #2D7A4F; color: #fff; }
+  .gancho-selo.no{ background: #E6E1DC; color: #7A736C; }
+  .gancho-acao{ display: flex; justify-content: flex-end; }
+  .btn-gancho{ font: 900 .82rem 'Lato', sans-serif; color: #fff; background: #2D7A4F; border: 2px solid #2D7A4F; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .btn-gancho:hover{ filter: brightness(1.08); }
+  .btn-gancho:disabled{ opacity: .5; cursor: wait; }
+  .link-desfazer{ font: 400 .82rem 'Lato', sans-serif; color: var(--navy); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+  .msg-gancho{ font-size: .86rem; color: #A33; margin-top: 8px; }
   .link-ajuste{ font: 700 .9rem 'Lato', sans-serif; color: var(--navy); background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .link-ajuste:hover{ text-decoration-thickness: 2px; }
   .resumo-ajustes{ font-size: 1rem; }
@@ -153,6 +166,20 @@
   }
 
   const travado = () => !!(r && r.travado) || ui.resposta;
+  // Marca escolhe o gancho: só quando a Edi marcou e o roteiro tem 2+ blocos "Gancho"
+  const ehGancho = (b) => /gancho/i.test((b && b.titulo) || "");
+  const escolheGancho = () => !!(r && r.ganchos_marca_escolhe) && blocos.filter(ehGancho).length >= 2;
+  const faltaGancho = () => escolheGancho() && (ui.gancho == null);
+  function ganchoSeloHtml(i){
+    if (!escolheGancho() || !ehGancho(blocos[i]) || ui.gancho == null) return "";
+    return ui.gancho === i ? `<span class="gancho-selo ok">✓ Gancho aprovado</span>` : `<span class="gancho-selo no">Gancho reprovado</span>`;
+  }
+  function ganchoAcaoHtml(i){
+    if (!escolheGancho() || !ehGancho(blocos[i]) || travado()) return "";
+    if (ui.gancho === i) return `<div class="gancho-acao"><button type="button" class="link-desfazer" data-acao="desfazer-gancho">Desfazer escolha</button></div>`;
+    return `<div class="gancho-acao"><button type="button" class="btn-gancho" data-acao="escolher-gancho" data-i="${i}" ${ui.ocupado ? "disabled" : ""}>${ui.gancho == null ? "Aprovo esse gancho" : "Prefiro esse gancho"}</button></div>`;
+  }
+  const classeGancho = (i) => !escolheGancho() || !ehGancho(blocos[i]) || ui.gancho == null ? "" : (ui.gancho === i ? "gancho-ok" : "gancho-no");
   const obsDoBloco = (i) => observacoes.filter(o => o.bloco === i);
 
   // Ajuste é sempre POR BLOCO: link azul "Solicitar ajuste neste bloco" → caixinha → "Salvar ajuste".
@@ -175,6 +202,10 @@
 
   // Botões do card final: com ajuste pedido → "Enviar ajustes" (principal) + "Aprovar roteiro" (secundário)
   function botoesFinaisHtml(){
+    if (faltaGancho() && !temAjustePendente()){
+      return `<button type="button" class="btn verde" disabled>✅ Aprovar roteiro</button>
+        <p class="msg-gancho">Escolha um gancho pra aprovar o roteiro.</p>`;
+    }
     return temAjustePendente()
       ? `<button type="button" class="btn" data-acao="enviar-ajustes" ${ui.ocupado ? "disabled" : ""}>Enviar ajustes</button>
          <button type="button" class="btn claro" data-acao="aprovar" ${ui.ocupado ? "disabled" : ""}>Aprovar roteiro</button>`
@@ -209,13 +240,15 @@
       ${r.texto_tela_inicial ? `<section><div class="tag">Texto na tela</div><div class="tela-inicial"><p class="tela">${esc(r.texto_tela_inicial)}</p></div></section>` : ""}
       <section>
         <div class="tag">Roteiro</div>
+        ${escolheGancho() && !travado() && ui.gancho == null ? `<div class="gancho-aviso">👉 Este roteiro tem <strong>${blocos.filter(ehGancho).length} opções de gancho</strong>. Escolha a que você prefere em <strong>"Aprovo esse gancho"</strong>.</div>` : ""}
         <ol class="topicos">
-          ${blocos.map((b, i) => `<li><div class="num">${i + 1}</div><div>
-            <h3>${esc(b.titulo || "Bloco " + (i + 1))}</h3>
+          ${blocos.map((b, i) => `<li class="${classeGancho(i)}"><div class="num">${i + 1}</div><div>
+            <h3>${esc(b.titulo || "Bloco " + (i + 1))}${ganchoSeloHtml(i)}</h3>
             ${b.cena ? `<p class="nota">${esc(b.cena)}</p>` : ""}
             ${b.fala ? `<p class="fala">${esc(b.fala)}</p>` : ""}
             ${b.tela ? `<p class="tela"><span class="tela-rotulo">Texto na tela</span>${esc(b.tela)}</p>` : ""}
             ${obsHtml(i)}
+            ${ganchoAcaoHtml(i)}
           </div></li>`).join("")}
         </ol>
       </section>
@@ -244,6 +277,16 @@
           ui.abertos.delete(i);
           break;
         }
+        case "escolher-gancho":
+          ui.ocupado = true;
+          await chamar("escolher_gancho_publico", { p_token: token, p_bloco: i });
+          ui.gancho = i;
+          break;
+        case "desfazer-gancho":
+          ui.ocupado = true;
+          await chamar("escolher_gancho_publico", { p_token: token, p_bloco: null });
+          ui.gancho = null;
+          break;
         case "editar": ui.editando = id; break;
         case "cancelar-ed": ui.editando = null; break;
         case "salvar-ed": {
@@ -270,6 +313,7 @@
           break;
         }
         case "aprovar":
+          if (faltaGancho()){ alert("Escolha um gancho em \"Aprovo esse gancho\" antes de aprovar o roteiro."); return; }
           // Aprovar com ajustes pendentes: confirma que os ajustes vão ser descartados
           if (temAjustePendente() && !confirm("Você pediu ajustes. Quer aprovar mesmo assim e descartar os ajustes?")) return;
           ui.ocupado = true; render();
@@ -281,7 +325,9 @@
       }
     } catch (erro) {
       console.error("Erro:", erro);
-      alert(/respondido/.test(erro.message) ? "Esse roteiro já foi respondido." : "Não deu pra salvar agora. Tenta de novo em instantes.");
+      alert(/respondido/.test(erro.message) ? "Esse roteiro já foi respondido."
+        : /Escolha um gancho/.test(erro.message) ? "Escolha um gancho antes de aprovar o roteiro."
+        : "Não deu pra salvar agora. Tenta de novo em instantes.");
     } finally {
       ui.ocupado = false;
     }
@@ -296,6 +342,7 @@
       aplicarCorMarca(r);
       blocos = montarBlocos(r);
       observacoes = Array.isArray(r.observacoes) ? r.observacoes : [];
+      ui.gancho = Number.isInteger(r.gancho_escolhido) ? r.gancho_escolhido : null;
       render();
       document.getElementById("estadoCarregando").hidden = true;
       document.getElementById("conteudo").hidden = false;

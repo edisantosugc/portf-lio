@@ -532,7 +532,7 @@ function trabSecaoRoteirosHtml(t){
     const alterado = r.alterado_apos_aprovacao && r.status !== "aprovado";
     return `
       <div class="trab-roteiro">
-        <div class="trab-roteiro-info"><strong>${trabEsc(nome)}</strong>${trabStatusRoteiroHtml(r)}${(r.versao || 1) > 1 ? `<span class="trab-tag">Versão ${r.versao}</span>` : ""}${alterado ? `<span class="trab-tag atrasado">Alterado, aguardando nova aprovação</span>` : ""}</div>
+        <div class="trab-roteiro-info"><strong>${trabEsc(nome)}</strong>${trabStatusRoteiroHtml(r)}${(r.versao || 1) > 1 ? `<span class="trab-tag">Versão ${r.versao}</span>` : ""}${alterado ? `<span class="trab-tag atrasado">Alterado, aguardando nova aprovação</span>` : ""}${typeof rbGanchoEscolhidoHtml === "function" ? rbGanchoEscolhidoHtml(r) : ""}</div>
         <div class="trab-roteiro-acoes">
           ${r.link_token ? `<button type="button" class="btn-fantasma" data-trab-roteiro-link="${r.id}">🔗 Copiar link da marca</button>` : ""}
           <button type="button" class="btn-fantasma" data-trab-roteiro-abrir="${r.id}">Abrir roteiro</button>
