@@ -55,6 +55,20 @@ function rbTemaRoteiro(r, nomeMarca){
 }
 
 // Marca escolhe o gancho: blocos com "Gancho" no nome
+// Nome do bloco como aparece pra marca (mesma regra do resumo do aviso — roteiro_nome_bloco
+// em roteiros_etapa1_aprovacao.sql): ganchos (2+) = "Gancho 1, 2..."; nome repetido = nome + número
+// da vez ("Cena 1", "Cena 2"); sem nome = "Bloco N".
+function rbNomeBloco(blocos, i){
+  const lista = Array.isArray(blocos) ? blocos : [];
+  const titulo = ((lista[i] && lista[i].titulo) || "").trim();
+  if (!titulo) return `Bloco ${i + 1}`;
+  const iguais = /gancho/i.test(titulo)
+    ? lista.map((b, k) => k).filter(k => /gancho/i.test((lista[k] && lista[k].titulo) || ""))
+    : lista.map((b, k) => k).filter(k => ((lista[k] && lista[k].titulo) || "").trim().toLowerCase() === titulo.toLowerCase());
+  if (iguais.length < 2) return titulo;
+  const ordem = iguais.filter(k => k <= i).length;
+  return /gancho/i.test(titulo) ? `Gancho ${ordem}` : `${titulo} ${ordem}`;
+}
 function rbEhGancho(b){ return /gancho/i.test((b && b.titulo) || ""); }
 function rbQtdGanchos(blocos){ return (blocos || []).filter(rbEhGancho).length; }
 // Pra listas/janela: "Gancho escolhido: opção 2" (só depois que a marca escolheu)

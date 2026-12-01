@@ -12117,8 +12117,8 @@ ${MODELO_PROPOSTA_HTML}`;
               // cada ajuste com o número e o nome do bloco ("Bloco 3 · Produto · ajuste da marca: ...")
               const blocosDoRoteiro = (roteiroAinda && Array.isArray(roteiroAinda.blocos)) ? roteiroAinda.blocos : [];
               return rbObs(item.roteiro_id, item.versao || 1).map(o => {
-                const nomeBloco = blocosDoRoteiro[o.bloco] && blocosDoRoteiro[o.bloco].titulo ? ` · ${escaparHtmlMarcas(blocosDoRoteiro[o.bloco].titulo)}` : "";
-                return `<div class="rb-obs-marca">✏️ <strong>Bloco ${o.bloco + 1}${nomeBloco} · ajuste da marca:</strong> ${escaparHtmlMarcas(o.texto)}</div>`;
+                // mesmo nome do resumo: "Contexto", "Gancho 1", "Cena 2" ("Bloco 3" só quando não tem nome)
+                return `<div class="rb-obs-marca">✏️ <strong>${escaparHtmlMarcas(rbNomeBloco(blocosDoRoteiro, o.bloco))} · ajuste da marca:</strong> ${escaparHtmlMarcas(o.texto)}</div>`;
               }).join("");
             })() : ""}
             ${!aprovado && item.mensagem ? `<p style="white-space:pre-wrap; background:var(--creme); border-radius:10px; padding:10px 12px;"><strong>Observação geral:</strong> ${escaparHtmlMarcas(item.mensagem)}</p>` : ""}
