@@ -58,6 +58,38 @@ end;
 $$;
 revoke all on function public.roteiro_enviar_push(text, text) from public, anon, authenticated;
 
+-- ---------- Nome do bloco no resumo (como aparece no roteiro) ----------
+-- "Contexto", "CTA"... Ganchos (2 ou mais) viram "Gancho 1", "Gancho 2", igual à página.
+-- Dois blocos com o mesmo nome: nome + número da vez ("Cena 1", "Cena 2"). Sem nome: "Bloco 3".
+create or replace function public.roteiro_nome_bloco(p_blocos jsonb, p_idx integer)
+returns text
+language plpgsql
+immutable
+set search_path = public
+as $$
+declare
+  v_titulo text := nullif(trim(coalesce(p_blocos -> p_idx ->> 'titulo', '')), '');
+  v_qtd integer;
+  v_ordem integer;
+begin
+  if v_titulo is null then return 'Bloco ' || (p_idx + 1); end if;
+  if v_titulo ilike '%gancho%' then
+    select count(*) filter (where (e.b ->> 'titulo') ilike '%gancho%'),
+           count(*) filter (where (e.b ->> 'titulo') ilike '%gancho%' and e.n - 1 <= p_idx)
+      into v_qtd, v_ordem
+      from jsonb_array_elements(coalesce(p_blocos, '[]'::jsonb)) with ordinality as e(b, n);
+    if v_qtd >= 2 then return 'Gancho ' || v_ordem; end if;
+    return v_titulo;
+  end if;
+  select count(*) filter (where lower(trim(coalesce(e.b ->> 'titulo', ''))) = lower(v_titulo)),
+         count(*) filter (where lower(trim(coalesce(e.b ->> 'titulo', ''))) = lower(v_titulo) and e.n - 1 <= p_idx)
+    into v_qtd, v_ordem
+    from jsonb_array_elements(coalesce(p_blocos, '[]'::jsonb)) with ordinality as e(b, n);
+  if v_qtd >= 2 then return v_titulo || ' ' || v_ordem; end if;
+  return v_titulo;
+end;
+$$;
+
 -- ---------- 3) Dados do link da marca ----------
 -- p_eu = true quando quem abre é a Edi (navegador onde ela entrou no painel):
 -- não marca "Visualizado" nem manda aviso.
@@ -174,7 +206,7 @@ begin
   if p_tipo = 'ajustes' then
     for o in select bloco, texto from public.painel_roteiros_observacoes_bloco
               where roteiro_id = v.id and versao = v.versao order by bloco, created_at loop
-      v_partes := v_partes || ('Bloco ' || (o.bloco + 1) || ': ' || case when length(o.texto) > 60 then left(o.texto, 57) || '...' else o.texto end);
+      v_partes := v_partes || (public.roteiro_nome_bloco(v.blocos, o.bloco) || ': ' || case when length(o.texto) > 60 then left(o.texto, 57) || '...' else o.texto end);
     end loop;
     if v_mensagem is not null then
       v_partes := v_partes || ('Geral: ' || case when length(v_mensagem) > 60 then left(v_mensagem, 57) || '...' else v_mensagem end);
