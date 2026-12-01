@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>App de gestão personalizado | Edilaine Santos</title>
+<meta name="description" content="Um aplicativo de gestão feito sob medida: pra loja, agência, quem vende serviço ou quem só quer organizar a vida pessoal.">
+<meta property="og:title" content="App de gestão personalizado | Edilaine Santos">
+<meta property="og:description" content="Escolha seu caminho: ter o seu app personalizado ou aprender a criar o seu.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦋</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Lato:wght@400;700&family=Outfit:wght@500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --coral: #000080;
+    --branco: #ffffff;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin: 0;
+    font-family: 'Lato', sans-serif;
+    color: var(--coral);
+    background: radial-gradient(circle at 50% 0%, #eef0f8 0%, #dcdfee 55%, #d3d6e6 100%);
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .pagina{
+    max-width: 440px;
+    margin: 0 auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 56px 24px calc(48px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .saudacao{
+    text-align: center;
+    font-size: .88rem;
+    opacity: .7;
+    margin: 0 0 12px;
+  }
+  h1{
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    font-size: clamp(1rem, 4.8vw, 1.6rem);
+    line-height: 1.2;
+    text-align: center;
+    margin: 0 0 14px;
+    white-space: nowrap;
+  }
+  .explicacao{
+    text-align: center;
+    font-size: .98rem;
+    line-height: 1.6;
+    opacity: .8;
+    margin: 0 auto 28px;
+    max-width: 34ch;
+    text-wrap: pretty;
+  }
+  .botoes{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .botao{
+    display: block;
+    width: 100%;
+    padding: 17px 20px;
+    border-radius: 14px;
+    border: 1.5px solid var(--coral);
+    font-family: 'Lato', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    text-wrap: balance;
+    transition: background .2s ease, color .2s ease, transform .1s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .botao:active{ transform: scale(.98); }
+  .botao-cheio{
+    background: var(--coral);
+    color: var(--branco);
+    box-shadow: 0 8px 20px rgba(0,0,128,.18);
+  }
+  .botao-vazado{
+    background: transparent;
+    color: var(--coral);
+  }
+  @media (hover: hover){
+    .botao-cheio:hover{ background: #00006a; }
+    .botao-vazado:hover{ background: var(--coral); color: var(--branco); }
+  }
+  .botao small{
+    display: block;
+    font-size: .76rem;
+    font-weight: 400;
+    opacity: .7;
+    margin-top: 2px;
+  }
+  .divisor{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 34px 0 26px;
+    font-size: .78rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .5;
+  }
+  .divisor::before, .divisor::after{
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--coral);
+    opacity: .35;
+  }
+  h2{
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    font-size: 1.25rem;
+    text-align: center;
+    margin: 0 0 8px;
+  }
+  /* ===== Celular com o app sendo usado (telas recriadas em código, dados fictícios da demo) =====
+     Linha do tempo (16s, em loop): Dashboard → toca no menu → menu abre → toca em Financeiro →
+     Financeiro (rola um pouco) → toca no menu → toca em Agenda → Agenda → volta pra Dashboard.
+     Só começa a rodar quando o celular aparece na tela (classe "rodando", ver script no fim).
+     Quem pediu pro celular reduzir animações vê só a Dashboard parada. */
+  .celular{
+    width: 180px;
+    margin: 4px auto 34px;
+    padding: 6px;
+    background: #1e1e26;
+    border-radius: 30px;
+    box-shadow: 0 16px 34px rgba(0,0,128,.15);
+    position: relative;
+    transition: transform .35s ease, box-shadow .35s ease;
+  }
+  .celular::before{
+    content: "";
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 11px;
+    border-radius: 999px;
+    background: #1e1e26;
+    z-index: 5;
+  }
+  @media (hover: hover){
+    .celular:hover{ transform: translateY(-4px) scale(1.03); box-shadow: 0 24px 44px rgba(0,0,128,.22); }
+  }
+  .celular-tela{
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #F3EEE9;
+    aspect-ratio: 9 / 19.5;
+  }
+  /* As telas são desenhadas no tamanho real de um celular (390px) e reduzidas pra caber na moldura */
+  .ap{
+    position: absolute;
+    top: 0; left: 0;
+    width: 390px;
+    height: 845px;
+    transform: scale(var(--escala-cel, .4308));
+    transform-origin: 0 0;
+    font-family: 'Outfit', sans-serif;
+    color: #2A2622;
+    text-align: left;
+    line-height: 1.3;
+  }
+  .ap p{ margin: 0; }
+  .ap-tela{ position: absolute; inset: 0; padding: 52px 20px 0; background: #F3EEE9; overflow: hidden; }
+  .ap-fin, .ap-agenda{ opacity: 0; }
+  /* Topo fixo de cada tela: cobre o conteúdo quando ele rola por baixo */
+  .ap-topo{ position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; margin: -52px -20px 0; padding: 52px 20px 18px; background: #F3EEE9; }
+  .ap-hamb{
+    position: relative; width: 40px; height: 40px; border-radius: 12px; border: 1px solid #CCC2BC;
+    background: #fff; display: flex; align-items: center; justify-content: center; color: #2A2622;
+  }
+  .ap-hamb svg{ width: 20px; height: 20px; }
+  .ap-titulo{ font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.35rem; }
+  .ap-bloco{ background: #fff; border: 1px solid #CCC2BC; border-radius: 20px; padding: 20px; margin-bottom: 16px; }
+  .ap-h{ font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.1rem; margin-bottom: 14px !important; }
+  .ap-h-menor{ font-family: 'Outfit', sans-serif; font-size: 1rem; }
+  /* Dashboard */
+  .ap-periodo{ display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border: 1px solid #CCC2BC; border-radius: 14px; padding: 4px; }
+  .ap-periodo span{ text-align: center; padding: 8px 0; font-size: .9rem; font-weight: 500; color: #6B645C; border-radius: 10px; }
+  .ap-periodo .on{ background: #000080; color: #fff; }
+  .ap-oi{ font-size: 1.05rem; color: #6B645C; margin: 18px 0 20px !important; line-height: 1.4; }
+  .ap-cards{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ap-card{ background: #fff; border: 1px solid #CCC2BC; border-radius: 20px; padding: 22px 20px; }
+  .ap-card b{ display: block; font-family: 'Fraunces', serif; font-weight: 700; font-size: 2.2rem; line-height: 1.1; margin-bottom: 6px; }
+  .ap-card span{ font-size: .95rem; color: #6B645C; }
+  .ap-card.on{ background: #000080; border-color: #000080; }
+  .ap-card.on b, .ap-card.on span{ color: #fff; }
+  .ap-minis{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+  .ap-mini{ background: #fff; border: 1px solid #CCC2BC; border-radius: 10px; padding: 8px 13px; }
+  .ap-mini b{ display: block; font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.15rem; color: #000080; line-height: 1.1; }
+  .ap-mini span{ font-size: .67rem; color: #6B645C; }
+  .ap-grafico{ display: flex; align-items: flex-end; gap: 6px; height: 120px; }
+  .ap-barra-col{ flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
+  .ap-barra{ width: 100%; background: #000080; border-radius: 4px 4px 0 0; }
+  .ap-barra-col span{ font-size: .62rem; color: #6B645C; }
+  /* Financeiro */
+  .ap-mes-linha{ display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+  .ap-cadeado{ width: 40px; height: 40px; border-radius: 50%; background: #F3EEE9; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+  .ap-mes-t{ font-weight: 600; font-size: .95rem; }
+  .ap-mes-s{ font-size: .8rem; color: #6B645C; margin-top: 2px !important; }
+  .ap-botao{ display: inline-block; background: #000080; color: #fff; font-weight: 600; font-size: .85rem; padding: 10px 18px; border-radius: 10px; }
+  .ap-totais{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ap-total{ background: #F3EEE9; border-radius: 12px; padding: 12px 8px; text-align: center; }
+  .ap-total span{ display: block; font-size: .68rem; font-weight: 600; text-transform: uppercase; color: #6B645C; letter-spacing: .04em; }
+  .ap-total b{ font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.05rem; }
+  .ap-total.on{ background: #000080; }
+  .ap-total.on span, .ap-total.on b{ color: #fff; }
+  .ap-conta{ display: flex; justify-content: space-between; font-size: .85rem; font-weight: 600; padding: 11px 6px; border-top: 1px solid #E6DED8; }
+  .ap-conta span:last-child{ font-weight: 400; width: 46%; }
+  .ap-conta-cab{ font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; color: #6B645C; border-top: 0; }
+  .ap-conta-total{ display: flex; justify-content: space-between; align-items: center; background: #000080; color: #fff; border-radius: 10px; padding: 12px 14px; margin-top: 8px; font-size: .85rem; font-weight: 600; }
+  .ap-conta-total b{ font-family: 'Fraunces', serif; font-size: 1rem; }
+  /* Agenda */
+  .ap-botao-contorno{ display: inline-block; border: 1.5px solid #000080; color: #000080; font-weight: 600; font-size: .85rem; padding: 9px 14px; border-radius: 10px; margin-bottom: 16px; }
+  .ap-cal-topo{ display: flex; justify-content: space-between; align-items: center; }
+  .ap-hoje-btn{ border: 1.5px solid #000080; color: #000080; border-radius: 999px; font-size: .78rem; font-weight: 600; padding: 3px 11px; margin-bottom: 14px; }
+  .ap-semana, .ap-dias{ display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+  .ap-semana span{ font-size: .6rem; font-weight: 600; color: #6B645C; margin-bottom: 4px; }
+  .ap-dias span{ position: relative; background: #F3EEE9; border-radius: 10px; height: 38px; display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 500; }
+  .ap-dias span.vazio{ background: transparent; }
+  .ap-dias span i{ position: absolute; bottom: 5px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #000080; }
+  .ap-dias span.hoje{ background: #000080; color: #fff; }
+  .ap-dias span.hoje i{ background: #fff; }
+  .ap-tarefa{ display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid #E6DED8; font-size: .9rem; }
+  .ap-check{ width: 18px; height: 18px; border-radius: 50%; border: 2px solid #000080; flex-shrink: 0; }
+  .ap-check.feito{ background: #000080; }
+  .riscado{ text-decoration: line-through; color: #6B645C; }
+  /* Menu lateral (mesmo desenho do menu do painel no celular) */
+  .ap-veu{ position: absolute; inset: 0; background: rgba(42,38,34,.45); opacity: 0; }
+  .ap-menu{ position: absolute; top: 0; left: 0; bottom: 0; width: 260px; background: #fff; box-shadow: 0 0 40px rgba(0,0,0,.2); transform: translateX(-110%); }
+  .cm{ padding: 46px 20px 30px; font-family: 'Outfit', sans-serif; color: #2A2622; text-align: left; }
+  .cm p{ margin: 0; }
+  .cm-topo{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px; }
+  .cm-marca{ display: flex; flex-direction: column; gap: 2px; }
+  .cm-logo{ font-family: 'Fraunces', serif; font-size: 1.3rem; font-weight: 600; line-height: 1.2; }
+  .cm-ponto{ color: #000080; }
+  .cm-selo{ font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6B645C; }
+  .cm-olho{ display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #CCC2BC; background: #F3EEE9; color: #6B645C; }
+  .cm-olho svg{ width: 16px; height: 16px; }
+  .cm-item{ position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 6px; border-radius: 12px; color: #6B645C; font-weight: 500; font-size: .95rem; line-height: 1.25; }
+  .cm-item svg{ width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
+  .cm-item.ativo{ background: #000080; color: #ffffff; }
+  .cm-gaveta{ display: flex; align-items: center; gap: 2px; margin-bottom: 6px; }
+  .cm-gaveta .cm-item{ flex: 1; margin-bottom: 0; }
+  .cm-realce{ background: #F3EEE9; color: #2A2622; }
+  .cm-seta{ width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: #6B645C; }
+  .cm-seta svg{ width: 13px; height: 13px; }
+  .cm-iara{ font-family: 'Fraunces', serif; }
+  .cm-rotulo{ font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: #6B645C; opacity: .55; padding: 6px 14px 6px; margin-top: 4px !important; }
+  .cm-divisoria{ height: 1px; background: #CCC2BC; opacity: .5; margin: 10px 10px 6px; }
+  /* ===== Notebook (primeira coisa que aparece) =====
+     Mesma ideia do celular: telas do painel recriadas em código, no tamanho real de um computador
+     (1680 x 1050, como o painel aparece com o zoom de 80%) e reduzidas pra caber na moldura.
+     Linha do tempo (15s, em loop): Dashboard → clica em Financeiro → Financeiro → clica em Agenda → Agenda. */
+  .oculto{ display: none !important; }
+  .notebook{
+    width: min(340px, 100%);
+    margin: 6px auto 10px;
+    transition: transform .35s ease;
+  }
+  .nb-moldura{
+    background: #1e1e26;
+    padding: 7px 7px 9px;
+    border-radius: 12px 12px 3px 3px;
+    box-shadow: 0 16px 34px rgba(0,0,128,.15);
+    transition: box-shadow .35s ease;
+  }
+  .nb-tela{
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #F3EEE9;
+  }
+  .nb-base{
+    position: relative;
+    height: 9px;
+    width: 112%;
+    margin-left: -6%;
+    background: #c9cad4;
+    border-radius: 0 0 10px 10px;
+  }
+  .nb-base::before{
+    content: "";
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 22%;
+    height: 4px;
+    border-radius: 0 0 6px 6px;
+    background: #aeb0bd;
+  }
+  @media (hover: hover){
+    .notebook:hover{ transform: translateY(-4px) scale(1.02); }
+    .notebook:hover .nb-moldura{ box-shadow: 0 24px 44px rgba(0,0,128,.22); }
+  }
+  .nb-ap{
+    position: absolute;
+    top: 0; left: 0;
+    width: 1680px;
+    height: 1050px;
+    transform: scale(var(--escala, .1940));
+    transform-origin: 0 0;
+    font-family: 'Outfit', sans-serif;
+    color: #2A2622;
+    text-align: left;
+    line-height: 1.3;
+  }
+  .nb-ap p{ margin: 0; }
+  .nb-tela-app{ position: absolute; inset: 0; display: flex; background: #F3EEE9; }
+  .nb-fin, .nb-agenda{ opacity: 0; }
+  .nb-lado{ width: 260px; flex-shrink: 0; height: 100%; background: #fff; border-right: 1px solid #CCC2BC; }
+  .nb-lado .cm{ padding: 28px 20px; }
+  .nb-icones{ display: flex; gap: 8px; }
+  .nb-conteudo{ flex: 1; padding: 38px 40px; overflow: hidden; }
+  .nb-topo{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .nb-titulo{ font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.9rem; }
+  .nb-periodo{ width: 320px; }
+  .nb-conteudo .ap-oi{ margin: 0 0 18px !important; }
+  .nb-cards{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .nb-minis{ display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 16px 0 20px; }
+  .nb-minis .ap-mini{ padding: 10px 14px; }
+  .nb-minis .ap-mini span{ font-size: .72rem; }
+  .nb-grafico{ height: 170px; gap: 26px; padding: 0 10px; }
+  .nb-grafico .ap-barra-col span{ font-size: .75rem; }
+  .nb-mantra{ border-top: 1px solid #CCC2BC; margin-top: 16px; padding-top: 12px; text-align: right; }
+  .nb-mantra span{ display: block; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6B645C; }
+  .nb-mantra em{ font-family: 'Fraunces', serif; font-size: 1.05rem; }
+  .nb-mes{ display: flex; justify-content: space-between; align-items: center; }
+  .nb-mes .ap-mes-linha{ margin-bottom: 0; align-items: center; }
+  .nb-totais{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .nb-totais .ap-total{ padding: 14px 8px; }
+  .nb-totais .ap-total b{ font-size: 1.25rem; }
+  .nb-agenda{ display: grid; grid-template-columns: 330px 1fr; gap: 20px; align-items: start; }
+  .nb-cal .ap-dias span{ height: 34px; }
+  .nb-hoje .ap-tarefa{ border: 1px solid #CCC2BC; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+  /* ===== Frases com a largura escolhida por ela no editor da prévia (vale no celular e no computador) ===== */
+  .explicacao{ max-width: min(545px, 100%); }
+  .chamada.uma-linha{ max-width: min(395px, 100%); white-space: normal; }
+  .chamada.chamada-lara{ max-width: min(593px, 100%); }
+
+  /* ===== Tudo um embaixo do outro (celular e computador): aparelho logo depois da frase de cima ===== */
+  .duas-colunas{ display: flex; flex-direction: column; }
+  .col-aparelho{ order: -1; display: flex; flex-direction: column; align-items: center; margin-bottom: 30px; }
+  .col-aparelho .notebook{ width: min(340px, 100%); margin: 0 0 12px; }
+  .col-aparelho .celular{ margin: 0 auto 12px !important; }
+  .trocar-aparelho{
+    padding: 7px 14px;
+    border: 1px solid rgba(0,0,128,.35);
+    border-radius: 999px;
+    background: transparent;
+    font-family: 'Lato', sans-serif;
+    font-size: .8rem;
+    white-space: nowrap;
+    color: var(--coral);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .trocar-aparelho:active{ transform: scale(.97); }
+  @media (hover: hover){ .trocar-aparelho:hover{ background: rgba(0,0,128,.06); } }
+
+  /* ===== Computador: mesma ordem, só com mais espaço (frases mais largas, notebook maior) ===== */
+  @media (min-width: 700px){
+    .pagina{ max-width: 640px; }
+    .col-aparelho .notebook{ width: 480px; }
+    .col-texto .botao, .col-texto .botoes, .col-texto .divisor{ max-width: 440px; margin-left: auto; margin-right: auto; }
+  }
+  .rodando .nb-ap *, .rodando .nb-ap *::after{ animation-duration: 15s; animation-iteration-count: infinite; animation-timing-function: ease; }
+  .pausado .nb-ap *, .pausado .nb-ap *::after{ animation-play-state: paused !important; }
+  .rodando .nb-dash{ animation-name: nb-dash; }
+  .rodando .nb-fin{ animation-name: nb-fin; }
+  .rodando .nb-agenda{ animation-name: nb-agenda; }
+  .rodando .nb-dash .ap-alvo::after{ animation-name: nb-toque1; }
+  .rodando .nb-fin .ap-alvo::after{ animation-name: nb-toque2; }
+  @keyframes nb-dash{ 0%, 30%{ opacity: 1; } 31%, 95%{ opacity: 0; } 100%{ opacity: 1; } }
+  @keyframes nb-fin{ 0%, 30%{ opacity: 0; } 31%, 63%{ opacity: 1; } 64%, 100%{ opacity: 0; } }
+  @keyframes nb-agenda{ 0%, 63%{ opacity: 0; } 64%, 95%{ opacity: 1; } 100%{ opacity: 0; } }
+  @keyframes nb-toque1{ 0%, 24%{ opacity: 0; transform: scale(.4); } 26%{ opacity: 1; transform: scale(.8); } 30%, 100%{ opacity: 0; transform: scale(1.5); } }
+  @keyframes nb-toque2{ 0%, 56%{ opacity: 0; transform: scale(.4); } 58%{ opacity: 1; transform: scale(.8); } 62%, 100%{ opacity: 0; transform: scale(1.5); } }
+  @media (prefers-reduced-motion: reduce){
+    .rodando .nb-ap *, .rodando .nb-ap *::after{ animation: none !important; }
+    .notebook{ transition: none; }
+  }
+  /* "Toque do dedo" (círculo que aparece onde a pessoa toca) */
+  .ap-hamb::after, .ap-alvo::after{
+    content: ""; position: absolute; width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(0,0,128,.25); opacity: 0; pointer-events: none;
+  }
+  .ap-hamb::after{ left: -3px; top: -3px; }
+  .ap-alvo::after{ left: 0; top: 50%; margin-top: -23px; }
+  /* No notebook a tela é bem reduzida: o toque precisa ser maior pra aparecer */
+  .nb-ap .ap-alvo::after{ width: 110px; height: 110px; left: -20px; margin-top: -55px; background: rgba(0,0,128,.3); }
+
+  /* ---- animação (só roda com a classe "rodando") ---- */
+  .rodando .ap *, .rodando .ap *::after{ animation-duration: 16s; animation-iteration-count: infinite; animation-timing-function: ease; }
+  .pausado .ap *, .pausado .ap *::after{ animation-play-state: paused !important; }
+  .rodando .ap-dash{ animation-name: ap-dash; }
+  .rodando .ap-fin{ animation-name: ap-fin; }
+  .rodando .ap-agenda{ animation-name: ap-agenda; }
+  .rodando .ap-veu{ animation-name: ap-veu; }
+  .rodando .ap-menu1{ animation-name: ap-menu1; }
+  .rodando .ap-menu2{ animation-name: ap-menu2; }
+  .rodando .ap-rolar{ animation-name: ap-rolar; }
+  .rodando .ap-dash .ap-hamb::after{ animation-name: ap-toque-dash; }
+  .rodando .ap-fin .ap-hamb::after{ animation-name: ap-toque-fin; }
+  .rodando .ap-menu1 .ap-alvo::after{ animation-name: ap-toque-menu1; }
+  .rodando .ap-menu2 .ap-alvo::after{ animation-name: ap-toque-menu2; }
+  @keyframes ap-dash{ 0%, 35%{ opacity: 1; } 36%, 94%{ opacity: 0; } 100%{ opacity: 1; } }
+  @keyframes ap-fin{ 0%, 35%{ opacity: 0; } 36%, 71%{ opacity: 1; } 72%, 100%{ opacity: 0; } }
+  @keyframes ap-agenda{ 0%, 71%{ opacity: 0; } 72%, 94%{ opacity: 1; } 100%{ opacity: 0; } }
+  @keyframes ap-veu{ 0%, 19%{ opacity: 0; } 23%, 33%{ opacity: 1; } 36%, 55%{ opacity: 0; } 59%, 69%{ opacity: 1; } 72%, 100%{ opacity: 0; } }
+  @keyframes ap-menu1{ 0%, 19%{ transform: translateX(-110%); } 23%, 33%{ transform: translateX(0); } 36%, 100%{ transform: translateX(-110%); } }
+  @keyframes ap-menu2{ 0%, 55%{ transform: translateX(-110%); } 59%, 69%{ transform: translateX(0); } 72%, 100%{ transform: translateX(-110%); } }
+  @keyframes ap-rolar{ 0%, 40%{ transform: translateY(0); } 47%, 100%{ transform: translateY(-150px); } }
+  @keyframes ap-toque-dash{ 0%, 14%{ opacity: 0; transform: scale(.4); } 16%{ opacity: 1; transform: scale(.8); } 19%, 100%{ opacity: 0; transform: scale(1.5); } }
+  @keyframes ap-toque-fin{ 0%, 50%{ opacity: 0; transform: scale(.4); } 52%{ opacity: 1; transform: scale(.8); } 55%, 100%{ opacity: 0; transform: scale(1.5); } }
+  @keyframes ap-toque-menu1{ 0%, 27%{ opacity: 0; transform: scale(.4); } 29%{ opacity: 1; transform: scale(.8); } 32%, 100%{ opacity: 0; transform: scale(1.5); } }
+  @keyframes ap-toque-menu2{ 0%, 63%{ opacity: 0; transform: scale(.4); } 65%{ opacity: 1; transform: scale(.8); } 68%, 100%{ opacity: 0; transform: scale(1.5); } }
+  @media (prefers-reduced-motion: reduce){
+    .rodando .ap *, .rodando .ap *::after{ animation: none !important; }
+    .celular{ transition: none; }
+  }
+  .chamada{
+    text-align: center;
+    font-size: .9rem;
+    line-height: 1.5;
+    opacity: .75;
+    margin: 0 auto 14px;
+    max-width: 34ch;
+    text-wrap: balance;
+  }
+  .sem-quebra{ white-space: nowrap; }
+  .aviso-afiliada{
+    text-align: center;
+    font-size: .76rem;
+    line-height: 1.45;
+    opacity: .62;
+    margin: -4px 0 0;
+  }
+  .rodape{
+    text-align: center;
+    margin-top: 40px;
+  }
+  .rodape a{
+    font-size: .8rem;
+    color: var(--coral);
+    opacity: .55;
+    text-decoration: none;
+  }
+  .rodape a:hover{ opacity: .9; }
+</style>
+</head>
+<body>
+
+<main class="pagina">
+  <p class="saudacao">Oiee, que bom que você chegou até aqui 💙</p>
+  <h1>Bora organizar a sua vida também?</h1>
+  <p class="explicacao">Aqui você escolhe como quer ter o seu app, seja pra sua agência, sua loja, o serviço que você presta ou só pra colocar a vida pessoal em ordem.</p>
+
+  <div class="duas-colunas">
+    <div class="col-texto">
+  <p class="chamada uma-linha">Sem tempo pra criar? Eu faço o seu, do seu jeito.</p>
+  <a class="botao botao-cheio" href="/formularioadmin/">Quero meu aplicativo de gestão personalizado</a>
+
+  <div class="divisor"><span>ou</span></div>
+
+  <h2>Prefere aprender a fazer?</h2>
+  <p class="chamada chamada-lara">Tudo que eu criei foi aprendendo com a <span class="sem-quebra">Lara Dam</span>. Esses são os cursos que eu fiz e indico:</p>
+  <div class="botoes">
+    <a class="botao botao-vazado" href="#" data-curso="app">Quero aprender a criar meu aplicativo <small>site e painel admin</small></a>
+    <a class="botao botao-vazado" href="#" data-curso="automacao">Quero ter a minha própria automação</a>
+    <a class="botao botao-vazado" href="#" data-curso="edicao">Quero aprender a editar vídeos com o Claude</a>
+  </div>
+    </div>
+    <div class="col-aparelho">
+  <figure class="aparelho notebook" id="aparelhoNotebook" aria-label="Aplicativo de gestão sendo usado no computador (versão de demonstração, com dados fictícios)">
+    <div class="nb-moldura">
+      <div class="nb-tela">
+        <div class="nb-ap" aria-hidden="true">
+<div class="nb-tela-app nb-dash">
+<div class="nb-lado">
+      <div class="cm">
+        <div class="cm-topo">
+          <div class="cm-marca">
+            <p class="cm-logo">seu<span class="cm-ponto">.</span>nome</p>
+            <span class="cm-selo">Admin</span>
+          </div>
+          <div class="nb-icones"><div class="cm-olho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div class="cm-olho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div></div>
+        </div>
+        <div class="cm-item ativo"><svg viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 6.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.707 1.5ZM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5 5 5Z"/></svg><span>Dashboard</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M2 2.5A1.5 1.5 0 0 1 3.5 1h9A1.5 1.5 0 0 1 14 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-11zM3.5 2a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5v-11a.5.5 0 0 0-.5-.5h-9zm1.646 2.646a.5.5 0 0 1 .708 0L6.5 5.293l1.646-1.647a.5.5 0 1 1 .708.708l-2 2a.5.5 0 0 1-.708 0l-1-1a.5.5 0 0 1 0-.708zM9.5 5a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H10a.5.5 0 0 1-.5-.5zm-4.354 4.146a.5.5 0 0 1 .708 0L6.5 9.793l1.646-1.647a.5.5 0 1 1 .708.708l-2 2a.5.5 0 0 1-.708 0l-1-1a.5.5 0 0 1 0-.708zM9.5 9.5A.5.5 0 0 1 10 9h1.5a.5.5 0 0 1 0 1H10a.5.5 0 0 1-.5-.5z"/></svg><span>Assistente</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5ZM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1Z"/></svg><span>Agenda</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4Zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2Zm13 2.383-4.708 2.825L15 11.105V5.383Zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741ZM1 11.105l4.708-2.897L1 5.383v5.722Z"/></svg><span>Mensagens</span></div>
+        <p class="cm-rotulo">Empresa</p>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M1 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2z"/></svg><span>Portfólio</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.917 3.917 0 0 0-1.417.923A3.927 3.927 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.556 0 5.83 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.444.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.83 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.916 3.916 0 0 0 1.416-.923c.444-.445.719-.891.923-1.417.198-.509.333-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.174-1.433-.372-1.941a3.926 3.926 0 0 0-.923-1.417A3.911 3.911 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 8 0zm0 1.441c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599.28.28.453.546.598.92.11.281.24.705.275 1.485.039.843.047 1.096.047 3.232s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.47 2.47 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.478 2.478 0 0 1-.92-.598 2.48 2.48 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.232s.008-2.389.046-3.232c.036-.78.166-1.204.276-1.485.145-.374.319-.64.599-.92.28-.28.546-.453.92-.598.282-.11.705-.24 1.485-.276.843-.038 1.096-.046 3.232-.046zm0 2.451a4.108 4.108 0 1 0 0 8.216 4.108 4.108 0 0 0 0-8.216zm0 6.775a2.667 2.667 0 1 1 0-5.334 2.667 2.667 0 0 1 0 5.334zm5.23-6.937a.96.96 0 1 1-1.92 0 .96.96 0 0 1 1.92 0z"/></svg><span>Instagram</span></div>
+        <div class="cm-gaveta">
+          <div class="cm-item cm-realce"><svg viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7Zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5.784 6A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216ZM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/></svg><span>Clientes</span></div>
+          <div class="cm-seta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></svg></div>
+        </div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8 15c4.418 0 8-3.134 8-7s-3.582-7-8-7-8 3.134-8 7c0 1.76.743 3.37 1.97 4.6-.097 1.016-.417 2.13-.771 2.966-.079.186.074.394.273.362 2.256-.37 3.597-.938 4.18-1.234A9.06 9.06 0 0 0 8 15z"/></svg><span><span class="cm-iara">I</span>Ara</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8 0a1 1 0 0 1 .8.4l5 6.5A1 1 0 0 1 13 8.5h-1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6H3a1 1 0 0 1-.8-1.6l5-6.5A1 1 0 0 1 8 0z"/></svg><span>Administrativo</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M12.136.326A1.5 1.5 0 0 1 14 1.78V3h.5A1.5 1.5 0 0 1 16 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-9a1.5 1.5 0 0 1 1.432-1.499L12.136.326zM5.562 3H13V1.78a.5.5 0 0 0-.621-.484L5.562 3zM1.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-13z"/></svg><span>Financeiro PJ</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6zm6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1z"/></svg><span>Ideias Criativas</span></div>
+        <div class="cm-divisoria"></div>
+        <p class="cm-rotulo">Pessoal</p>
+        <div class="cm-item ap-alvo"><svg viewBox="0 0 16 16"><path d="M12.136.326A1.5 1.5 0 0 1 14 1.78V3h.5A1.5 1.5 0 0 1 16 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-9a1.5 1.5 0 0 1 1.432-1.499L12.136.326zM5.562 3H13V1.78a.5.5 0 0 0-.621-.484L5.562 3zM1.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-13z"/></svg><span>Financeiro</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1.001 1.001 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4.018 4.018 0 0 1-.128-1.287z"/><path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243L6.586 4.672z"/></svg><span>Links</span></div>
+      </div>
+</div>
+<div class="nb-conteudo">
+  <div class="nb-topo"><p class="nb-titulo">Dashboard</p><div class="ap-periodo nb-periodo"><span class="on">Hoje</span><span>7d</span><span>30d</span><span>90d</span><span>Tudo</span></div></div>
+  <p class="ap-oi">Oiee (SEU NOME AQUI)!! Aqui estão as métricas do seu biosite.</p>
+  <div class="nb-cards">
+    <div class="ap-card on"><b>23</b><span>Visitas</span></div>
+    <div class="ap-card"><b>23</b><span>Visitantes únicos</span></div>
+    <div class="ap-card"><b>1</b><span>Solicite meu portfólio</span></div>
+  </div>
+  <div class="nb-minis">
+    <div class="ap-mini"><b>0</b><span>Me Contrate</span></div>
+    <div class="ap-mini"><b>1</b><span>Cursos e Mentorias</span></div>
+    <div class="ap-mini"><b>2</b><span>Meus Cupons</span></div>
+    <div class="ap-mini"><b>2</b><span>Achadinhos</span></div>
+    <div class="ap-mini"><b>0</b><span>Ícones (E-mail + TikTok)</span></div>
+    <div class="ap-mini"><b>4</b><span>Abriu gavetas</span></div>
+  </div>
+  <div class="ap-bloco">
+    <p class="ap-h">Visitas nos últimos 14 dias</p>
+    <div class="ap-grafico nb-grafico"><div class="ap-barra-col"><div class="ap-barra" style="height:25%"></div><span>18</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:41%"></div><span>19</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:33%"></div><span>20</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:58%"></div><span>21</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:50%"></div><span>22</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:75%"></div><span>23</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:41%"></div><span>24</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:66%"></div><span>25</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:50%"></div><span>26</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:83%"></div><span>27</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:58%"></div><span>28</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:75%"></div><span>29</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:100%"></div><span>30</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:66%"></div><span>1</span></div></div>
+    <div class="nb-mantra"><span>Mantra do dia</span><em>"Fazer pouco e bem vale mais que fazer muito só pra dizer que fez."</em></div>
+  </div>
+</div>
+</div>
+<div class="nb-tela-app nb-fin">
+<div class="nb-lado">
+      <div class="cm">
+        <div class="cm-topo">
+          <div class="cm-marca">
+            <p class="cm-logo">seu<span class="cm-ponto">.</span>nome</p>
+            <span class="cm-selo">Admin</span>
+          </div>
+          <div class="nb-icones"><div class="cm-olho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div class="cm-olho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div></div>
+        </div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 6.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.707 1.5ZM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5 5 5Z"/></svg><span>Dashboard</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M2 2.5A1.5 1.5 0 0 1 3.5 1h9A1.5 1.5 0 0 1 14 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-11zM3.5 2a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5v-11a.5.5 0 0 0-.5-.5h-9zm1.646 2.646a.5.5 0 0 1 .708 0L6.5 5.293l1.646-1.647a.5.5 0 1 1 .708.708l-2 2a.5.5 0 0 1-.708 0l-1-1a.5.5 0 0 1 0-.708zM9.5 5a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H10a.5.5 0 0 1-.5-.5zm-4.354 4.146a.5.5 0 0 1 .708 0L6.5 9.793l1.646-1.647a.5.5 0 1 1 .708.708l-2 2a.5.5 0 0 1-.708 0l-1-1a.5.5 0 0 1 0-.708zM9.5 9.5A.5.5 0 0 1 10 9h1.5a.5.5 0 0 1 0 1H10a.5.5 0 0 1-.5-.5z"/></svg><span>Assistente</span></div>
+        <div class="cm-item ap-alvo"><svg viewBox="0 0 16 16"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5ZM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1Z"/></svg><span>Agenda</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4Zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2Zm13 2.383-4.708 2.825L15 11.105V5.383Zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741ZM1 11.105l4.708-2.897L1 5.383v5.722Z"/></svg><span>Mensagens</span></div>
+        <p class="cm-rotulo">Empresa</p>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M1 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2z"/></svg><span>Portfólio</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.917 3.917 0 0 0-1.417.923A3.927 3.927 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.556 0 5.83 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.444.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.83 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.916 3.916 0 0 0 1.416-.923c.444-.445.719-.891.923-1.417.198-.509.333-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.174-1.433-.372-1.941a3.926 3.926 0 0 0-.923-1.417A3.911 3.911 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 8 0zm0 1.441c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599.28.28.453.546.598.92.11.281.24.705.275 1.485.039.843.047 1.096.047 3.232s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.47 2.47 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.478 2.478 0 0 1-.92-.598 2.48 2.48 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.232s.008-2.389.046-3.232c.036-.78.166-1.204.276-1.485.145-.374.319-.64.599-.92.28-.28.546-.453.92-.598.282-.11.705-.24 1.485-.276.843-.038 1.096-.046 3.232-.046zm0 2.451a4.108 4.108 0 1 0 0 8.216 4.108 4.108 0 0 0 0-8.216zm0 6.775a2.667 2.667 0 1 1 0-5.334 2.667 2.667 0 0 1 0 5.334zm5.23-6.937a.96.96 0 1 1-1.92 0 .96.96 0 0 1 1.92 0z"/></svg><span>Instagram</span></div>
+        <div class="cm-gaveta">
+          <div class="cm-item cm-realce"><svg viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7Zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5.784 6A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216ZM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/></svg><span>Clientes</span></div>
+          <div class="cm-seta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></svg></div>
+        </div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8 15c4.418 0 8-3.134 8-7s-3.582-7-8-7-8 3.134-8 7c0 1.76.743 3.37 1.97 4.6-.097 1.016-.417 2.13-.771 2.966-.079.186.074.394.273.362 2.256-.37 3.597-.938 4.18-1.234A9.06 9.06 0 0 0 8 15z"/></svg><span><span class="cm-iara">I</span>Ara</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8 0a1 1 0 0 1 .8.4l5 6.5A1 1 0 0 1 13 8.5h-1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6H3a1 1 0 0 1-.8-1.6l5-6.5A1 1 0 0 1 8 0z"/></svg><span>Administrativo</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M12.136.326A1.5 1.5 0 0 1 14 1.78V3h.5A1.5 1.5 0 0 1 16 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-9a1.5 1.5 0 0 1 1.432-1.499L12.136.326zM5.562 3H13V1.78a.5.5 0 0 0-.621-.484L5.562 3zM1.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-13z"/></svg><span>Financeiro PJ</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6zm6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1z"/></svg><span>Ideias Criativas</span></div>
+        <div class="cm-divisoria"></div>
+        <p class="cm-rotulo">Pessoal</p>
+        <div class="cm-item ativo"><svg viewBox="0 0 16 16"><path d="M12.136.326A1.5 1.5 0 0 1 14 1.78V3h.5A1.5 1.5 0 0 1 16 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-9a1.5 1.5 0 0 1 1.432-1.499L12.136.326zM5.562 3H13V1.78a.5.5 0 0 0-.621-.484L5.562 3zM1.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-13z"/></svg><span>Financeiro</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1.001 1.001 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4.018 4.018 0 0 1-.128-1.287z"/><path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243L6.586 4.672z"/></svg><span>Links</span></div>
+      </div>
+</div>
+<div class="nb-conteudo">
+  <div class="nb-topo"><p class="nb-titulo">Financeiro</p></div>
+  <div class="ap-bloco nb-mes">
+    <div class="ap-mes-linha"><span class="ap-cadeado">🔓</span><div><p class="ap-mes-t">Dezembro/2026 está aberto</p><p class="ap-mes-s">Novos lançamentos entram aqui normalmente.</p></div></div>
+    <span class="ap-botao">Fechar mês</span>
+  </div>
+  <div class="ap-bloco">
+    <p class="ap-h">Totais do mês</p>
+    <div class="nb-totais">
+      <div class="ap-total on"><span>Total</span><b>R$ 5.749,61</b></div>
+      <div class="ap-total"><span>Casa</span><b>R$ 824,53</b></div>
+      <div class="ap-total"><span>Cartão X</span><b>R$ 1.207,40</b></div>
+      <div class="ap-total"><span>Cartão Y</span><b>R$ 754,83</b></div>
+    </div>
+  </div>
+  <div class="ap-bloco">
+    <p class="ap-h">Contas a pagar</p>
+    <div class="ap-conta ap-conta-cab"><span>Conta</span><span>Vencimento</span></div>
+    <div class="ap-conta"><span>Cartão X</span><span>Dia 05</span></div>
+    <div class="ap-conta"><span>Aluguel</span><span>Dia 10</span></div>
+    <div class="ap-conta"><span>Luz</span><span>Dia 12</span></div>
+    <div class="ap-conta"><span>Água</span><span>Dia 15</span></div>
+    <div class="ap-conta-total"><span>Total de contas a pagar</span><b>R$ 5.749,61</b></div>
+  </div>
+</div>
+</div>
+<div class="nb-tela-app nb-agenda">
+<div class="nb-lado">
+      <div class="cm">
+        <div class="cm-topo">
+          <div class="cm-marca">
+            <p class="cm-logo">seu<span class="cm-ponto">.</span>nome</p>
+            <span class="cm-selo">Admin</span>
+          </div>
+          <div class="nb-icones"><div class="cm-olho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div class="cm-olho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div></div>
+        </div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 6.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.707 1.5ZM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5 5 5Z"/></svg><span>Dashboard</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M2 2.5A1.5 1.5 0 0 1 3.5 1h9A1.5 1.5 0 0 1 14 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-11zM3.5 2a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5v-11a.5.5 0 0 0-.5-.5h-9zm1.646 2.646a.5.5 0 0 1 .708 0L6.5 5.293l1.646-1.647a.5.5 0 1 1 .708.708l-2 2a.5.5 0 0 1-.708 0l-1-1a.5.5 0 0 1 0-.708zM9.5 5a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H10a.5.5 0 0 1-.5-.5zm-4.354 4.146a.5.5 0 0 1 .708 0L6.5 9.793l1.646-1.647a.5.5 0 1 1 .708.708l-2 2a.5.5 0 0 1-.708 0l-1-1a.5.5 0 0 1 0-.708zM9.5 9.5A.5.5 0 0 1 10 9h1.5a.5.5 0 0 1 0 1H10a.5.5 0 0 1-.5-.5z"/></svg><span>Assistente</span></div>
+        <div class="cm-item ativo"><svg viewBox="0 0 16 16"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5ZM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1Z"/></svg><span>Agenda</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4Zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2Zm13 2.383-4.708 2.825L15 11.105V5.383Zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741ZM1 11.105l4.708-2.897L1 5.383v5.722Z"/></svg><span>Mensagens</span></div>
+        <p class="cm-rotulo">Empresa</p>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M1 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2z"/></svg><span>Portfólio</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.917 3.917 0 0 0-1.417.923A3.927 3.927 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.556 0 5.83 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.444.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.83 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.916 3.916 0 0 0 1.416-.923c.444-.445.719-.891.923-1.417.198-.509.333-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.174-1.433-.372-1.941a3.926 3.926 0 0 0-.923-1.417A3.911 3.911 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 8 0zm0 1.441c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599.28.28.453.546.598.92.11.281.24.705.275 1.485.039.843.047 1.096.047 3.232s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.47 2.47 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.478 2.478 0 0 1-.92-.598 2.48 2.48 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.232s.008-2.389.046-3.232c.036-.78.166-1.204.276-1.485.145-.374.319-.64.599-.92.28-.28.546-.453.92-.598.282-.11.705-.24 1.485-.276.843-.038 1.096-.046 3.232-.046zm0 2.451a4.108 4.108 0 1 0 0 8.216 4.108 4.108 0 0 0 0-8.216zm0 6.775a2.667 2.667 0 1 1 0-5.334 2.667 2.667 0 0 1 0 5.334zm5.23-6.937a.96.96 0 1 1-1.92 0 .96.96 0 0 1 1.92 0z"/></svg><span>Instagram</span></div>
+        <div class="cm-gaveta">
+          <div class="cm-item cm-realce"><svg viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7Zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5.784 6A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216ZM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/></svg><span>Clientes</span></div>
+          <div class="cm-seta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></svg></div>
+        </div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8 15c4.418 0 8-3.134 8-7s-3.582-7-8-7-8 3.134-8 7c0 1.76.743 3.37 1.97 4.6-.097 1.016-.417 2.13-.771 2.966-.079.186.074.394.273.362 2.256-.37 3.597-.938 4.18-1.234A9.06 9.06 0 0 0 8 15z"/></svg><span><span class="cm-iara">I</span>Ara</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8 0a1 1 0 0 1 .8.4l5 6.5A1 1 0 0 1 13 8.5h-1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6H3a1 1 0 0 1-.8-1.6l5-6.5A1 1 0 0 1 8 0z"/></svg><span>Administrativo</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M12.136.326A1.5 1.5 0 0 1 14 1.78V3h.5A1.5 1.5 0 0 1 16 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-9a1.5 1.5 0 0 1 1.432-1.499L12.136.326zM5.562 3H13V1.78a.5.5 0 0 0-.621-.484L5.562 3zM1.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-13z"/></svg><span>Financeiro PJ</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6zm6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1z"/></svg><span>Ideias Criativas</span></div>
+        <div class="cm-divisoria"></div>
+        <p class="cm-rotulo">Pessoal</p>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M12.136.326A1.5 1.5 0 0 1 14 1.78V3h.5A1.5 1.5 0 0 1 16 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-9a1.5 1.5 0 0 1 1.432-1.499L12.136.326zM5.562 3H13V1.78a.5.5 0 0 0-.621-.484L5.562 3zM1.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-13z"/></svg><span>Financeiro</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1.001 1.001 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4.018 4.018 0 0 1-.128-1.287z"/><path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243L6.586 4.672z"/></svg><span>Links</span></div>
+      </div>
+</div>
+<div class="nb-conteudo">
+  <div class="nb-topo"><p class="nb-titulo">Agenda</p></div>
+  <span class="ap-botao-contorno">↻ Sincronizar com Google</span>
+  <div class="nb-agenda">
+    <div class="ap-bloco nb-cal">
+      <div class="ap-cal-topo"><p class="ap-h">dezembro de 2026</p><span class="ap-hoje-btn">Hoje</span></div>
+      <div class="ap-semana"><span>DOM</span><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span></div>
+      <div class="ap-dias"><span class="vazio"></span><span class="vazio"></span><span class="hoje">1<i></i></span><span class="">2<i></i></span><span class="">3<i></i></span><span class="">4<i></i></span><span class="">5</span><span class="">6</span><span class="">7</span><span class="">8</span><span class="">9</span><span class="">10</span><span class="">11</span><span class="">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="">16</span><span class="">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span class="">31</span></div>
+    </div>
+    <div class="ap-bloco nb-hoje">
+      <p class="ap-h ap-h-menor">Hoje, Terça-feira, 01 de dezembro</p>
+      <div class="ap-tarefa"><i class="ap-check feito"></i><span class="riscado">Responder mensagens</span></div>
+      <div class="ap-tarefa"><i class="ap-check"></i><span>Gravar vídeos</span></div>
+      <div class="ap-tarefa"><i class="ap-check"></i><span>Enviar roteiro pra aprovação</span></div>
+      <div class="ap-tarefa"><i class="ap-check"></i><span>Reunião com cliente</span></div>
+    </div>
+  </div>
+</div>
+</div>
+        </div>
+      </div>
+    </div>
+    <div class="nb-base"></div>
+  </figure>
+  <button type="button" class="trocar-aparelho" id="verCelular">Ver no celular</button>
+  <figure class="aparelho celular oculto" id="aparelhoCelular" aria-label="Aplicativo de gestão sendo usado no celular (versão de demonstração, com dados fictícios)">
+    <div class="celular-tela">
+      <div class="ap" aria-hidden="true">
+        <div class="ap-tela ap-dash">
+          <div class="ap-topo"><div class="ap-hamb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="7" x2="19" y2="7"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="17" x2="19" y2="17"/></svg></div><p class="ap-titulo">Dashboard</p></div>
+          <div class="ap-periodo"><span class="on">Hoje</span><span>7d</span><span>30d</span><span>90d</span><span>Tudo</span></div>
+          <p class="ap-oi">Oiee (SEU NOME AQUI)!! Aqui estão as métricas do seu biosite.</p>
+          <div class="ap-cards">
+            <div class="ap-card on"><b>23</b><span>Visitas</span></div>
+            <div class="ap-card"><b>23</b><span>Visitantes únicos</span></div>
+            <div class="ap-card"><b>1</b><span>Solicite meu portfólio</span></div>
+          </div>
+          <div class="ap-minis">
+            <div class="ap-mini"><b>0</b><span>Me Contrate</span></div>
+            <div class="ap-mini"><b>1</b><span>Cursos e Mentorias</span></div>
+            <div class="ap-mini"><b>2</b><span>Meus Cupons</span></div>
+            <div class="ap-mini"><b>2</b><span>Achadinhos</span></div>
+          </div>
+          <div class="ap-bloco">
+            <p class="ap-h">Visitas nos últimos 14 dias</p>
+            <div class="ap-grafico"><div class="ap-barra-col"><div class="ap-barra" style="height:25%"></div><span>18</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:41%"></div><span>19</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:33%"></div><span>20</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:58%"></div><span>21</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:50%"></div><span>22</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:75%"></div><span>23</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:41%"></div><span>24</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:66%"></div><span>25</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:50%"></div><span>26</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:83%"></div><span>27</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:58%"></div><span>28</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:75%"></div><span>29</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:100%"></div><span>30</span></div><div class="ap-barra-col"><div class="ap-barra" style="height:66%"></div><span>31</span></div></div>
+          </div>
+        </div>
+        <div class="ap-tela ap-fin">
+          <div class="ap-topo"><div class="ap-hamb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="7" x2="19" y2="7"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="17" x2="19" y2="17"/></svg></div><p class="ap-titulo">Financeiro</p></div>
+          <div class="ap-rolar">
+            <div class="ap-bloco ap-mes">
+              <div class="ap-mes-linha"><span class="ap-cadeado">🔓</span><div><p class="ap-mes-t">Dezembro/2026 está aberto</p><p class="ap-mes-s">Novos lançamentos entram aqui normalmente.</p></div></div>
+              <span class="ap-botao">Fechar mês</span>
+            </div>
+            <div class="ap-bloco">
+              <p class="ap-h">Totais do mês</p>
+              <div class="ap-totais">
+                <div class="ap-total on"><span>Total</span><b>R$ 5.749,61</b></div>
+                <div class="ap-total"><span>Casa</span><b>R$ 824,53</b></div>
+                <div class="ap-total"><span>Cartão X</span><b>R$ 1.207,40</b></div>
+                <div class="ap-total"><span>Cartão Y</span><b>R$ 754,83</b></div>
+              </div>
+            </div>
+            <div class="ap-bloco">
+              <p class="ap-h">Contas a pagar</p>
+              <div class="ap-conta ap-conta-cab"><span>Conta</span><span>Vencimento</span></div>
+              <div class="ap-conta"><span>Cartão X</span><span>Dia 05</span></div>
+              <div class="ap-conta"><span>Aluguel</span><span>Dia 10</span></div>
+              <div class="ap-conta"><span>Luz</span><span>Dia 12</span></div>
+              <div class="ap-conta"><span>Água</span><span>Dia 15</span></div>
+              <div class="ap-conta-total"><span>Total de contas a pagar</span><b>R$ 5.749,61</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="ap-tela ap-agenda">
+          <div class="ap-topo"><div class="ap-hamb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="7" x2="19" y2="7"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="17" x2="19" y2="17"/></svg></div><p class="ap-titulo">Agenda</p></div>
+          <span class="ap-botao-contorno">↻ Sincronizar com Google</span>
+          <div class="ap-bloco">
+            <div class="ap-cal-topo"><p class="ap-h">dezembro de 2026</p><span class="ap-hoje-btn">Hoje</span></div>
+            <div class="ap-semana"><span>DOM</span><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span></div>
+            <div class="ap-dias"><span class="vazio"></span><span class="vazio"></span><span class="hoje">1<i></i></span><span class="">2<i></i></span><span class="">3<i></i></span><span class="">4<i></i></span><span class="">5</span><span class="">6</span><span class="">7</span><span class="">8</span><span class="">9</span><span class="">10</span><span class="">11</span><span class="">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="">16</span><span class="">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span class="">31</span></div>
+          </div>
+          <div class="ap-bloco">
+            <p class="ap-h ap-h-menor">Hoje, Terça-feira, 01 de dezembro</p>
+            <div class="ap-tarefa"><i class="ap-check feito"></i><span class="riscado">Responder mensagens</span></div>
+            <div class="ap-tarefa"><i class="ap-check"></i><span>Gravar vídeos</span></div>
+            <div class="ap-tarefa"><i class="ap-check"></i><span>Enviar roteiro pra aprovação</span></div>
+          </div>
+        </div>
+        <div class="ap-veu"></div>
+        <div class="ap-menu ap-menu1">
+      <div class="cm">
+        <div class="cm-topo">
+          <div class="cm-marca">
+            <p class="cm-logo">seu<span class="cm-ponto">.</span>nome</p>
+            <span class="cm-selo">Admin</span>
+          </div>
+          <div class="cm-olho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        </div>
+        <div class="cm-item ativo"><svg viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 6.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.707 1.5ZM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5 5 5Z"/></svg><span>Dashboard</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M2 2.5A1.5 1.5 0 0 1 3.5 1h9A1.5 1.5 0 0 1 14 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-11zM3.5 2a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5v-11a.5.5 0 0 0-.5-.5h-9zm1.646 2.646a.5.5 0 0 1 .708 0L6.5 5.293l1.646-1.647a.5.5 0 1 1 .708.708l-2 2a.5.5 0 0 1-.708 0l-1-1a.5.5 0 0 1 0-.708zM9.5 5a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H10a.5.5 0 0 1-.5-.5zm-4.354 4.146a.5.5 0 0 1 .708 0L6.5 9.793l1.646-1.647a.5.5 0 1 1 .708.708l-2 2a.5.5 0 0 1-.708 0l-1-1a.5.5 0 0 1 0-.708zM9.5 9.5A.5.5 0 0 1 10 9h1.5a.5.5 0 0 1 0 1H10a.5.5 0 0 1-.5-.5z"/></svg><span>Assistente</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5ZM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1Z"/></svg><span>Agenda</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4Zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2Zm13 2.383-4.708 2.825L15 11.105V5.383Zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741ZM1 11.105l4.708-2.897L1 5.383v5.722Z"/></svg><span>Mensagens</span></div>
+        <p class="cm-rotulo">Empresa</p>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M1 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2z"/></svg><span>Portfólio</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.917 3.917 0 0 0-1.417.923A3.927 3.927 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.556 0 5.83 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.444.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.83 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.916 3.916 0 0 0 1.416-.923c.444-.445.719-.891.923-1.417.198-.509.333-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.174-1.433-.372-1.941a3.926 3.926 0 0 0-.923-1.417A3.911 3.911 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 8 0zm0 1.441c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599.28.28.453.546.598.92.11.281.24.705.275 1.485.039.843.047 1.096.047 3.232s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.47 2.47 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.478 2.478 0 0 1-.92-.598 2.48 2.48 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.232s.008-2.389.046-3.232c.036-.78.166-1.204.276-1.485.145-.374.319-.64.599-.92.28-.28.546-.453.92-.598.282-.11.705-.24 1.485-.276.843-.038 1.096-.046 3.232-.046zm0 2.451a4.108 4.108 0 1 0 0 8.216 4.108 4.108 0 0 0 0-8.216zm0 6.775a2.667 2.667 0 1 1 0-5.334 2.667 2.667 0 0 1 0 5.334zm5.23-6.937a.96.96 0 1 1-1.92 0 .96.96 0 0 1 1.92 0z"/></svg><span>Instagram</span></div>
+        <div class="cm-gaveta">
+          <div class="cm-item cm-realce"><svg viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7Zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5.784 6A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216ZM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/></svg><span>Clientes</span></div>
+          <div class="cm-seta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></svg></div>
+        </div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8 15c4.418 0 8-3.134 8-7s-3.582-7-8-7-8 3.134-8 7c0 1.76.743 3.37 1.97 4.6-.097 1.016-.417 2.13-.771 2.966-.079.186.074.394.273.362 2.256-.37 3.597-.938 4.18-1.234A9.06 9.06 0 0 0 8 15z"/></svg><span><span class="cm-iara">I</span>Ara</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8 0a1 1 0 0 1 .8.4l5 6.5A1 1 0 0 1 13 8.5h-1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6H3a1 1 0 0 1-.8-1.6l5-6.5A1 1 0 0 1 8 0z"/></svg><span>Administrativo</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M12.136.326A1.5 1.5 0 0 1 14 1.78V3h.5A1.5 1.5 0 0 1 16 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-9a1.5 1.5 0 0 1 1.432-1.499L12.136.326zM5.562 3H13V1.78a.5.5 0 0 0-.621-.484L5.562 3zM1.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-13z"/></svg><span>Financeiro PJ</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6zm6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1z"/></svg><span>Ideias Criativas</span></div>
+        <div class="cm-divisoria"></div>
+        <p class="cm-rotulo">Pessoal</p>
+        <div class="cm-item ap-alvo"><svg viewBox="0 0 16 16"><path d="M12.136.326A1.5 1.5 0 0 1 14 1.78V3h.5A1.5 1.5 0 0 1 16 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-9a1.5 1.5 0 0 1 1.432-1.499L12.136.326zM5.562 3H13V1.78a.5.5 0 0 0-.621-.484L5.562 3zM1.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-13z"/></svg><span>Financeiro</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1.001 1.001 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4.018 4.018 0 0 1-.128-1.287z"/><path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243L6.586 4.672z"/></svg><span>Links</span></div>
+      </div>
+        </div>
+        <div class="ap-menu ap-menu2">
+      <div class="cm">
+        <div class="cm-topo">
+          <div class="cm-marca">
+            <p class="cm-logo">seu<span class="cm-ponto">.</span>nome</p>
+            <span class="cm-selo">Admin</span>
+          </div>
+          <div class="cm-olho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        </div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 6.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.707 1.5ZM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5 5 5Z"/></svg><span>Dashboard</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M2 2.5A1.5 1.5 0 0 1 3.5 1h9A1.5 1.5 0 0 1 14 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-11zM3.5 2a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5v-11a.5.5 0 0 0-.5-.5h-9zm1.646 2.646a.5.5 0 0 1 .708 0L6.5 5.293l1.646-1.647a.5.5 0 1 1 .708.708l-2 2a.5.5 0 0 1-.708 0l-1-1a.5.5 0 0 1 0-.708zM9.5 5a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H10a.5.5 0 0 1-.5-.5zm-4.354 4.146a.5.5 0 0 1 .708 0L6.5 9.793l1.646-1.647a.5.5 0 1 1 .708.708l-2 2a.5.5 0 0 1-.708 0l-1-1a.5.5 0 0 1 0-.708zM9.5 9.5A.5.5 0 0 1 10 9h1.5a.5.5 0 0 1 0 1H10a.5.5 0 0 1-.5-.5z"/></svg><span>Assistente</span></div>
+        <div class="cm-item ap-alvo"><svg viewBox="0 0 16 16"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5ZM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1Z"/></svg><span>Agenda</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4Zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2Zm13 2.383-4.708 2.825L15 11.105V5.383Zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741ZM1 11.105l4.708-2.897L1 5.383v5.722Z"/></svg><span>Mensagens</span></div>
+        <p class="cm-rotulo">Empresa</p>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M1 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2z"/></svg><span>Portfólio</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.917 3.917 0 0 0-1.417.923A3.927 3.927 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.556 0 5.83 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.444.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.83 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.916 3.916 0 0 0 1.416-.923c.444-.445.719-.891.923-1.417.198-.509.333-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.174-1.433-.372-1.941a3.926 3.926 0 0 0-.923-1.417A3.911 3.911 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 8 0zm0 1.441c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599.28.28.453.546.598.92.11.281.24.705.275 1.485.039.843.047 1.096.047 3.232s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.47 2.47 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.478 2.478 0 0 1-.92-.598 2.48 2.48 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.232s.008-2.389.046-3.232c.036-.78.166-1.204.276-1.485.145-.374.319-.64.599-.92.28-.28.546-.453.92-.598.282-.11.705-.24 1.485-.276.843-.038 1.096-.046 3.232-.046zm0 2.451a4.108 4.108 0 1 0 0 8.216 4.108 4.108 0 0 0 0-8.216zm0 6.775a2.667 2.667 0 1 1 0-5.334 2.667 2.667 0 0 1 0 5.334zm5.23-6.937a.96.96 0 1 1-1.92 0 .96.96 0 0 1 1.92 0z"/></svg><span>Instagram</span></div>
+        <div class="cm-gaveta">
+          <div class="cm-item cm-realce"><svg viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7Zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5.784 6A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216ZM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/></svg><span>Clientes</span></div>
+          <div class="cm-seta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></svg></div>
+        </div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8 15c4.418 0 8-3.134 8-7s-3.582-7-8-7-8 3.134-8 7c0 1.76.743 3.37 1.97 4.6-.097 1.016-.417 2.13-.771 2.966-.079.186.074.394.273.362 2.256-.37 3.597-.938 4.18-1.234A9.06 9.06 0 0 0 8 15z"/></svg><span><span class="cm-iara">I</span>Ara</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M8 0a1 1 0 0 1 .8.4l5 6.5A1 1 0 0 1 13 8.5h-1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6H3a1 1 0 0 1-.8-1.6l5-6.5A1 1 0 0 1 8 0z"/></svg><span>Administrativo</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M12.136.326A1.5 1.5 0 0 1 14 1.78V3h.5A1.5 1.5 0 0 1 16 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-9a1.5 1.5 0 0 1 1.432-1.499L12.136.326zM5.562 3H13V1.78a.5.5 0 0 0-.621-.484L5.562 3zM1.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-13z"/></svg><span>Financeiro PJ</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6zm6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1z"/></svg><span>Ideias Criativas</span></div>
+        <div class="cm-divisoria"></div>
+        <p class="cm-rotulo">Pessoal</p>
+        <div class="cm-item ativo"><svg viewBox="0 0 16 16"><path d="M12.136.326A1.5 1.5 0 0 1 14 1.78V3h.5A1.5 1.5 0 0 1 16 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-9a1.5 1.5 0 0 1 1.432-1.499L12.136.326zM5.562 3H13V1.78a.5.5 0 0 0-.621-.484L5.562 3zM1.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-13z"/></svg><span>Financeiro</span></div>
+        <div class="cm-item"><svg viewBox="0 0 16 16"><path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1.001 1.001 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4.018 4.018 0 0 1-.128-1.287z"/><path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243L6.586 4.672z"/></svg><span>Links</span></div>
+      </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <button type="button" class="trocar-aparelho oculto" id="verNotebook">Ver no notebook</button>
+    </div>
+  </div>
+
+  <footer class="rodape">
+    <a href="/">edilainesantos.com</a>
+  </footer>
+</main>
+
+<script>
+/* #####################################################################
+   #####################################################################
+   ###                                                               ###
+   ###   LINKS DE AFILIADA DOS CURSOS DA LARA DAM (Kiwify)           ###
+   ###                                                               ###
+   ###   Os mesmos do biosite (gaveta Cursos e Mentorias Validados)  ###
+   ###                                                               ###
+   #####################################################################
+   ##################################################################### */
+const LINKS_AFILIADA = {
+  // Curso: CRIAR O MEU APLICATIVO (site e painel admin)
+  app:       "https://pay.kiwify.com.br/n1DTEIm?afid=Zf4excjs",
+  // Curso: CRIAR A MINHA AUTOMAÇÃO
+  automacao: "https://pay.kiwify.com.br/P4X2IfL?afid=pDUxxIj7",
+  // Curso: EDITAR VÍDEOS COM O CLAUDE
+  edicao:    "https://pay.kiwify.com.br/gdtKnAb?afid=lPD5hFuz"
+};
+
+function linkPronto(curso){ return (LINKS_AFILIADA[curso] || "").startsWith("http"); }
+
+document.querySelectorAll("[data-curso]").forEach(botao => {
+  if (linkPronto(botao.dataset.curso)){
+    botao.href = LINKS_AFILIADA[botao.dataset.curso];
+    botao.rel = "sponsored noopener";
+  }
+});
+
+// Enquanto o link de afiliada daquele curso não for colado, o botão não leva a lugar nenhum.
+document.addEventListener("click", (e) => {
+  const botao = e.target.closest("[data-curso]");
+  if (botao && !linkPronto(botao.dataset.curso)) e.preventDefault();
+});
+
+// Notebook e celular animados: cada um só roda quando aparece na tela e pausa quando sai
+// (economiza bateria). Quem pediu pro aparelho reduzir animações vê só a Dashboard parada.
+(function(){
+  const notebook = document.getElementById("aparelhoNotebook");
+  const celular = document.getElementById("aparelhoCelular");
+
+  // As telas internas acompanham o tamanho de cada moldura (notebook 1680px, celular 390px de largura real).
+  function ajustarEscala(){
+    const tn = notebook && notebook.querySelector(".nb-tela");
+    const tc = celular && celular.querySelector(".celular-tela");
+    if (tn && tn.clientWidth) notebook.style.setProperty("--escala", tn.clientWidth / 1680);
+    if (tc && tc.clientWidth) celular.style.setProperty("--escala-cel", tc.clientWidth / 390);
+  }
+  ajustarEscala();
+  window.addEventListener("resize", ajustarEscala);
+
+  // Botões "Ver no celular" / "Ver no notebook"
+  const verCelular = document.getElementById("verCelular");
+  const verNotebook = document.getElementById("verNotebook");
+  function mostrar(qual){
+    const noCelular = qual === "celular";
+    notebook.classList.toggle("oculto", noCelular);
+    verCelular.classList.toggle("oculto", noCelular);
+    celular.classList.toggle("oculto", !noCelular);
+    verNotebook.classList.toggle("oculto", !noCelular);
+    ajustarEscala();
+  }
+  if (verCelular) verCelular.addEventListener("click", () => mostrar("celular"));
+  if (verNotebook) verNotebook.addEventListener("click", () => mostrar("notebook"));
+  if ("ResizeObserver" in window && celular) new ResizeObserver(ajustarEscala).observe(celular);
+  if ("ResizeObserver" in window && notebook) new ResizeObserver(ajustarEscala).observe(notebook);
+
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const aparelhos = [notebook, celular].filter(Boolean);
+  if (!("IntersectionObserver" in window)){ aparelhos.forEach(a => a.classList.add("rodando")); return; }
+  const observador = new IntersectionObserver(entradas => {
+    entradas.forEach(e => {
+      const a = e.target;
+      if (e.isIntersecting){ a.classList.add("rodando"); a.classList.remove("pausado"); }
+      else if (a.classList.contains("rodando")) a.classList.add("pausado");
+    });
+  }, { threshold: 0.3 });
+  aparelhos.forEach(a => observador.observe(a));
+})();
+</script>
+
+</body>
+</html>
