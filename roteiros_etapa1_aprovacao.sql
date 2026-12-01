@@ -35,8 +35,8 @@ as $$
 declare
   segredo text;
   -- push sem acento (acento chegava quebrado no celular — ver fix_acentos.sql)
-  de text := 'áàâãäéèêëíìîïóòôõöúùûüçÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ';
-  pa text := 'aaaaaeeeeiiiiooooouuuucAAAAAEEEEIIIIOOOOOUUUUC';
+  de text := 'áàâãäéèêëíìîïóòôõöúùûüçÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ·º';
+  pa text := 'aaaaaeeeeiiiiooooouuuucAAAAAEEEEIIIIOOOOOUUUUC-o';
 begin
   select valor into segredo from public.app_config where nome = 'sched_secret';
   perform net.http_post(
@@ -294,7 +294,7 @@ begin
     coalesce(v.marca, 'A marca') || ' quer o 2o gancho (teste A/B)',
     coalesce(nullif(trim(v.titulo), ''), v.produto, 'Roteiro')
       || case when v.gancho_ab_valor is not null then ' - +R$ ' || to_char(v.gancho_ab_valor, 'FM999G990D00') else '' end
-      || '. Formalize no aditivo do contrato.'
+      || '. Entre em contato pra combinar.'
   );
 end;
 $$;

@@ -95,6 +95,7 @@ function rbPerguntarGanchos(){
 }
 // Escolha no editor (pra trocar depois): só aparece com 2+ ganchos
 function rbRenderGanchos(){
+  if (document.getElementById("rbAbAviso")) rbAtualizarExtra();
   const area = document.getElementById("rbGanchosEscolha");
   if (!area) return;
   const qtd = rbQtdGanchos(rbEstado.blocos);
@@ -374,6 +375,8 @@ function rbPreencherExtra(item){
 function rbAtualizarExtra(){
   document.getElementById("rbTraducoes").classList.toggle("oculto", !document.getElementById("rbCampoIdioma").checked);
   document.getElementById("rbAbValorWrap").classList.toggle("oculto", !document.getElementById("rbCampoAb").checked);
+  // A oferta do 2º gancho só aparece pra marca em roteiro com 1 gancho
+  document.getElementById("rbAbAviso").classList.toggle("oculto", !(document.getElementById("rbCampoAb").checked && rbQtdGanchos(rbEstado.blocos) >= 2));
   const partes = [];
   if (document.getElementById("rbCampoBriefing").value.trim()) partes.push("briefing");
   if (document.getElementById("rbCampoPode").value.trim() || document.getElementById("rbCampoNaoPode").value.trim()) partes.push("palavras");
