@@ -131,7 +131,7 @@
      Só começa a rodar quando o celular aparece na tela (classe "rodando", ver script no fim).
      Quem pediu pro celular reduzir animações vê só a Dashboard parada. */
   .celular{
-    width: 180px;
+    width: 178px;
     margin: 4px auto 34px;
     padding: 6px;
     background: #1e1e26;
@@ -265,11 +265,12 @@
   .cm-divisoria{ height: 1px; background: #CCC2BC; opacity: .5; margin: 10px 10px 6px; }
   /* ===== Notebook (primeira coisa que aparece) =====
      Mesma ideia do celular: telas do painel recriadas em código, no tamanho real de um computador
-     (1680 x 1050, como o painel aparece com o zoom de 80%) e reduzidas pra caber na moldura.
+     (1100 x 770 no computador; no celular só a parte principal, 560 x 448, sem o menu lateral,
+     pra ficar legível) e reduzidas pra caber na moldura.
      Linha do tempo (15s, em loop): Dashboard → clica em Financeiro → Financeiro → clica em Agenda → Agenda. */
   .oculto{ display: none !important; }
   .notebook{
-    width: min(340px, 100%);
+    width: 100%;
     margin: 6px auto 10px;
     transition: transform .35s ease;
   }
@@ -282,11 +283,12 @@
   }
   .nb-tela{
     position: relative;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 5 / 4;
     overflow: hidden;
     border-radius: 3px;
     background: #F3EEE9;
   }
+  /* Base do notebook (o "teclado" visto de frente) */
   .nb-base{
     position: relative;
     height: 9px;
@@ -312,9 +314,9 @@
   .nb-ap{
     position: absolute;
     top: 0; left: 0;
-    width: 1680px;
-    height: 1050px;
-    transform: scale(var(--escala, .1940));
+    width: 560px;
+    height: 448px;
+    transform: scale(var(--escala, .61));
     transform-origin: 0 0;
     font-family: 'Outfit', sans-serif;
     color: #2A2622;
@@ -323,6 +325,44 @@
   }
   .nb-ap p{ margin: 0; }
   .nb-tela-app{ position: absolute; inset: 0; display: flex; background: #F3EEE9; }
+  /* Celular: sem o menu lateral, conteúdo aproximado */
+  .nb-lado{ display: none; }
+  .nb-ap .nb-conteudo{ padding: 22px 24px; }
+  .nb-ap .nb-minis{ grid-template-columns: repeat(3, 1fr); }
+  .nb-ap .nb-agenda-grade{ grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; }
+  .nb-ap .nb-periodo{ width: 230px; }
+  /* no celular: só os cards grandes e o gráfico (sem os cards pequenos e o mantra) */
+  .nb-ap .nb-minis, .nb-ap .nb-mantra{ display: none; }
+  .nb-ap .nb-cards{ margin-bottom: 16px; }
+  .nb-ap .nb-grafico{ height: 112px; gap: 10px; padding: 0; }
+  .nb-ap .nb-totais{ grid-template-columns: 1fr 1fr; }
+  .nb-ap .nb-cal{ padding: 14px; }
+  .nb-ap .nb-cal .ap-dias, .nb-ap .nb-cal .ap-semana{ gap: 4px; }
+  .nb-ap .nb-cal .ap-dias span{ height: 26px; font-size: .72rem; border-radius: 7px; }
+  .nb-ap .nb-cal .ap-semana span{ font-size: .5rem; }
+  .nb-ap .nb-cal .ap-h{ font-size: .95rem; }
+  .nb-ap .nb-hoje{ padding: 14px; }
+  .nb-ap .nb-hoje .ap-tarefa{ font-size: .8rem; padding: 9px 10px; }
+  @media (min-width: 700px){
+    .nb-tela{ aspect-ratio: 10 / 7; }
+    .nb-ap{ width: 1100px; height: 770px; }
+    .nb-lado{ display: block; }
+    .nb-ap .nb-conteudo{ padding: 38px 40px; }
+    .nb-ap .nb-minis{ grid-template-columns: repeat(6, 1fr); }
+    .nb-ap .nb-agenda-grade{ grid-template-columns: 330px minmax(0, 1fr); gap: 20px; }
+    .nb-ap .nb-periodo{ width: 320px; }
+    .nb-ap .nb-minis, .nb-ap .nb-mantra{ display: block; }
+    .nb-ap .nb-minis{ display: grid; }
+    .nb-ap .nb-cards{ margin-bottom: 0; }
+    .nb-ap .nb-grafico{ height: 170px; gap: 26px; padding: 0 10px; }
+    .nb-ap .nb-totais{ grid-template-columns: repeat(4, 1fr); }
+    .nb-ap .nb-cal, .nb-ap .nb-hoje{ padding: 20px; }
+    .nb-ap .nb-cal .ap-dias, .nb-ap .nb-cal .ap-semana{ gap: 6px; }
+    .nb-ap .nb-cal .ap-dias span{ height: 34px; font-size: .8rem; border-radius: 10px; }
+    .nb-ap .nb-cal .ap-semana span{ font-size: .6rem; }
+    .nb-ap .nb-cal .ap-h{ font-size: 1.1rem; }
+    .nb-ap .nb-hoje .ap-tarefa{ font-size: .9rem; padding: 12px 14px; }
+  }
   .nb-fin, .nb-agenda{ opacity: 0; }
   .nb-lado{ width: 260px; flex-shrink: 0; height: 100%; background: #fff; border-right: 1px solid #CCC2BC; }
   .nb-lado .cm{ padding: 28px 20px; }
@@ -346,7 +386,7 @@
   .nb-totais{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
   .nb-totais .ap-total{ padding: 14px 8px; }
   .nb-totais .ap-total b{ font-size: 1.25rem; }
-  .nb-agenda{ display: grid; grid-template-columns: 330px 1fr; gap: 20px; align-items: start; }
+  .nb-agenda-grade{ display: grid; grid-template-columns: 330px 1fr; gap: 20px; align-items: start; }
   .nb-cal .ap-dias span{ height: 34px; }
   .nb-hoje .ap-tarefa{ border: 1px solid #CCC2BC; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
   /* ===== Frases com a largura escolhida por ela no editor da prévia (vale no celular e no computador) ===== */
@@ -356,8 +396,9 @@
 
   /* ===== Tudo um embaixo do outro (celular e computador): aparelho logo depois da frase de cima ===== */
   .duas-colunas{ display: flex; flex-direction: column; }
-  .col-aparelho{ order: -1; display: flex; flex-direction: column; align-items: center; margin-bottom: 30px; }
-  .col-aparelho .notebook{ width: min(340px, 100%); margin: 0 0 12px; }
+  /* Aparelho mais perto da frase de cima (8px) e 24px abaixo do botão de troca: fica centralizado entre os textos */
+  .col-aparelho{ order: -1; display: flex; flex-direction: column; align-items: center; margin-top: -20px; margin-bottom: 24px; }
+  .col-aparelho .notebook{ width: 100%; margin: 0 0 12px; }
   .col-aparelho .celular{ margin: 0 auto 12px !important; }
   .trocar-aparelho{
     padding: 7px 14px;
@@ -377,7 +418,7 @@
   /* ===== Computador: mesma ordem, só com mais espaço (frases mais largas, notebook maior) ===== */
   @media (min-width: 700px){
     .pagina{ max-width: 640px; }
-    .col-aparelho .notebook{ width: 480px; }
+    .col-aparelho .notebook{ width: 77%; }
     .col-texto .botao, .col-texto .botoes, .col-texto .divisor{ max-width: 440px; margin-left: auto; margin-right: auto; }
   }
   .rodando .nb-ap *, .rodando .nb-ap *::after{ animation-duration: 15s; animation-iteration-count: infinite; animation-timing-function: ease; }
@@ -525,7 +566,7 @@
 </div>
 <div class="nb-conteudo">
   <div class="nb-topo"><p class="nb-titulo">Dashboard</p><div class="ap-periodo nb-periodo"><span class="on">Hoje</span><span>7d</span><span>30d</span><span>90d</span><span>Tudo</span></div></div>
-  <p class="ap-oi">Oiee (SEU NOME AQUI)!! Aqui estão as métricas do seu biosite.</p>
+  <p class="ap-oi">Oiee, seu nome!! Aqui estão as métricas do seu biosite.</p>
   <div class="nb-cards">
     <div class="ap-card on"><b>23</b><span>Visitas</span></div>
     <div class="ap-card"><b>23</b><span>Visitantes únicos</span></div>
@@ -637,14 +678,14 @@
 <div class="nb-conteudo">
   <div class="nb-topo"><p class="nb-titulo">Agenda</p></div>
   <span class="ap-botao-contorno">↻ Sincronizar com Google</span>
-  <div class="nb-agenda">
+  <div class="nb-agenda-grade">
     <div class="ap-bloco nb-cal">
-      <div class="ap-cal-topo"><p class="ap-h">dezembro de 2026</p><span class="ap-hoje-btn">Hoje</span></div>
+      <div class="ap-cal-topo"><p class="ap-h ap-cal-mes">dezembro de 2026</p><span class="ap-hoje-btn">Hoje</span></div>
       <div class="ap-semana"><span>DOM</span><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span></div>
       <div class="ap-dias"><span class="vazio"></span><span class="vazio"></span><span class="hoje">1<i></i></span><span class="">2<i></i></span><span class="">3<i></i></span><span class="">4<i></i></span><span class="">5</span><span class="">6</span><span class="">7</span><span class="">8</span><span class="">9</span><span class="">10</span><span class="">11</span><span class="">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="">16</span><span class="">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span class="">31</span></div>
     </div>
     <div class="ap-bloco nb-hoje">
-      <p class="ap-h ap-h-menor">Hoje, Terça-feira, 01 de dezembro</p>
+      <p class="ap-h ap-h-menor ap-hoje-texto">Hoje, Terça-feira, 01 de dezembro</p>
       <div class="ap-tarefa"><i class="ap-check feito"></i><span class="riscado">Responder mensagens</span></div>
       <div class="ap-tarefa"><i class="ap-check"></i><span>Gravar vídeos</span></div>
       <div class="ap-tarefa"><i class="ap-check"></i><span>Enviar roteiro pra aprovação</span></div>
@@ -665,7 +706,7 @@
         <div class="ap-tela ap-dash">
           <div class="ap-topo"><div class="ap-hamb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="7" x2="19" y2="7"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="17" x2="19" y2="17"/></svg></div><p class="ap-titulo">Dashboard</p></div>
           <div class="ap-periodo"><span class="on">Hoje</span><span>7d</span><span>30d</span><span>90d</span><span>Tudo</span></div>
-          <p class="ap-oi">Oiee (SEU NOME AQUI)!! Aqui estão as métricas do seu biosite.</p>
+          <p class="ap-oi">Oiee, seu nome!! Aqui estão as métricas do seu biosite.</p>
           <div class="ap-cards">
             <div class="ap-card on"><b>23</b><span>Visitas</span></div>
             <div class="ap-card"><b>23</b><span>Visitantes únicos</span></div>
@@ -713,12 +754,12 @@
           <div class="ap-topo"><div class="ap-hamb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="7" x2="19" y2="7"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="17" x2="19" y2="17"/></svg></div><p class="ap-titulo">Agenda</p></div>
           <span class="ap-botao-contorno">↻ Sincronizar com Google</span>
           <div class="ap-bloco">
-            <div class="ap-cal-topo"><p class="ap-h">dezembro de 2026</p><span class="ap-hoje-btn">Hoje</span></div>
+            <div class="ap-cal-topo"><p class="ap-h ap-cal-mes">dezembro de 2026</p><span class="ap-hoje-btn">Hoje</span></div>
             <div class="ap-semana"><span>DOM</span><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span></div>
             <div class="ap-dias"><span class="vazio"></span><span class="vazio"></span><span class="hoje">1<i></i></span><span class="">2<i></i></span><span class="">3<i></i></span><span class="">4<i></i></span><span class="">5</span><span class="">6</span><span class="">7</span><span class="">8</span><span class="">9</span><span class="">10</span><span class="">11</span><span class="">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="">16</span><span class="">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span class="">31</span></div>
           </div>
           <div class="ap-bloco">
-            <p class="ap-h ap-h-menor">Hoje, Terça-feira, 01 de dezembro</p>
+            <p class="ap-h ap-h-menor ap-hoje-texto">Hoje, Terça-feira, 01 de dezembro</p>
             <div class="ap-tarefa"><i class="ap-check feito"></i><span class="riscado">Responder mensagens</span></div>
             <div class="ap-tarefa"><i class="ap-check"></i><span>Gravar vídeos</span></div>
             <div class="ap-tarefa"><i class="ap-check"></i><span>Enviar roteiro pra aprovação</span></div>
@@ -831,17 +872,38 @@ document.addEventListener("click", (e) => {
   if (botao && !linkPronto(botao.dataset.curso)) e.preventDefault();
 });
 
+// Agenda do mockup sempre mostra o mês e o dia de hoje (com bolinhas nos próximos dias).
+(function(){
+  const hoje = new Date();
+  const meses = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  const semana = ["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
+  const ano = hoje.getFullYear(), mes = hoje.getMonth(), dia = hoje.getDate();
+  const inicio = new Date(ano, mes, 1).getDay();
+  const totalDias = new Date(ano, mes + 1, 0).getDate();
+  let html = '<span class="vazio"></span>'.repeat(inicio);
+  for (let d = 1; d <= totalDias; d++){
+    const ponto = (d >= dia && d <= dia + 3) ? "<i></i>" : "";
+    html += '<span class="' + (d === dia ? "hoje" : "") + '">' + d + ponto + "</span>";
+  }
+  document.querySelectorAll(".ap-dias").forEach(el => { el.innerHTML = html; });
+  document.querySelectorAll(".ap-cal-mes").forEach(el => { el.textContent = meses[mes] + " de " + ano; });
+  document.querySelectorAll(".ap-hoje-texto").forEach(el => {
+    el.textContent = "Hoje, " + semana[hoje.getDay()] + ", " + String(dia).padStart(2, "0") + " de " + meses[mes];
+  });
+})();
+
 // Notebook e celular animados: cada um só roda quando aparece na tela e pausa quando sai
 // (economiza bateria). Quem pediu pro aparelho reduzir animações vê só a Dashboard parada.
 (function(){
   const notebook = document.getElementById("aparelhoNotebook");
   const celular = document.getElementById("aparelhoCelular");
 
-  // As telas internas acompanham o tamanho de cada moldura (notebook 1680px, celular 390px de largura real).
+  // As telas internas acompanham o tamanho de cada moldura (largura real da tela interna lida do próprio CSS).
   function ajustarEscala(){
     const tn = notebook && notebook.querySelector(".nb-tela");
     const tc = celular && celular.querySelector(".celular-tela");
-    if (tn && tn.clientWidth) notebook.style.setProperty("--escala", tn.clientWidth / 1680);
+    const nbAp = notebook && notebook.querySelector(".nb-ap");
+    if (tn && tn.clientWidth && nbAp) notebook.style.setProperty("--escala", tn.clientWidth / (parseFloat(getComputedStyle(nbAp).width) || 560));
     if (tc && tc.clientWidth) celular.style.setProperty("--escala-cel", tc.clientWidth / 390);
   }
   ajustarEscala();
