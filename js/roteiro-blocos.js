@@ -22,7 +22,13 @@
    ========================================================================= */
 
 let roteirosObservacoesCache = []; // painel_roteiros_observacoes_bloco
-const rbEstado = { modo: "blocos", blocos: [], item: null, colado: null, verHistorico: false, ganchosEscolhe: null };
+const rbEstado = { modo: "blocos", blocos: [], item: null, colado: null, verHistorico: false, ganchosEscolhe: null, refs: [] };
+// Tipo de take de cada bloco (aparece pra marca e no roteiro)
+const RB_TAKES = { camera: "Fala direto pra câmera", narracao: "Narração por cima dos takes", solto: "Take solto" };
+// O tipo de take não conta como "mudou o texto": preencher só ele não apaga a escolha de gancho
+// da marca nem pede nova aprovação.
+function rbSemTake(blocos){ return (blocos || []).map(b => ({ titulo: b.titulo || "", cena: b.cena || "", fala: b.fala || "", tela: b.tela || "" })); }
+const RB_TRAD_CAMPOS = ["briefing_obs", "palavras_pode", "palavras_nao_pode"];
 
 /* ---------------------------- utilitários ---------------------------- */
 const rbEsc = (t) => escaparHtmlMarcas(t);
@@ -343,8 +349,69 @@ function rbAoAbrirNovo(){
   document.getElementById("rbCampoMostrarLegenda").checked = false;
   rbEstado.blocos = [{ titulo: "Gancho", cena: "", fala: "", tela: "" }];
   rbEstado.ganchosEscolhe = null;
+  rbPreencherExtra(null);
   rbRenderBlocos();
   rbRenderInfo();
+}
+
+/* ---------- "Pra marca ver na página": briefing, palavras, referências, idioma, 2º gancho ---------- */
+function rbPreencherExtra(item){
+  const x = item || {};
+  document.getElementById("rbCampoBriefing").value = x.briefing_obs || "";
+  document.getElementById("rbCampoPode").value = x.palavras_pode || "";
+  document.getElementById("rbCampoNaoPode").value = x.palavras_nao_pode || "";
+  rbEstado.refs = Array.isArray(x.referencias) ? x.referencias.map(r => ({ tipo: r.tipo === "foto" ? "foto" : "link", url: r.url || "", titulo: r.titulo || "" })) : [];
+  document.getElementById("rbCampoIdioma").checked = !!x.idioma_ativo;
+  ["en", "es"].forEach(l => RB_TRAD_CAMPOS.forEach(c => {
+    document.getElementById(`rbTr_${l}_${c}`).value = (x.traducoes && x.traducoes[l] && x.traducoes[l][c]) || "";
+  }));
+  document.getElementById("rbCampoAb").checked = !!x.gancho_ab_ativo;
+  document.getElementById("rbCampoAbValor").value = x.gancho_ab_valor != null ? String(x.gancho_ab_valor).replace(".", ",") : "";
+  document.getElementById("rbExtra").open = false; // gaveta nasce fechada
+  rbAtualizarExtra();
+  rbRenderRefs();
+}
+function rbAtualizarExtra(){
+  document.getElementById("rbTraducoes").classList.toggle("oculto", !document.getElementById("rbCampoIdioma").checked);
+  document.getElementById("rbAbValorWrap").classList.toggle("oculto", !document.getElementById("rbCampoAb").checked);
+  const partes = [];
+  if (document.getElementById("rbCampoBriefing").value.trim()) partes.push("briefing");
+  if (document.getElementById("rbCampoPode").value.trim() || document.getElementById("rbCampoNaoPode").value.trim()) partes.push("palavras");
+  if (rbEstado.refs.some(r => r.url)) partes.push(`${rbEstado.refs.filter(r => r.url).length} referência(s)`);
+  if (document.getElementById("rbCampoIdioma").checked) partes.push("idioma");
+  if (document.getElementById("rbCampoAb").checked) partes.push("2º gancho");
+  document.getElementById("rbExtraResumo").textContent = partes.length ? `(${partes.join(" · ")})` : "(opcional: briefing, palavras, referências, idioma, 2º gancho)";
+}
+function rbRenderRefs(){
+  const lista = document.getElementById("rbRefsLista");
+  lista.innerHTML = rbEstado.refs.map((r, i) => r.tipo === "foto" ? `
+    <div class="rb-ref" data-i="${i}"><img src="${rbEsc(r.url)}" alt="">
+      <input type="text" data-ref="titulo" value="${rbEsc(r.titulo).replace(/"/g, "&quot;")}" placeholder="Descrição (ex.: Cenário: banheiro claro)">
+      <button type="button" class="rb-icone perigo" data-ref-apagar title="Remover" aria-label="Remover referência">✕</button></div>` : `
+    <div class="rb-ref" data-i="${i}"><span class="rb-ref-tipo">🔗</span>
+      <input type="text" data-ref="url" value="${rbEsc(r.url).replace(/"/g, "&quot;")}" placeholder="Link (https://...)">
+      <input type="text" data-ref="titulo" value="${rbEsc(r.titulo).replace(/"/g, "&quot;")}" placeholder="Nome (ex.: Vídeo de referência)">
+      <button type="button" class="rb-icone perigo" data-ref-apagar title="Remover" aria-label="Remover referência">✕</button></div>`).join("");
+  rbAtualizarExtra();
+}
+function rbCamposExtra(){
+  const traducoes = {};
+  ["en", "es"].forEach(l => {
+    const o = {};
+    RB_TRAD_CAMPOS.forEach(c => { const v = document.getElementById(`rbTr_${l}_${c}`).value.trim(); if (v) o[c] = v; });
+    if (Object.keys(o).length) traducoes[l] = o;
+  });
+  const valor = parseFloat(document.getElementById("rbCampoAbValor").value.replace(/\./g, "").replace(",", "."));
+  return {
+    briefing_obs: document.getElementById("rbCampoBriefing").value.trim() || null,
+    palavras_pode: document.getElementById("rbCampoPode").value.trim() || null,
+    palavras_nao_pode: document.getElementById("rbCampoNaoPode").value.trim() || null,
+    referencias: rbEstado.refs.filter(r => r.url.trim()).map(r => ({ tipo: r.tipo, url: r.url.trim(), titulo: r.titulo.trim() })),
+    idioma_ativo: document.getElementById("rbCampoIdioma").checked,
+    traducoes: Object.keys(traducoes).length ? traducoes : null,
+    gancho_ab_ativo: document.getElementById("rbCampoAb").checked,
+    gancho_ab_valor: document.getElementById("rbCampoAb").checked && !isNaN(valor) ? valor : null
+  };
 }
 
 function rbAoEditar(item){
@@ -356,8 +423,9 @@ function rbAoEditar(item){
   document.getElementById("rbCampoTelaInicial").value = item.texto_tela_inicial || "";
   document.getElementById("rbCampoLegenda").value = item.legenda || "";
   document.getElementById("rbCampoMostrarLegenda").checked = !!item.mostrar_legenda_marca;
-  rbEstado.blocos = Array.isArray(item.blocos) ? item.blocos.map(b => ({ titulo: b.titulo || "", cena: b.cena || "", fala: b.fala || "", tela: b.tela || "" })) : [];
+  rbEstado.blocos = Array.isArray(item.blocos) ? item.blocos.map(b => ({ titulo: b.titulo || "", cena: b.cena || "", fala: b.fala || "", tela: b.tela || "", take: b.take || "" })) : [];
   rbEstado.ganchosEscolhe = item.ganchos_marca_escolhe == null ? null : !!item.ganchos_marca_escolhe;
+  rbPreencherExtra(item);
   rbRenderBlocos();
   rbRenderInfo();
 }
@@ -384,6 +452,7 @@ function rbRenderBlocos(){
         <button type="button" class="rb-icone" data-rb="descer" ${i === n - 1 ? "disabled" : ""} title="Descer" aria-label="Descer bloco">↓</button>
         <button type="button" class="rb-icone perigo" data-rb="apagar" title="Apagar bloco" aria-label="Apagar bloco">✕</button>
       </div>
+      <div class="ugc-campo rb-take"><label>Tipo de take <span class="rb-opcional">(opcional)</span></label><select data-campo="take"><option value="">—</option>${Object.entries(RB_TAKES).map(([k, v]) => `<option value="${k}" ${b.take === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       <div class="ugc-campo"><label>Cena / nota de gravação <span class="rb-opcional">(opcional)</span></label><textarea rows="2" data-campo="cena">${rbEsc(b.cena)}</textarea></div>
       <div class="ugc-campo"><label>Fala</label><textarea rows="3" data-campo="fala">${rbEsc(b.fala)}</textarea></div>
       <div class="ugc-campo"><label>Texto na tela do bloco <span class="rb-opcional">(opcional)</span></label><textarea rows="1" data-campo="tela">${rbEsc(b.tela)}</textarea></div>
@@ -418,11 +487,12 @@ function rbRenderInfo(){
       ${versoesAntigas.length ? `<button type="button" class="trab-link" data-rb="historico">${rbEstado.verHistorico ? "Esconder versões anteriores" : `Ver versões anteriores (${versoesAntigas.length})`}</button>` : ""}
     </div>
     ${rbEstado.verHistorico ? historico : ""}
+    ${item.gancho_ab_pedido_em ? `<p class="rb-alerta-ab">🎯 A marca pediu o 2º gancho (teste A/B) em ${rbDdmm(item.gancho_ab_pedido_em)}${item.gancho_ab_valor != null ? ` · +${Number(item.gancho_ab_valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}` : ""}. Formalize no aditivo do contrato.</p>` : ""}
     <div class="rb-links">
       <div class="rb-link-caixa">
         <strong>🎬 Link de gravação</strong>
         ${gravacao
-          ? `<span class="ugc-nota-mini">Versão ${item.aprovado_snapshot.versao || versao}, aprovada pela marca em ${rbDdmm(item.aprovado_em)}.${item.alterado_apos_aprovacao && item.status !== "aprovado" ? " O link mostra um aviso vermelho até a marca aprovar de novo." : ""}</span>
+          ? `<span class="ugc-nota-mini">Versão ${item.aprovado_snapshot.versao || versao}, aprovada pela marca${item.aprovado_por ? ` (${rbEsc(item.aprovado_por)})` : ""} em ${rbDdmm(item.aprovado_em)} às ${new Date(item.aprovado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}.${item.alterado_apos_aprovacao && item.status !== "aprovado" ? " O link mostra um aviso vermelho até a marca aprovar de novo." : ""}</span>
              <div class="rb-link-botoes"><a class="trab-botao-fino" href="${rbEsc(gravacao)}" target="_blank" rel="noopener">Abrir link de gravação</a><button type="button" class="trab-botao-fino" data-rb="copiar-gravacao">Copiar link de gravação</button></div>`
           : `<span class="ugc-nota-mini">Aparece quando a marca aprovar.</span>
              <div class="rb-link-botoes"><button type="button" class="trab-botao-fino" disabled style="opacity:.45; cursor:not-allowed">Aguardando aprovação da marca</button></div>`}
@@ -438,18 +508,18 @@ function rbCamposParaSalvar(statusEscolhido){
   const dados = {
     titulo: document.getElementById("rbCampoTitulo").value.trim() || null,
     texto_tela_inicial: document.getElementById("rbCampoTelaInicial").value.trim() || null,
-    blocos: rbEstado.blocos.map(b => ({ titulo: b.titulo.trim(), cena: b.cena.trim(), fala: b.fala.trim(), tela: b.tela.trim() })),
+    blocos: rbEstado.blocos.map(b => { const x = { titulo: b.titulo.trim(), cena: b.cena.trim(), fala: b.fala.trim(), tela: b.tela.trim() }; if (b.take) x.take = b.take; return x; }),
     legenda: document.getElementById("rbCampoLegenda").value.trim() || null,
     mostrar_legenda_marca: document.getElementById("rbCampoMostrarLegenda").checked
   };
   // Marca escolhe o gancho (null = roteiro sem 2+ ganchos / não perguntado)
   const ganchos = rbQtdGanchos(dados.blocos) >= 2 ? rbEstado.ganchosEscolhe : null;
-  const extra = { ...dados, roteiro_html: rbHtmlDosBlocos(dados), cenas: [], ganchos_marca_escolhe: ganchos };
+  const extra = { ...dados, ...rbCamposExtra(), roteiro_html: rbHtmlDosBlocos(dados), cenas: [], ganchos_marca_escolhe: ganchos };
   if (!item) return extra;
   // Mudou o texto ou desligou a escolha: a escolha antiga da marca não vale mais
-  if (!ganchos || JSON.stringify(item.blocos || []) !== JSON.stringify(dados.blocos)) extra.gancho_escolhido = null;
+  if (!ganchos || JSON.stringify(rbSemTake(item.blocos)) !== JSON.stringify(rbSemTake(dados.blocos))) extra.gancho_escolhido = null;
 
-  const conteudo = (x) => JSON.stringify([x.titulo || null, x.texto_tela_inicial || null, x.blocos || [], x.legenda || null]);
+  const conteudo = (x) => JSON.stringify([x.titulo || null, x.texto_tela_inicial || null, rbSemTake(x.blocos), x.legenda || null]);
   const mudou = conteudo(item) !== conteudo(dados);
   const versao = item.versao || 1;
   if (mudou && item.status === "aprovado"){
@@ -617,6 +687,39 @@ function configurarEventosRoteiroBlocos(){
     rbEstado.ganchosEscolhe = b.dataset.rbGanchos === "escolhe";
     rbRenderGanchos();
   });
+  lista.addEventListener("change", (e) => {
+    const card = e.target.closest(".rb-bloco");
+    if (card && e.target.dataset.campo === "take") rbEstado.blocos[Number(card.dataset.i)].take = e.target.value;
+  });
+  const extra = document.getElementById("rbExtra");
+  extra.addEventListener("input", rbAtualizarExtra);
+  extra.addEventListener("change", rbAtualizarExtra);
+  const refs = document.getElementById("rbRefsLista");
+  refs.addEventListener("input", (e) => {
+    const linha = e.target.closest(".rb-ref");
+    if (linha && e.target.dataset.ref) rbEstado.refs[Number(linha.dataset.i)][e.target.dataset.ref] = e.target.value;
+  });
+  refs.addEventListener("click", (e) => {
+    const linha = e.target.closest(".rb-ref");
+    if (!linha || !e.target.closest("[data-ref-apagar]")) return;
+    rbEstado.refs.splice(Number(linha.dataset.i), 1);
+    rbRenderRefs();
+  });
+  document.getElementById("rbBotaoAddLink").addEventListener("click", () => {
+    rbEstado.refs.push({ tipo: "link", url: "", titulo: "" });
+    rbRenderRefs();
+    refs.lastElementChild?.querySelector("input")?.focus();
+  });
+  document.getElementById("rbBotaoAddFoto").addEventListener("click", () => document.getElementById("rbInputFotoRef").click());
+  document.getElementById("rbInputFotoRef").addEventListener("change", async (e) => {
+    const arquivos = Array.from(e.target.files || []);
+    e.target.value = "";
+    for (const f of arquivos){
+      const url = await enviarArquivoRoteiro(f, "referencias");
+      if (url) rbEstado.refs.push({ tipo: "foto", url, titulo: "" });
+    }
+    rbRenderRefs();
+  });
   document.getElementById("rbBotaoAddBloco").addEventListener("click", () => {
     rbEstado.blocos.push({ titulo: "", cena: "", fala: "", tela: "" });
     rbRenderBlocos();
@@ -663,6 +766,21 @@ function rbInjetarEstilos(){
   el.id = "rbEstilos";
   el.textContent = `
   .rb-ganchos{ margin:4px 0 14px; }
+  .rb-take select{ font-family:'Outfit',sans-serif; font-size:.88rem; padding:7px 10px; border:1px solid var(--borda); border-radius:8px; background:#fff; max-width:320px; }
+  .rb-extra{ border:1px solid var(--borda); border-radius:12px; padding:10px 14px; margin:6px 0 14px; background:#FDFCFB; }
+  .rb-extra > summary{ cursor:pointer; font-size:.86rem; font-weight:600; color:var(--coral); }
+  .rb-extra-corpo{ display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+  .rb-extra-duas{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:640px){ .rb-extra-duas{ grid-template-columns:1fr; } }
+  .rb-ref{ display:flex; gap:8px; align-items:center; margin-bottom:6px; }
+  .rb-ref input{ flex:1; min-width:0; font-family:'Outfit',sans-serif; font-size:.86rem; padding:7px 10px; border:1px solid var(--borda); border-radius:8px; background:#fff; }
+  .rb-ref img{ width:42px; height:52px; object-fit:cover; border-radius:6px; border:1px solid var(--borda); flex-shrink:0; }
+  .rb-ref-tipo{ width:42px; text-align:center; flex-shrink:0; }
+  .rb-refs-botoes{ display:flex; gap:8px; }
+  .rb-check{ display:flex; gap:8px; align-items:center; font-size:.86rem; }
+  .rb-traducoes{ border-left:2px solid var(--borda); padding-left:12px; display:flex; flex-direction:column; gap:8px; }
+  .rb-trad-lingua{ display:flex; flex-direction:column; gap:6px; }
+  .rb-alerta-ab{ font-size:.82rem; font-weight:600; color:var(--coral); margin:0 0 8px; }
   .rb-ganchos label{ display:block; font-size:.78rem; font-weight:600; color:var(--texto-suave); margin-bottom:6px; }
   .rb-ganchos-chips{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
   .rb-tag-gancho{ display:inline-block; font-size:.72rem; font-weight:600; color:var(--verde); border:1px solid var(--verde); border-radius:999px; padding:2px 9px; white-space:nowrap; }

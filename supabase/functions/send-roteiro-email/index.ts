@@ -11,7 +11,7 @@
 // a área de transferência estragar a colagem, o e-mail chega certo no Gmail.
 //
 // Corpo esperado: { marca, tipo: "aprovado"|"ajustes", qtd_observacoes, mensagem,
-//                   versao, titulo, teste? }  (teste = true põe "[TESTE]" no assunto)
+//                   versao, titulo, resumo?, teste? }  (teste = true põe "[TESTE]" no assunto)
 
 const SCHED_SECRET = Deno.env.get("SCHED_SECRET") ?? "";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
@@ -27,7 +27,7 @@ function escapeHtml(texto: string): string {
 
 type DadosRoteiro = {
   marca?: string; tipo?: string; qtd_observacoes?: number; mensagem?: string | null;
-  versao?: number | null; titulo?: string | null; teste?: boolean;
+  versao?: number | null; titulo?: string | null; teste?: boolean; resumo?: string | null;
 };
 
 // Monta assunto + HTML do aviso (aprovou / pediu ajustes).
@@ -38,6 +38,7 @@ function montarEmailRoteiro(d: DadosRoteiro): { assunto: string; html: string } 
   const qtd = Math.max(0, Number(d.qtd_observacoes) || 0);
   const versao = Number(d.versao) || 0;
   const obs = (d.mensagem ?? "").trim();
+  const resumo = (d.resumo ?? "").trim(); // "Gancho: escolheu o 1 · Bloco 2: ... · Aprovou: não"
   const prefixo = d.teste ? "[TESTE] " : "";
 
   const assunto = prefixo + (aprovado
@@ -59,6 +60,7 @@ function montarEmailRoteiro(d: DadosRoteiro): { assunto: string; html: string } 
           <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6b6b7b;margin-bottom:10px;">Roteiro${versao > 1 ? ` · versão ${versao}` : ""}</div>
           <h2 style="margin:0 0 14px;font-size:20px;color:#000080;">${aprovado ? "Roteiro aprovado 💙" : "Ajustes pedidos no roteiro ✏️"}</h2>
           <p style="margin:0 0 14px;font-size:15px;line-height:1.55;">${frase}</p>
+          ${resumo ? `<p style="margin:0 0 14px;font-size:14px;line-height:1.5;color:#3a3a4a;"><strong>Resumo:</strong> ${escapeHtml(resumo)}</p>` : ""}
           ${obs ? `<div style="background:#f3eee9;border-left:4px solid #000080;border-radius:6px;padding:12px 14px;margin:0 0 14px;font-size:14px;line-height:1.5;"><strong>Observação geral:</strong><br>${escapeHtml(obs).replace(/\n/g, "<br>")}</div>` : ""}
         </td></tr>
         <tr><td align="center" style="padding:8px 24px 26px;">

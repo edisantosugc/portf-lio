@@ -8,108 +8,129 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💙</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Oswald:wght@700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
 <!--
-  LINK DA MARCA (aprovação do roteiro) — visual do "Modelo padrão de roteiro @byedisantos".
-  A marca vê o roteiro, comenta cada bloco ("Comentar este bloco"), deixa comentário geral
-  e clica em Aprovar ou Realizar ajustes. Tudo passa por funções do banco que exigem o
-  token secreto do link (?t=...) — ver roteiros_blocos.sql.
+  LINK DA MARCA (aprovação do roteiro).
+  A marca lê o roteiro, escolhe o gancho (quando você ativa), pede ajuste por bloco, deixa
+  observação geral e clica em Aprovar (com o nome dela) ou Enviar ajustes. Depois da resposta
+  a página trava até você editar o roteiro no painel (vira versão nova).
+  Tudo passa por funções do banco que exigem o código secreto do link (?t=...) —
+  ver roteiros_blocos.sql, roteiros_ganchos.sql e roteiros_etapa1_aprovacao.sql.
   Roteiros antigos (texto corrido / Word) também abrem aqui, convertidos em blocos só pra mostrar.
+  A página funciona antes e depois do comando da Etapa 1 no Supabase (os campos novos só
+  aparecem quando existem).
 -->
 <style>
   :root{
-    --creme: #f3eee9; --creme-escuro: #ccc2bc; --dourado: #d4af37; --navy: #000080;
-    --tinta: #2a2622; --tinta-suave: #5c554d; --branco: #ffffff;
-    --sombra-dura: 6px 6px 0 var(--tinta); --sombra-dura-sm: 4px 4px 0 var(--tinta);
-    --verde: #2d7a4f; --vermelho: #b3261e;
+    --navy: #000080;            /* cor de destaque (vira a cor da marca quando você personaliza) */
+    --fundo: #f6f3f0; --cartao: #ffffff; --linha: #e4ddd7; --linha-forte: #cfc6bf;
+    --tinta: #2a2622; --suave: #6b645c; --vermelho: #b3261e;
     color-scheme: light;
   }
   *{ box-sizing: border-box; margin: 0; padding: 0; }
-  body{ background: var(--creme); color: var(--tinta); font-family: 'Lato', sans-serif; line-height: 1.65; font-size: 17px; padding: 48px 24px; padding-top: max(48px, env(safe-area-inset-top)); }
-  h1, h2, h3{ font-family: 'Oswald', sans-serif; font-weight: 700; line-height: 1.15; text-wrap: balance; color: var(--tinta); }
-  .wrap{ max-width: 780px; margin: 0 auto; }
-  .marcador{ font-family: 'Alex Brush', cursive; color: var(--navy); }
-  .capa{ padding-block: 8px 40px; border-bottom: 3px solid var(--tinta); margin-bottom: 48px; }
-  .capa .eyebrow{ font-family: 'Oswald', sans-serif; font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: var(--navy); margin-bottom: 18px; }
-  .capa h1{ font-size: clamp(2.1rem, 6vw, 3.1rem); margin-bottom: 10px; }
-  .capa .marcador{ font-size: 1.6rem; }
-  .selo-versao{ display: inline-block; font-family: 'Oswald', sans-serif; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; background: var(--navy); color: var(--branco); padding: 3px 10px; margin-left: 10px; vertical-align: middle; }
-  section{ margin-bottom: 52px; }
-  .tag{ display: inline-block; font-family: 'Oswald', sans-serif; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--navy); background: var(--branco); border: 2px solid var(--tinta); padding: 5px 14px; margin-bottom: 16px; }
-  .rotulo{ font-family: 'Oswald', sans-serif; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-suave); margin-bottom: 4px; }
-  .fala{ font-size: 1.08rem; white-space: pre-line; }
-  .tela{ border-left: 4px solid var(--dourado); padding: 6px 0 6px 14px; font-weight: 700; color: var(--navy); white-space: pre-line; }
-  .tela-rotulo{ display: block; font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dourado); margin-bottom: 2px; white-space: normal; }
-  .tela-inicial{ background: var(--branco); border: 3px solid var(--tinta); box-shadow: var(--sombra-dura-sm); padding: 16px 20px; }
-  .topicos{ list-style: none; display: flex; flex-direction: column; gap: 14px; }
-  .topicos li{ display: flex; gap: 16px; align-items: flex-start; background: var(--branco); border: 2px solid var(--tinta); padding: 18px 20px; }
-  .topicos li > div:last-child{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-  .num{ font-family: 'Oswald', sans-serif; font-size: 1.05rem; color: var(--branco); background: var(--navy); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .topicos h3{ font-size: 1.02rem; }
-  .nota{ font-style: italic; color: var(--tinta-suave); font-size: .95rem; white-space: pre-line; }
-  .legenda-box{ background: var(--tinta); color: var(--creme); border: 3px solid var(--tinta); box-shadow: var(--sombra-dura); padding: 28px 26px; display: flex; flex-direction: column; gap: 14px; }
-  .legenda-box .rotulo{ color: var(--dourado); }
-  .legenda-box p{ font-size: 1.08rem; color: var(--branco); white-space: pre-line; }
-  .btn{ align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 12px 28px; background: var(--navy); color: var(--branco); border: 3px solid var(--creme); box-shadow: 4px 4px 0 var(--dourado); transition: transform .15s ease, box-shadow .15s ease; }
-  .btn:hover{ transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--dourado); }
-  .btn:focus-visible{ outline: 3px dashed var(--dourado); outline-offset: 3px; }
-  .btn:disabled{ opacity: .55; cursor: default; transform: none; }
-  footer{ margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--creme-escuro); text-align: center; font-size: .85rem; color: var(--tinta-suave); }
-  footer strong{ color: var(--tinta); }
+  body{ background: var(--fundo); color: var(--tinta); font-family: 'Lato', sans-serif; line-height: 1.6; font-size: 16px; padding: 40px 20px 56px; padding-top: max(40px, env(safe-area-inset-top)); -webkit-font-smoothing: antialiased; }
+  .wrap{ max-width: 720px; margin: 0 auto; }
+  h1{ font-family: 'Playfair Display', serif; font-weight: 600; font-size: clamp(1.6rem, 5vw, 2.1rem); line-height: 1.2; text-wrap: balance; }
+  h2{ font-size: .74rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--suave); margin-bottom: 12px; }
+  h3{ font-size: 1rem; font-weight: 900; }
 
-  /* Observação da marca por bloco: botão discreto que abre a caixinha (cabe no celular) */
-  .obs-bloco{ border-top: 1px dashed var(--creme-escuro); margin-top: 4px; padding-top: 10px; }
-  .botao-comentar{ font: 700 .82rem 'Lato', sans-serif; color: var(--tinta-suave); background: none; border: 0; cursor: pointer; padding: 2px 0; }
-  .botao-comentar:hover{ color: var(--navy); text-decoration: underline; }
-  /* "Solicitar ajuste neste bloco": link azul */
-  /* Marca escolhe o gancho */
-  .gancho-aviso{ background: var(--branco); border: 2px dashed var(--navy); padding: 12px 16px; margin-bottom: 14px; font-size: .95rem; }
-  .topicos li.gancho-ok{ border-color: #2D7A4F; box-shadow: 0 0 0 2px #2D7A4F; }
-  .topicos li.gancho-no{ opacity: .55; }
-  .gancho-selo{ display: inline-block; font: 900 .7rem 'Lato', sans-serif; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 3px 10px; margin-left: 8px; vertical-align: middle; }
-  .gancho-selo.ok{ background: #2D7A4F; color: #fff; }
-  .gancho-selo.no{ background: #E6E1DC; color: #7A736C; }
+  /* topo */
+  .capa{ padding-bottom: 26px; border-bottom: 1px solid var(--linha); margin-bottom: 26px; }
+  .capa-linha{ display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .logo-marca{ max-height: 44px; max-width: 160px; object-fit: contain; display: block; }
+  .eyebrow{ font-size: .76rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--navy); margin-bottom: 8px; }
+  .assinatura{ font-size: .9rem; color: var(--suave); margin-top: 6px; }
+  .selo-versao{ display: inline-block; font: 700 .68rem 'Lato', sans-serif; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--navy); color: var(--navy); border-radius: 999px; padding: 2px 10px; margin-left: 10px; vertical-align: middle; }
+  .idiomas{ display: inline-flex; border: 1px solid var(--linha-forte); border-radius: 999px; overflow: hidden; flex-shrink: 0; }
+  .idiomas button{ font: 700 .74rem 'Lato', sans-serif; padding: 5px 11px; border: 0; background: transparent; color: var(--suave); cursor: pointer; }
+  .idiomas button.on{ background: var(--navy); color: #fff; }
+
+  .instrucao{ background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; }
+  .so-roteiro{ font-size: .86rem; color: var(--suave); margin-bottom: 30px; }
+
+  section{ margin-bottom: 34px; }
+  .cartao{ background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 18px 20px; }
+  .texto-livre{ white-space: pre-line; }
+  .palavras{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .palavras .cartao h3{ font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
+  .palavras .nao h3{ color: var(--vermelho); }
+  .refs{ display: flex; flex-direction: column; gap: 8px; }
+  .refs a.ref-link{ display: block; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: 11px 14px; color: var(--navy); font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
+  .refs a.ref-link:hover{ border-color: var(--navy); }
+  .refs-fotos{ display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 4px; }
+  .refs-fotos figure{ background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; overflow: hidden; }
+  .refs-fotos img{ width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+  .refs-fotos figcaption{ font-size: .8rem; color: var(--suave); padding: 6px 10px; }
+
+  .tela-inicial{ font-weight: 700; color: var(--navy); }
+
+  /* blocos */
+  .blocos{ list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .bloco{ background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .bloco-topo{ display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .take{ font-size: .72rem; font-weight: 700; color: var(--suave); border: 1px solid var(--linha-forte); border-radius: 999px; padding: 2px 10px; }
+  .nota{ font-style: italic; color: var(--suave); font-size: .94rem; white-space: pre-line; }
+  .fala{ font-size: 1.04rem; white-space: pre-line; }
+  .tela{ border-left: 3px solid var(--navy); padding: 2px 0 2px 12px; font-weight: 700; color: var(--navy); white-space: pre-line; }
+  .tela-rotulo{ display: block; font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); white-space: normal; }
+
+  /* ganchos */
+  .caixa-ganchos{ border: 1px solid var(--navy); border-radius: 14px; padding: 16px; background: var(--cartao); }
+  .caixa-ganchos > p{ font-size: .94rem; margin-bottom: 12px; }
+  .caixa-ganchos .bloco{ border-color: var(--linha); }
+  .opcao{ font-size: .7rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--navy); }
   .gancho-acao{ display: flex; justify-content: flex-end; }
-  .btn-gancho{ font: 900 .82rem 'Lato', sans-serif; color: #fff; background: #2D7A4F; border: 2px solid #2D7A4F; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
-  .btn-gancho:hover{ filter: brightness(1.08); }
+  .btn-gancho{ font: 900 .84rem 'Lato', sans-serif; color: #fff; background: var(--navy); border: 1px solid var(--navy); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+  .btn-gancho.contorno{ background: transparent; color: var(--navy); }
   .btn-gancho:disabled{ opacity: .5; cursor: wait; }
-  .link-desfazer{ font: 400 .82rem 'Lato', sans-serif; color: var(--navy); background: none; border: 0; text-decoration: underline; cursor: pointer; }
-  .msg-gancho{ font-size: .86rem; color: #A33; margin-top: 8px; }
-  .link-ajuste{ font: 700 .9rem 'Lato', sans-serif; color: var(--navy); background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-  .link-ajuste:hover{ text-decoration-thickness: 2px; }
-  .resumo-ajustes{ font-size: 1rem; }
-  .caixinha textarea, .card-geral input, .card-geral textarea{ width: 100%; font: .95rem 'Lato', sans-serif; padding: 10px 12px; border: 2px solid var(--tinta); background: var(--creme); resize: vertical; color: var(--tinta); }
-  .caixinha textarea{ min-height: 76px; }
-  .caixinha textarea:focus, .card-geral input:focus, .card-geral textarea:focus{ outline: none; border-color: var(--navy); background: var(--branco); }
+  .selo-ok{ font: 900 .68rem 'Lato', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--navy); border: 1px solid var(--navy); border-radius: 999px; padding: 2px 9px; }
+  .link-desfazer{ font: .84rem 'Lato', sans-serif; color: var(--navy); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+  .nao-aprovados .bloco{ opacity: .55; }
+  .nao-aprovados .selo-no{ font: 900 .68rem 'Lato', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); border: 1px solid var(--linha-forte); border-radius: 999px; padding: 2px 9px; }
+
+  .gancho-ab{ display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .gancho-ab p{ font-size: .94rem; }
+
+  /* ajustes por bloco */
+  .obs-bloco{ border-top: 1px dashed var(--linha); margin-top: 4px; padding-top: 10px; }
+  .link-ajuste{ font: 700 .88rem 'Lato', sans-serif; color: var(--navy); background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  textarea, input[type=text]{ width: 100%; font: .95rem 'Lato', sans-serif; padding: 10px 12px; border: 1px solid var(--linha-forte); border-radius: 10px; background: #fff; color: var(--tinta); }
+  .caixinha textarea{ min-height: 76px; resize: vertical; }
+  textarea:focus, input[type=text]:focus{ outline: none; border-color: var(--navy); }
   .caixinha-botoes{ display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
-  .btn-peq{ font: 700 .82rem 'Oswald', sans-serif; letter-spacing: .04em; padding: 6px 16px; border: 2px solid var(--tinta); background: var(--branco); color: var(--tinta); cursor: pointer; }
-  .btn-peq.cheio{ background: var(--navy); color: var(--branco); border-color: var(--navy); }
-  .btn-peq:disabled{ opacity: .55; cursor: default; }
-  .obs-enviada{ background: var(--creme); border-left: 4px solid var(--navy); padding: 8px 12px; margin-bottom: 8px; font-size: .95rem; }
-  .obs-enviada .rotulo{ color: var(--navy); margin-bottom: 2px; }
+  .btn-peq{ font: 700 .84rem 'Lato', sans-serif; padding: 7px 16px; border: 1px solid var(--linha-forte); border-radius: 999px; background: #fff; color: var(--tinta); cursor: pointer; }
+  .btn-peq.cheio{ background: var(--navy); color: #fff; border-color: var(--navy); }
+  .obs-enviada{ background: var(--fundo); border-left: 3px solid var(--navy); border-radius: 0 8px 8px 0; padding: 8px 12px; margin-bottom: 8px; font-size: .94rem; }
+  .obs-enviada .rotulo{ font-size: .7rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--navy); }
   .obs-enviada .texto{ white-space: pre-line; }
   .obs-acoes{ display: flex; gap: 14px; margin-top: 4px; }
-  .obs-acoes button{ font: .8rem 'Lato', sans-serif; color: var(--tinta-suave); background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0; }
-  .card-geral{ background: var(--branco); border: 3px solid var(--tinta); box-shadow: var(--sombra-dura); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
-  .card-geral textarea{ min-height: 80px; }
-  .botoes-resposta{ display: flex; gap: 12px; flex-wrap: wrap; }
-  .botoes-resposta .btn{ flex: 1; min-width: 200px; }
-  .btn.verde{ background: var(--verde); }
-  .btn.claro{ background: var(--branco); color: var(--tinta); border-color: var(--tinta); box-shadow: 4px 4px 0 var(--tinta); }
-  .resposta-ok{ font-family: 'Oswald', sans-serif; font-size: 1.05rem; color: var(--navy); }
-  .aviso{ font-size: .88rem; }
-  .aviso.erro{ color: var(--vermelho); }
-  .aviso.ok{ color: var(--verde); }
-  .estado{ text-align: center; padding: 80px 10px; color: var(--tinta-suave); }
-  .estado h1{ font-size: 1.6rem; margin-bottom: 10px; }
+  .obs-acoes button{ font: .8rem 'Lato', sans-serif; color: var(--suave); background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0; }
+
+  /* resposta final */
+  .card-geral{ display: flex; flex-direction: column; gap: 12px; }
+  .card-geral label{ font-size: .74rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+  .card-geral textarea{ min-height: 80px; resize: vertical; }
+  .botoes-resposta{ display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn{ flex: 1; min-width: 200px; font: 900 1rem 'Lato', sans-serif; padding: 13px 22px; border-radius: 12px; border: 1px solid var(--navy); background: var(--navy); color: #fff; cursor: pointer; }
+  .btn.claro{ background: #fff; color: var(--navy); }
+  .btn:disabled{ opacity: .5; cursor: default; }
+  .msg-gancho{ font-size: .86rem; color: var(--vermelho); }
+  .registro{ display: flex; gap: 12px; align-items: flex-start; }
+  .registro .check{ width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; }
+  .registro strong{ display: block; font-size: 1.02rem; }
+  .registro p{ color: var(--suave); font-size: .92rem; }
+  .legenda{ white-space: pre-line; }
+
+  footer{ margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--linha); text-align: center; font-size: .84rem; color: var(--suave); }
+  .estado{ text-align: center; padding: 80px 10px; color: var(--suave); }
+  .estado h1{ font-size: 1.5rem; margin-bottom: 10px; color: var(--tinta); }
   [hidden]{ display: none !important; }
-  @media (max-width: 480px){
-    body{ padding: 32px 16px; font-size: 16px; }
-    .legenda-box, .card-geral{ padding: 20px; }
-    .topicos li{ padding: 16px; gap: 12px; }
-    .botoes-resposta .btn{ min-width: 100%; }
+  @media (max-width: 520px){
+    body{ padding: 28px 14px 44px; }
+    .palavras{ grid-template-columns: 1fr; }
+    .btn{ min-width: 100%; }
+    .bloco, .cartao{ padding: 14px 15px; }
   }
-  @media (prefers-reduced-motion: reduce){ .btn{ transition: none; } }
 </style>
 </head>
 <body>
@@ -120,7 +141,7 @@
     <p>Confira se o link foi copiado certinho, ou peça pra Edilaine te mandar de novo.</p>
   </div>
   <div id="conteudo" hidden></div>
-  <footer>Roteiro de <strong>Edilaine Santos</strong> · UGC Creator</footer>
+  <footer id="rodape">Roteiro de <strong>Edilaine Santos</strong> · UGC Creator</footer>
 </div>
 
 <script>
@@ -129,10 +150,110 @@
   const NOMES_ETAPA = { hook: "Gancho", contexto: "Contexto", desenvolvimento: "Desenvolvimento", cta: "CTA" };
   const token = new URLSearchParams(location.search).get("t");
 
+  /* ---------------- textos da página (troca de idioma) ----------------
+     A fala do roteiro continua sempre em português; mudam só instruções,
+     observações e referências. */
+  const TEXTOS = {
+    pt: {
+      carregando: "Carregando roteiro...", eyebrow: "Roteiro para aprovação", por: "por Edilaine Santos", versao: "Versão",
+      instrucaoGancho: "Escolha um gancho, peça ajuste no bloco se precisar e, quando estiver tudo certo, aprove no fim da página.",
+      instrucao: "Leia o roteiro, peça ajuste no bloco se precisar e, quando estiver tudo certo, aprove no fim da página.",
+      soRoteiro: "Aqui você aprova só o roteiro. O vídeo gravado passa por uma aprovação separada depois.",
+      briefing: "Observação do briefing", palavras: "Palavras", pode: "Pode falar", naoPode: "Não pode falar",
+      referencias: "Referências", telaInicial: "Texto na tela", roteiro: "Roteiro", textoNaTela: "Texto na tela",
+      take: { camera: "Fala direto pra câmera", narracao: "Narração por cima dos takes", solto: "Take solto" },
+      escolhaGancho: "Escolha um gancho", escolhaGanchoTexto: "Este roteiro tem {n} opções de gancho. Escolha a que você prefere.",
+      opcao: "Opção {n}", aprovoGancho: "Aprovo esse gancho", prefiroGancho: "Prefiro esse gancho", desfazer: "Desfazer escolha",
+      ganchoAprovado: "Gancho aprovado", naoAprovados: "Ganchos não aprovados", naoAprovado: "Não aprovado",
+      abTitulo: "Quer testar um 2º gancho?", abTexto: "Gravo também um segundo gancho pra você fazer teste A/B.",
+      abBotao: "Quero também um 2º gancho (+{valor})", abBotaoSemValor: "Quero também um 2º gancho",
+      abPedido: "Pedido do 2º gancho enviado. A Edilaine vai te mandar o aditivo do contrato.",
+      pedirAjuste: "Solicitar ajuste neste bloco", placeholderAjuste: "O que você quer ajustar nesse bloco?",
+      cancelar: "Cancelar", salvarAjuste: "Salvar ajuste", ajusteSolicitado: "Ajuste solicitado", editar: "Editar", remover: "Remover",
+      legenda: "Legenda do post", oQueAchou: "O que achou do roteiro?",
+      resumoAjustes: "Você pediu ajuste em <strong>{n} {blocos}</strong>.", bloco: "bloco", blocos: "blocos", nenhumAjuste: "Nenhum ajuste pedido.",
+      obsGeral: "Observação geral (opcional)", placeholderObs: "Algo que não é de um bloco específico...",
+      seuNome: "Seu nome (pra registrar a aprovação)", placeholderNome: "Ex.: Ana, do marketing",
+      enviarAjustes: "Enviar ajustes", aprovar: "Aprovar roteiro", escolhaAntes: "Escolha um gancho pra aprovar o roteiro.",
+      faltaNome: "Escreva seu nome pra registrar a aprovação.",
+      aprovadoPor: "Roteiro aprovado por {nome}", aprovadoSemNome: "Roteiro aprovado",
+      aprovadoEm: "em {data} às {hora}", ganchoEscolhido: "Gancho escolhido: opção {n}", avisada: "A Edilaine já foi avisada.",
+      ajustesEnviados: "Ajustes enviados! A Edilaine já foi avisada e vai revisar.",
+      confirmarAprovar: "Você pediu ajustes. Quer aprovar mesmo assim e descartar os ajustes?", confirmarRemover: "Remover esse ajuste?",
+      jaRespondido: "Esse roteiro já foi respondido.", erroSalvar: "Não deu pra salvar agora. Tenta de novo em instantes.",
+      rodape: "Roteiro de <strong>Edilaine Santos</strong> · UGC Creator", enviando: "Enviando..."
+    },
+    en: {
+      carregando: "Loading script...", eyebrow: "Script for approval", por: "by Edilaine Santos", versao: "Version",
+      instrucaoGancho: "Choose a hook, request changes on a block if needed and, when everything looks right, approve at the end of the page.",
+      instrucao: "Read the script, request changes on a block if needed and, when everything looks right, approve at the end of the page.",
+      soRoteiro: "Here you approve the script only. The recorded video goes through a separate approval later.",
+      briefing: "Briefing note", palavras: "Words", pode: "OK to say", naoPode: "Do not say",
+      referencias: "References", telaInicial: "On-screen text", roteiro: "Script", textoNaTela: "On-screen text",
+      take: { camera: "Talking to the camera", narracao: "Voice-over on top of the takes", solto: "B-roll take" },
+      escolhaGancho: "Choose a hook", escolhaGanchoTexto: "This script has {n} hook options. Choose the one you prefer.",
+      opcao: "Option {n}", aprovoGancho: "I approve this hook", prefiroGancho: "I prefer this hook", desfazer: "Undo choice",
+      ganchoAprovado: "Approved hook", naoAprovados: "Hooks not approved", naoAprovado: "Not approved",
+      abTitulo: "Want to test a 2nd hook?", abTexto: "I also record a second hook so you can run an A/B test.",
+      abBotao: "I also want a 2nd hook (+{valor})", abBotaoSemValor: "I also want a 2nd hook",
+      abPedido: "2nd hook request sent. Edilaine will send you the contract addendum.",
+      pedirAjuste: "Request a change on this block", placeholderAjuste: "What would you like to change in this block?",
+      cancelar: "Cancel", salvarAjuste: "Save change", ajusteSolicitado: "Change requested", editar: "Edit", remover: "Remove",
+      legenda: "Post caption", oQueAchou: "What did you think of the script?",
+      resumoAjustes: "You requested changes on <strong>{n} {blocos}</strong>.", bloco: "block", blocos: "blocks", nenhumAjuste: "No changes requested.",
+      obsGeral: "General note (optional)", placeholderObs: "Anything that isn't about a specific block...",
+      seuNome: "Your name (to record the approval)", placeholderNome: "E.g.: Ana, from marketing",
+      enviarAjustes: "Send changes", aprovar: "Approve script", escolhaAntes: "Choose a hook to approve the script.",
+      faltaNome: "Please write your name to record the approval.",
+      aprovadoPor: "Script approved by {nome}", aprovadoSemNome: "Script approved",
+      aprovadoEm: "on {data} at {hora}", ganchoEscolhido: "Chosen hook: option {n}", avisada: "Edilaine has been notified.",
+      ajustesEnviados: "Changes sent! Edilaine has been notified and will review them.",
+      confirmarAprovar: "You requested changes. Approve anyway and discard them?", confirmarRemover: "Remove this change?",
+      jaRespondido: "This script has already been answered.", erroSalvar: "Couldn't save right now. Please try again in a moment.",
+      rodape: "Script by <strong>Edilaine Santos</strong> · UGC Creator", enviando: "Sending..."
+    },
+    es: {
+      carregando: "Cargando guion...", eyebrow: "Guion para aprobación", por: "por Edilaine Santos", versao: "Versión",
+      instrucaoGancho: "Elige un gancho, pide un ajuste en el bloque si lo necesitas y, cuando todo esté bien, aprueba al final de la página.",
+      instrucao: "Lee el guion, pide un ajuste en el bloque si lo necesitas y, cuando todo esté bien, aprueba al final de la página.",
+      soRoteiro: "Aquí apruebas solo el guion. El video grabado pasa por una aprobación aparte después.",
+      briefing: "Nota del briefing", palavras: "Palabras", pode: "Se puede decir", naoPode: "No se puede decir",
+      referencias: "Referencias", telaInicial: "Texto en pantalla", roteiro: "Guion", textoNaTela: "Texto en pantalla",
+      take: { camera: "Hablando directo a la cámara", narracao: "Narración sobre las tomas", solto: "Toma suelta" },
+      escolhaGancho: "Elige un gancho", escolhaGanchoTexto: "Este guion tiene {n} opciones de gancho. Elige la que prefieras.",
+      opcao: "Opción {n}", aprovoGancho: "Apruebo este gancho", prefiroGancho: "Prefiero este gancho", desfazer: "Deshacer elección",
+      ganchoAprovado: "Gancho aprobado", naoAprovados: "Ganchos no aprobados", naoAprovado: "No aprobado",
+      abTitulo: "¿Quieres probar un 2º gancho?", abTexto: "También grabo un segundo gancho para que hagas una prueba A/B.",
+      abBotao: "También quiero un 2º gancho (+{valor})", abBotaoSemValor: "También quiero un 2º gancho",
+      abPedido: "Pedido del 2º gancho enviado. Edilaine te enviará el anexo del contrato.",
+      pedirAjuste: "Pedir ajuste en este bloque", placeholderAjuste: "¿Qué quieres ajustar en este bloque?",
+      cancelar: "Cancelar", salvarAjuste: "Guardar ajuste", ajusteSolicitado: "Ajuste pedido", editar: "Editar", remover: "Quitar",
+      legenda: "Texto del post", oQueAchou: "¿Qué te pareció el guion?",
+      resumoAjustes: "Pediste ajustes en <strong>{n} {blocos}</strong>.", bloco: "bloque", blocos: "bloques", nenhumAjuste: "Ningún ajuste pedido.",
+      obsGeral: "Nota general (opcional)", placeholderObs: "Algo que no es de un bloque específico...",
+      seuNome: "Tu nombre (para registrar la aprobación)", placeholderNome: "Ej.: Ana, de marketing",
+      enviarAjustes: "Enviar ajustes", aprovar: "Aprobar guion", escolhaAntes: "Elige un gancho para aprobar el guion.",
+      faltaNome: "Escribe tu nombre para registrar la aprobación.",
+      aprovadoPor: "Guion aprobado por {nome}", aprovadoSemNome: "Guion aprobado",
+      aprovadoEm: "el {data} a las {hora}", ganchoEscolhido: "Gancho elegido: opción {n}", avisada: "Edilaine ya fue avisada.",
+      ajustesEnviados: "¡Ajustes enviados! Edilaine ya fue avisada y los revisará.",
+      confirmarAprovar: "Pediste ajustes. ¿Quieres aprobar igual y descartarlos?", confirmarRemover: "¿Quitar este ajuste?",
+      jaRespondido: "Este guion ya fue respondido.", erroSalvar: "No se pudo guardar ahora. Inténtalo de nuevo en un momento.",
+      rodape: "Guion de <strong>Edilaine Santos</strong> · UGC Creator", enviando: "Enviando..."
+    }
+  };
+  let idioma = "pt";
+  function t(chave, vars){
+    let s = (TEXTOS[idioma] && TEXTOS[idioma][chave]) || TEXTOS.pt[chave] || chave;
+    if (vars) Object.keys(vars).forEach(k => { s = s.split("{" + k + "}").join(vars[k]); });
+    return s;
+  }
+  function tTake(k){ return ((TEXTOS[idioma] || TEXTOS.pt).take || TEXTOS.pt.take)[k] || ""; }
+
   let r = null;               // roteiro vindo do banco
   let blocos = [];            // blocos pra mostrar (roteiro novo ou antigo convertido)
   let observacoes = [];       // [{id, bloco, texto}] da versão atual
-  const ui = { abertos: new Set(), editando: null, ocupado: false, resposta: null, obsGeral: "" };
+  const ui = { abertos: new Set(), editando: null, ocupado: false, resposta: null, obsGeral: "", nome: "", gancho: null, abPedido: false };
 
   async function chamar(nome, corpo){
     const resposta = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nome}`, {
@@ -144,7 +265,13 @@
     const texto = await resposta.text();
     return texto ? JSON.parse(texto) : null;
   }
-  function esc(t){ const d = document.createElement("div"); d.textContent = t == null ? "" : String(t); return d.innerHTML; }
+  // Tenta com o campo novo; se o banco ainda não tem a versão nova (comando da Etapa 1
+  // não colado), tenta de novo do jeito antigo — o link nunca quebra no meio do caminho.
+  async function chamarCompat(nome, corpoNovo, corpoAntigo){
+    try { return await chamar(nome, corpoNovo); }
+    catch (e){ if (/PGRST202|Could not find the function|function .* does not exist/i.test(e.message)) return await chamar(nome, corpoAntigo); throw e; }
+  }
+  function esc(x){ const d = document.createElement("div"); d.textContent = x == null ? "" : String(x); return d.innerHTML; }
 
   // Roteiro antigo (cenas do Word ou texto corrido) → blocos, só pra mostrar
   function montarBlocos(x){
@@ -161,40 +288,65 @@
   }
 
   function aplicarCorMarca(x){
-    // "Cor da marca" do link: troca o azul-marinho do modelo pela cor escolhida
     if (x.personalizar_cor && /^#[0-9a-f]{6}$/i.test(x.cor_marca || "")) document.documentElement.style.setProperty("--navy", x.cor_marca);
   }
 
-  const travado = () => !!(r && r.travado) || ui.resposta;
-  // Marca escolhe o gancho: só quando a Edi marcou e o roteiro tem 2+ blocos "Gancho"
+  const travado = () => !!(r && r.travado) || !!ui.resposta;
+  // Marca escolhe o gancho: só quando você marcou e o roteiro tem 2+ blocos "Gancho"
   const ehGancho = (b) => /gancho/i.test((b && b.titulo) || "");
-  const escolheGancho = () => !!(r && r.ganchos_marca_escolhe) && blocos.filter(ehGancho).length >= 2;
-  const faltaGancho = () => escolheGancho() && (ui.gancho == null);
-  function ganchoSeloHtml(i){
-    if (!escolheGancho() || !ehGancho(blocos[i]) || ui.gancho == null) return "";
-    return ui.gancho === i ? `<span class="gancho-selo ok">✓ Gancho aprovado</span>` : `<span class="gancho-selo no">Gancho reprovado</span>`;
-  }
-  function ganchoAcaoHtml(i){
-    if (!escolheGancho() || !ehGancho(blocos[i]) || travado()) return "";
-    if (ui.gancho === i) return `<div class="gancho-acao"><button type="button" class="link-desfazer" data-acao="desfazer-gancho">Desfazer escolha</button></div>`;
-    return `<div class="gancho-acao"><button type="button" class="btn-gancho" data-acao="escolher-gancho" data-i="${i}" ${ui.ocupado ? "disabled" : ""}>${ui.gancho == null ? "Aprovo esse gancho" : "Prefiro esse gancho"}</button></div>`;
-  }
-  const classeGancho = (i) => !escolheGancho() || !ehGancho(blocos[i]) || ui.gancho == null ? "" : (ui.gancho === i ? "gancho-ok" : "gancho-no");
+  const idxGanchos = () => blocos.map((b, i) => ehGancho(b) ? i : -1).filter(i => i >= 0);
+  const escolheGancho = () => !!(r && r.ganchos_marca_escolhe) && idxGanchos().length >= 2;
+  const faltaGancho = () => escolheGancho() && ui.gancho == null;
+  const numOpcao = (i) => idxGanchos().indexOf(i) + 1;
   const obsDoBloco = (i) => observacoes.filter(o => o.bloco === i);
 
-  // Ajuste é sempre POR BLOCO: link azul "Solicitar ajuste neste bloco" → caixinha → "Salvar ajuste".
+  // Observação do briefing / palavras na língua escolhida (se você traduziu; senão, em português)
+  function campoTraduzido(nome){
+    const tr = r.traducoes && idioma !== "pt" && r.traducoes[idioma];
+    return (tr && tr[nome]) || r[nome] || "";
+  }
+
+  /* ---------------- pedaços da página ---------------- */
+  // Ajuste é sempre POR BLOCO: "Solicitar ajuste neste bloco" → caixinha → "Salvar ajuste".
+  // O número do bloco é sempre a posição ORIGINAL dele no roteiro (mesmo quando os ganchos
+  // aparecem agrupados), pra escolha e ajustes nunca irem pro bloco errado.
   function obsHtml(i){
     const lista = obsDoBloco(i);
     const enviadas = lista.map(o => ui.editando === o.id ? `
       <div class="caixinha"><textarea data-edicao="${o.id}" maxlength="4000">${esc(o.texto)}</textarea>
-        <div class="caixinha-botoes"><button type="button" class="btn-peq" data-acao="cancelar-ed">Cancelar</button><button type="button" class="btn-peq cheio" data-acao="salvar-ed" data-id="${o.id}">Salvar ajuste</button></div></div>` : `
-      <div class="obs-enviada"><div class="rotulo">Ajuste solicitado</div><div class="texto">${esc(o.texto)}</div>
-        ${travado() ? "" : `<div class="obs-acoes"><button type="button" data-acao="editar" data-id="${o.id}">Editar</button><button type="button" data-acao="apagar" data-id="${o.id}">Remover</button></div>`}</div>`).join("");
+        <div class="caixinha-botoes"><button type="button" class="btn-peq" data-acao="cancelar-ed">${t("cancelar")}</button><button type="button" class="btn-peq cheio" data-acao="salvar-ed" data-id="${o.id}">${t("salvarAjuste")}</button></div></div>` : `
+      <div class="obs-enviada"><div class="rotulo">${t("ajusteSolicitado")}</div><div class="texto">${esc(o.texto)}</div>
+        ${travado() ? "" : `<div class="obs-acoes"><button type="button" data-acao="editar" data-id="${o.id}">${t("editar")}</button><button type="button" data-acao="apagar" data-id="${o.id}">${t("remover")}</button></div>`}</div>`).join("");
     const caixa = ui.abertos.has(i) ? `
-      <div class="caixinha"><textarea data-novo="${i}" maxlength="4000" placeholder="O que você quer ajustar nesse bloco?"></textarea>
-        <div class="caixinha-botoes"><button type="button" class="btn-peq" data-acao="fechar" data-i="${i}">Cancelar</button><button type="button" class="btn-peq cheio" data-acao="enviar" data-i="${i}">Salvar ajuste</button></div></div>`
-      : (travado() || lista.length ? "" : `<button type="button" class="link-ajuste" data-acao="abrir" data-i="${i}">Solicitar ajuste neste bloco</button>`);
+      <div class="caixinha"><textarea data-novo="${i}" maxlength="4000" placeholder="${esc(t("placeholderAjuste"))}"></textarea>
+        <div class="caixinha-botoes"><button type="button" class="btn-peq" data-acao="fechar" data-i="${i}">${t("cancelar")}</button><button type="button" class="btn-peq cheio" data-acao="enviar" data-i="${i}">${t("salvarAjuste")}</button></div></div>`
+      : (travado() || lista.length ? "" : `<button type="button" class="link-ajuste" data-acao="abrir" data-i="${i}">${t("pedirAjuste")}</button>`);
     return enviadas || caixa ? `<div class="obs-bloco">${enviadas}${caixa}</div>` : "";
+  }
+
+  // modo: "normal" | "opcao" (dentro da caixa de ganchos) | "escolhido" | "naoAprovado"
+  function blocoHtml(i, modo){
+    const b = blocos[i];
+    const take = b.take && tTake(b.take) ? `<span class="take">${esc(tTake(b.take))}</span>` : "";
+    let selo = "", acao = "";
+    if (modo === "opcao"){
+      acao = travado() ? "" : `<div class="gancho-acao"><button type="button" class="btn-gancho" data-acao="escolher-gancho" data-i="${i}" ${ui.ocupado ? "disabled" : ""}>${t("aprovoGancho")}</button></div>`;
+    } else if (modo === "escolhido"){
+      selo = `<span class="selo-ok">✓ ${t("ganchoAprovado")}</span>`;
+      acao = travado() ? "" : `<div class="gancho-acao"><button type="button" class="link-desfazer" data-acao="desfazer-gancho">${t("desfazer")}</button></div>`;
+    } else if (modo === "naoAprovado"){
+      selo = `<span class="selo-no">${t("naoAprovado")}</span>`;
+      acao = travado() ? "" : `<div class="gancho-acao"><button type="button" class="btn-gancho contorno" data-acao="escolher-gancho" data-i="${i}" ${ui.ocupado ? "disabled" : ""}>${t("prefiroGancho")}</button></div>`;
+    }
+    const titulo = modo === "opcao" ? `<span class="opcao">${t("opcao", { n: numOpcao(i) })}</span> <h3>${esc(b.titulo || "")}</h3>` : `<h3>${esc(b.titulo || "Bloco " + (i + 1))}</h3>`;
+    return `<li class="bloco">
+      <div class="bloco-topo"><div>${titulo}</div>${selo}${take}</div>
+      ${b.cena ? `<p class="nota">${esc(b.cena)}</p>` : ""}
+      ${b.fala ? `<p class="fala">${esc(b.fala)}</p>` : ""}
+      ${b.tela ? `<p class="tela"><span class="tela-rotulo">${t("textoNaTela")}</span>${esc(b.tela)}</p>` : ""}
+      ${modo === "naoAprovado" ? "" : obsHtml(i)}
+      ${acao}
+    </li>`;
   }
 
   const blocosComAjuste = () => new Set(observacoes.map(o => o.bloco)).size;
@@ -203,60 +355,113 @@
   // Botões do card final: com ajuste pedido → "Enviar ajustes" (principal) + "Aprovar roteiro" (secundário)
   function botoesFinaisHtml(){
     if (faltaGancho() && !temAjustePendente()){
-      return `<button type="button" class="btn verde" disabled>✅ Aprovar roteiro</button>
-        <p class="msg-gancho">Escolha um gancho pra aprovar o roteiro.</p>`;
+      return `<button type="button" class="btn" disabled>${t("aprovar")}</button><p class="msg-gancho">${t("escolhaAntes")}</p>`;
     }
     return temAjustePendente()
-      ? `<button type="button" class="btn" data-acao="enviar-ajustes" ${ui.ocupado ? "disabled" : ""}>Enviar ajustes</button>
-         <button type="button" class="btn claro" data-acao="aprovar" ${ui.ocupado ? "disabled" : ""}>Aprovar roteiro</button>`
-      : `<button type="button" class="btn verde" data-acao="aprovar" ${ui.ocupado ? "disabled" : ""}>✅ Aprovar roteiro</button>`;
+      ? `<button type="button" class="btn" data-acao="enviar-ajustes" ${ui.ocupado ? "disabled" : ""}>${t("enviarAjustes")}</button>
+         <button type="button" class="btn claro" data-acao="aprovar" ${ui.ocupado ? "disabled" : ""}>${t("aprovar")}</button>`
+      : `<button type="button" class="btn" data-acao="aprovar" ${ui.ocupado ? "disabled" : ""}>${t("aprovar")}</button>`;
   }
   function resumoHtml(){
     const n = blocosComAjuste();
-    return n ? `Você pediu ajuste em <strong>${n} ${n === 1 ? "bloco" : "blocos"}</strong>.` : "Nenhum ajuste pedido.";
+    return n ? t("resumoAjustes", { n, blocos: n === 1 ? t("bloco") : t("blocos") }) : t("nenhumAjuste");
+  }
+  function dataHora(ts){
+    const d = new Date(ts);
+    const data = d.toLocaleDateString("pt-BR");
+    const hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    return t("aprovadoEm", { data, hora });
   }
 
   function respostaHtml(){
     const status = ui.resposta || (r.status === "aprovado" ? "aprovado" : r.status === "aguardando_ajustes" ? "ajustes" : null);
-    if (status === "aprovado") return `<p class="resposta-ok">✅ Aprovado! A Edilaine já foi avisada.</p>`;
-    if (status === "ajustes") return `<p class="resposta-ok">✏️ Ajustes enviados! A Edilaine já foi avisada e vai revisar.</p>`;
+    if (status === "aprovado"){
+      const nome = r.aprovado_por ? t("aprovadoPor", { nome: esc(r.aprovado_por) }) : t("aprovadoSemNome");
+      const quando = r.aprovado_em ? " " + dataHora(r.aprovado_em) : "";
+      const gancho = escolheGancho() && ui.gancho != null ? `<p>${t("ganchoEscolhido", { n: numOpcao(ui.gancho) })}</p>` : "";
+      return `<div class="registro"><span class="check">✓</span><div><strong>${nome}${quando}</strong>${gancho}<p>${t("avisada")}</p></div></div>`;
+    }
+    if (status === "ajustes") return `<div class="registro"><span class="check">✎</span><div><strong>${t("ajustesEnviados")}</strong></div></div>`;
     return `
-      <p class="resumo-ajustes" id="resumoAjustes">${resumoHtml()}</p>
-      <label class="rotulo" for="campoObsGeral">Observação geral (opcional)</label>
-      <textarea id="campoObsGeral" maxlength="4000" placeholder="Algo que não é de um bloco específico...">${esc(ui.obsGeral || "")}</textarea>
-      <div class="botoes-resposta" id="botoesFinais">${botoesFinaisHtml()}</div>`;
+      <p id="resumoAjustes">${resumoHtml()}</p>
+      <label for="campoObsGeral">${t("obsGeral")}</label>
+      <textarea id="campoObsGeral" maxlength="4000" placeholder="${esc(t("placeholderObs"))}">${esc(ui.obsGeral || "")}</textarea>
+      <label for="campoNome">${t("seuNome")}</label>
+      <input type="text" id="campoNome" maxlength="120" placeholder="${esc(t("placeholderNome"))}" value="${esc(ui.nome || "")}">
+      <div class="botoes-resposta" id="botoesFinais">${botoesFinaisHtml()}</div>
+      <p class="so-roteiro" style="margin:0">${t("soRoteiro")}</p>`;
+  }
+
+  function ganchoAbHtml(){
+    if (!r.gancho_ab_ativo) return "";
+    const valor = r.gancho_ab_valor != null ? Number(r.gancho_ab_valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : null;
+    const pedido = ui.abPedido || r.gancho_ab_pedido;
+    return `<section><div class="cartao gancho-ab">
+      <div><h3>${t("abTitulo")}</h3><p>${pedido ? t("abPedido") : t("abTexto")}</p></div>
+      ${pedido ? "" : `<button type="button" class="btn-gancho" data-acao="pedir-ab" ${ui.ocupado ? "disabled" : ""}>${valor ? t("abBotao", { valor }) : t("abBotaoSemValor")}</button>`}
+    </div></section>`;
+  }
+
+  function referenciasHtml(){
+    const refs = Array.isArray(r.referencias) ? r.referencias.filter(x => x && x.url) : [];
+    if (!refs.length) return "";
+    const links = refs.filter(x => x.tipo !== "foto");
+    const fotos = refs.filter(x => x.tipo === "foto");
+    return `<section><h2>${t("referencias")}</h2><div class="refs">
+      ${links.map(x => `<a class="ref-link" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.titulo || x.url)} ↗</a>`).join("")}
+      ${fotos.length ? `<div class="refs-fotos">${fotos.map(x => `<figure><a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.url)}" alt="${esc(x.titulo || "Referência")}" loading="lazy"></a>${x.titulo ? `<figcaption>${esc(x.titulo)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}
+    </div></section>`;
   }
 
   function render(){
     const c = document.getElementById("conteudo");
     const titulo = r.titulo || [r.produto, r.marca].filter(Boolean).join(" — ") || "Roteiro";
-    const eyebrow = ["Roteiro para aprovação", r.marca, r.produto, r.duracao_prevista].filter(Boolean).map(esc).join(" · ");
+    const eyebrow = [t("eyebrow"), r.marca, r.produto, r.duracao_prevista].filter(Boolean).map(esc).join(" · ");
+    const briefing = campoTraduzido("briefing_obs").trim();
+    const pode = campoTraduzido("palavras_pode").trim();
+    const naoPode = campoTraduzido("palavras_nao_pode").trim();
+    const ganchosGrupo = escolheGancho();
+    const gIdx = idxGanchos();
+    // Roteiro: com escolha de gancho, entram os blocos que não são gancho + o gancho escolhido
+    // (no lugar normal dele). Os outros ganchos ficam na caixa de escolha (antes) ou no fim (depois).
+    const idxRoteiro = blocos.map((b, i) => i).filter(i => !ganchosGrupo || !gIdx.includes(i) || i === ui.gancho);
+
     c.innerHTML = `
       <header class="capa">
+        <div class="capa-linha">
+          ${r.logo_url ? `<img class="logo-marca" src="${esc(r.logo_url)}" alt="${esc(r.marca || "Logo da marca")}">` : "<span></span>"}
+          ${r.idioma_ativo ? `<div class="idiomas" role="group" aria-label="Idioma">${["pt", "en", "es"].map(l => `<button type="button" data-acao="idioma" data-l="${l}" class="${idioma === l ? "on" : ""}">${l.toUpperCase()}</button>`).join("")}</div>` : ""}
+        </div>
         <div class="eyebrow">${eyebrow}</div>
-        <h1>${esc(titulo)}${(r.versao || 1) > 1 ? `<span class="selo-versao">Versão ${r.versao}</span>` : ""}</h1>
-        <span class="marcador">por Edilaine Santos</span>
+        <h1>${esc(titulo)}${(r.versao || 1) > 1 ? `<span class="selo-versao">${t("versao")} ${r.versao}</span>` : ""}</h1>
+        <p class="assinatura">${t("por")}</p>
       </header>
-      ${r.texto_tela_inicial ? `<section><div class="tag">Texto na tela</div><div class="tela-inicial"><p class="tela">${esc(r.texto_tela_inicial)}</p></div></section>` : ""}
+      ${travado() ? "" : `<div class="instrucao">${ganchosGrupo ? t("instrucaoGancho") : t("instrucao")}</div><p class="so-roteiro">${t("soRoteiro")}</p>`}
+      ${briefing ? `<section><h2>${t("briefing")}</h2><div class="cartao texto-livre">${esc(briefing)}</div></section>` : ""}
+      ${pode || naoPode ? `<section><h2>${t("palavras")}</h2><div class="palavras">
+        ${pode ? `<div class="cartao"><h3>${t("pode")}</h3><p class="texto-livre">${esc(pode)}</p></div>` : ""}
+        ${naoPode ? `<div class="cartao nao"><h3>${t("naoPode")}</h3><p class="texto-livre">${esc(naoPode)}</p></div>` : ""}
+      </div></section>` : ""}
+      ${referenciasHtml()}
+      ${r.texto_tela_inicial ? `<section><h2>${t("telaInicial")}</h2><div class="cartao tela-inicial">${esc(r.texto_tela_inicial)}</div></section>` : ""}
+      ${ganchosGrupo && ui.gancho == null ? `<section><div class="caixa-ganchos">
+        <h2>${t("escolhaGancho")}</h2><p>${t("escolhaGanchoTexto", { n: gIdx.length })}</p>
+        <ol class="blocos">${gIdx.map(i => blocoHtml(i, "opcao")).join("")}</ol>
+      </div></section>` : ""}
       <section>
-        <div class="tag">Roteiro</div>
-        ${escolheGancho() && !travado() && ui.gancho == null ? `<div class="gancho-aviso">👉 Este roteiro tem <strong>${blocos.filter(ehGancho).length} opções de gancho</strong>. Escolha a que você prefere em <strong>"Aprovo esse gancho"</strong>.</div>` : ""}
-        <ol class="topicos">
-          ${blocos.map((b, i) => `<li class="${classeGancho(i)}"><div class="num">${i + 1}</div><div>
-            <h3>${esc(b.titulo || "Bloco " + (i + 1))}${ganchoSeloHtml(i)}</h3>
-            ${b.cena ? `<p class="nota">${esc(b.cena)}</p>` : ""}
-            ${b.fala ? `<p class="fala">${esc(b.fala)}</p>` : ""}
-            ${b.tela ? `<p class="tela"><span class="tela-rotulo">Texto na tela</span>${esc(b.tela)}</p>` : ""}
-            ${obsHtml(i)}
-            ${ganchoAcaoHtml(i)}
-          </div></li>`).join("")}
-        </ol>
+        <h2>${t("roteiro")}</h2>
+        <ol class="blocos">${idxRoteiro.map(i => blocoHtml(i, ganchosGrupo && i === ui.gancho ? "escolhido" : "normal")).join("")}</ol>
       </section>
-      ${r.legenda ? `<section><div class="tag">Legenda</div><div class="legenda-box"><p class="rotulo">Legenda do post</p><p>${esc(r.legenda)}</p></div></section>` : ""}
+      ${ganchoAbHtml()}
+      ${r.legenda ? `<section><h2>${t("legenda")}</h2><div class="cartao legenda">${esc(r.legenda)}</div></section>` : ""}
       <section>
-        <div class="tag">O que achou do roteiro?</div>
-        <div class="card-geral">${respostaHtml()}</div>
-      </section>`;
+        <h2>${t("oQueAchou")}</h2>
+        <div class="cartao card-geral">${respostaHtml()}</div>
+      </section>
+      ${ganchosGrupo && ui.gancho != null ? `<section class="nao-aprovados"><h2>${t("naoAprovados")}</h2>
+        <ol class="blocos">${gIdx.filter(i => i !== ui.gancho).map(i => blocoHtml(i, "naoAprovado")).join("")}</ol></section>` : ""}`;
+    document.getElementById("rodape").innerHTML = t("rodape");
+    document.documentElement.lang = idioma === "pt" ? "pt-BR" : idioma;
   }
 
   async function acao(e){
@@ -266,14 +471,15 @@
     const id = b.dataset.id;
     try {
       switch (b.dataset.acao){
+        case "idioma": idioma = b.dataset.l; try { localStorage.setItem("roteiro_idioma", idioma); } catch (er) {} break;
         case "abrir": ui.abertos.add(i); render(); document.querySelector(`[data-novo="${i}"]`).focus(); return;
         case "fechar": ui.abertos.delete(i); break;
         case "enviar": {
-          const t = document.querySelector(`[data-novo="${i}"]`).value.trim();
-          if (!t) return;
-          ui.ocupado = true; b.disabled = true; b.textContent = "Enviando...";
-          const novoId = await chamar("observacao_bloco_publico", { p_token: token, p_acao: "criar", p_bloco: i, p_texto: t });
-          observacoes.push({ id: novoId, bloco: i, texto: t });
+          const tx = document.querySelector(`[data-novo="${i}"]`).value.trim();
+          if (!tx) return;
+          ui.ocupado = true; b.disabled = true; b.textContent = t("enviando");
+          const novoId = await chamar("observacao_bloco_publico", { p_token: token, p_acao: "criar", p_bloco: i, p_texto: tx });
+          observacoes.push({ id: novoId, bloco: i, texto: tx });
           ui.abertos.delete(i);
           break;
         }
@@ -287,47 +493,58 @@
           await chamar("escolher_gancho_publico", { p_token: token, p_bloco: null });
           ui.gancho = null;
           break;
+        case "pedir-ab":
+          ui.ocupado = true;
+          await chamar("pedir_gancho_ab_publico", { p_token: token });
+          ui.abPedido = true;
+          break;
         case "editar": ui.editando = id; break;
         case "cancelar-ed": ui.editando = null; break;
         case "salvar-ed": {
-          const t = document.querySelector(`[data-edicao="${id}"]`).value.trim();
-          if (!t) return;
+          const tx = document.querySelector(`[data-edicao="${id}"]`).value.trim();
+          if (!tx) return;
           ui.ocupado = true;
-          await chamar("observacao_bloco_publico", { p_token: token, p_acao: "editar", p_id: id, p_texto: t });
-          observacoes.find(o => o.id === id).texto = t;
+          await chamar("observacao_bloco_publico", { p_token: token, p_acao: "editar", p_id: id, p_texto: tx });
+          observacoes.find(o => o.id === id).texto = tx;
           ui.editando = null;
           break;
         }
         case "apagar":
-          if (!confirm("Remover esse ajuste?")) return;
+          if (!confirm(t("confirmarRemover"))) return;
           ui.ocupado = true;
           await chamar("observacao_bloco_publico", { p_token: token, p_acao: "apagar", p_id: id });
           observacoes = observacoes.filter(o => o.id !== id);
           break;
         case "enviar-ajustes": {
           if (!temAjustePendente()) return;
-          const t = (ui.obsGeral || "").trim();
+          const tx = (ui.obsGeral || "").trim();
           ui.ocupado = true; render();
-          await chamar("responder_roteiro_publico", t ? { p_token: token, p_tipo: "ajustes", p_mensagem: t } : { p_token: token, p_tipo: "ajustes" });
+          await chamar("responder_roteiro_publico", tx ? { p_token: token, p_tipo: "ajustes", p_mensagem: tx } : { p_token: token, p_tipo: "ajustes" });
           ui.resposta = "ajustes"; ui.abertos.clear(); ui.editando = null;
           break;
         }
-        case "aprovar":
-          if (faltaGancho()){ alert("Escolha um gancho em \"Aprovo esse gancho\" antes de aprovar o roteiro."); return; }
+        case "aprovar": {
+          if (faltaGancho()){ alert(t("escolhaAntes")); return; }
+          const nome = (ui.nome || "").trim();
+          if (!nome){ alert(t("faltaNome")); const campo = document.getElementById("campoNome"); if (campo) campo.focus(); return; }
           // Aprovar com ajustes pendentes: confirma que os ajustes vão ser descartados
-          if (temAjustePendente() && !confirm("Você pediu ajustes. Quer aprovar mesmo assim e descartar os ajustes?")) return;
+          if (temAjustePendente() && !confirm(t("confirmarAprovar"))) return;
           ui.ocupado = true; render();
-          await chamar("responder_roteiro_publico", { p_token: token, p_tipo: "aprovado" });
+          await chamarCompat("responder_roteiro_publico",
+            { p_token: token, p_tipo: "aprovado", p_nome: nome },
+            { p_token: token, p_tipo: "aprovado" });
           ui.resposta = "aprovado"; ui.abertos.clear(); ui.editando = null;
+          r.aprovado_por = nome; r.aprovado_em = new Date().toISOString();
           observacoes = []; ui.obsGeral = ""; // descartados no banco também (ver roteiros_blocos_ajustes.sql)
           break;
+        }
         default: return;
       }
     } catch (erro) {
       console.error("Erro:", erro);
-      alert(/respondido/.test(erro.message) ? "Esse roteiro já foi respondido."
-        : /Escolha um gancho/.test(erro.message) ? "Escolha um gancho antes de aprovar o roteiro."
-        : "Não deu pra salvar agora. Tenta de novo em instantes.");
+      alert(/respondido/.test(erro.message) ? t("jaRespondido")
+        : /Escolha um gancho/.test(erro.message) ? t("escolhaAntes")
+        : t("erroSalvar"));
     } finally {
       ui.ocupado = false;
     }
@@ -337,18 +554,27 @@
   async function iniciar(){
     if (!token){ mostrarErro(); return; }
     try {
-      r = await chamar("obter_roteiro_publico", { p_token: token });
+      // Você abrindo o link no navegador do painel: não conta como "a marca abriu"
+      let eu = false;
+      try { eu = localStorage.getItem("edi_nao_rastrear") === "1"; } catch (er) {}
+      r = eu
+        ? await chamarCompat("obter_roteiro_publico", { p_token: token, p_eu: true }, { p_token: token })
+        : await chamar("obter_roteiro_publico", { p_token: token });
       if (!r){ mostrarErro(); return; }
       aplicarCorMarca(r);
       blocos = montarBlocos(r);
       observacoes = Array.isArray(r.observacoes) ? r.observacoes : [];
       ui.gancho = Number.isInteger(r.gancho_escolhido) ? r.gancho_escolhido : null;
+      if (r.idioma_ativo){
+        try { const salvo = localStorage.getItem("roteiro_idioma"); if (TEXTOS[salvo]) idioma = salvo; } catch (er) {}
+      }
       render();
       document.getElementById("estadoCarregando").hidden = true;
       document.getElementById("conteudo").hidden = false;
       document.getElementById("conteudo").addEventListener("click", acao);
-      // Observação geral: atualiza só o resumo/botões (sem redesenhar a página e perder o cursor)
+      // Observação geral e nome: atualizam só os botões (sem redesenhar a página e perder o cursor)
       document.getElementById("conteudo").addEventListener("input", (e) => {
+        if (e.target.id === "campoNome"){ ui.nome = e.target.value; return; }
         if (e.target.id !== "campoObsGeral") return;
         ui.obsGeral = e.target.value;
         const botoes = document.getElementById("botoesFinais");

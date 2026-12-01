@@ -6239,6 +6239,45 @@
           <button type="button" class="rb-add-bloco" id="rbBotaoAddBloco">+ adicionar bloco</button>
           <!-- Marca escolhe o gancho (aparece com 2+ blocos "Gancho") — js/roteiro-blocos.js -->
           <div class="rb-ganchos" id="rbGanchosEscolha"></div>
+          <!-- O que a marca vê além do roteiro (só aparece na página se for preenchido) — js/roteiro-blocos.js -->
+          <details class="rb-extra" id="rbExtra">
+            <summary>Pra marca ver na página <span class="rb-opcional" id="rbExtraResumo">(opcional: briefing, palavras, referências, idioma, 2º gancho)</span></summary>
+            <div class="rb-extra-corpo">
+              <div class="ugc-campo largo"><label>Observação principal do briefing</label><textarea id="rbCampoBriefing" rows="2" placeholder="Ex.: mostrar a rotina real, sem cara de propaganda"></textarea></div>
+              <p class="ugc-nota-mini">Palavras: só preencha com o que a marca definiu ou o que está no briefing. Vazio = não aparece pra marca.</p>
+              <div class="rb-extra-duas">
+                <div class="ugc-campo"><label>Pode falar</label><textarea id="rbCampoPode" rows="3" placeholder="Uma por linha"></textarea></div>
+                <div class="ugc-campo"><label>Não pode falar</label><textarea id="rbCampoNaoPode" rows="3" placeholder="Uma por linha"></textarea></div>
+              </div>
+              <div class="ugc-campo largo"><label>Referências <span class="rb-opcional">(links de vídeos/posts e fotos de cenário, roupa...)</span></label></div>
+              <div id="rbRefsLista"></div>
+              <div class="rb-refs-botoes">
+                <button type="button" class="trab-botao-fino" id="rbBotaoAddLink">+ link</button>
+                <button type="button" class="trab-botao-fino" id="rbBotaoAddFoto">+ foto</button>
+                <input type="file" id="rbInputFotoRef" accept="image/*" multiple class="oculto">
+              </div>
+              <label class="rb-check"><input type="checkbox" id="rbCampoIdioma"> Mostrar troca de idioma (PT / EN / ES) pra marca</label>
+              <div id="rbTraducoes" class="rb-traducoes oculto">
+                <p class="ugc-nota-mini">A fala do roteiro continua em português. Aqui vão só as traduções do briefing e das palavras (as instruções da página já trocam sozinhas). Em branco = mostra em português.</p>
+              <div class="rb-trad-lingua"><strong>Inglês</strong>
+                <div class="ugc-campo largo"><label>Observação do briefing</label><textarea id="rbTr_en_briefing_obs" rows="2"></textarea></div>
+                <div class="rb-extra-duas">
+                  <div class="ugc-campo"><label>Pode falar</label><textarea id="rbTr_en_palavras_pode" rows="2"></textarea></div>
+                  <div class="ugc-campo"><label>Não pode falar</label><textarea id="rbTr_en_palavras_nao_pode" rows="2"></textarea></div>
+                </div>
+              </div>
+              <div class="rb-trad-lingua"><strong>Espanhol</strong>
+                <div class="ugc-campo largo"><label>Observação do briefing</label><textarea id="rbTr_es_briefing_obs" rows="2"></textarea></div>
+                <div class="rb-extra-duas">
+                  <div class="ugc-campo"><label>Pode falar</label><textarea id="rbTr_es_palavras_pode" rows="2"></textarea></div>
+                  <div class="ugc-campo"><label>Não pode falar</label><textarea id="rbTr_es_palavras_nao_pode" rows="2"></textarea></div>
+                </div>
+              </div>
+              </div>
+              <label class="rb-check"><input type="checkbox" id="rbCampoAb"> Oferecer 2º gancho (teste A/B) na página</label>
+              <div id="rbAbValorWrap" class="ugc-campo oculto"><label>Valor do 2º gancho (R$)</label><input type="text" id="rbCampoAbValor" inputmode="decimal" placeholder="Ex.: 150"></div>
+            </div>
+          </details>
           <div class="ugc-campo largo" style="margin-top:14px;">
             <label>Legenda <span class="rb-opcional">(opcional)</span></label>
             <textarea id="rbCampoLegenda" rows="4" placeholder="Legenda do post, com as hashtags"></textarea>
@@ -12072,6 +12111,7 @@ ${MODELO_PROPOSTA_HTML}`;
           </div>
           <div class="cartao-mensagem-corpo oculto" id="resposta-roteiro-${i}">
             <p>${aprovado ? "A marca aprovou o roteiro — pode seguir pra gravação." : `Pediu ajustes${item.qtd_observacoes ? ` em <strong>${item.qtd_observacoes} ${item.qtd_observacoes === 1 ? "bloco" : "blocos"}</strong>` : ""}.`}${item.versao > 1 ? ` <span class="ugc-nota-mini">(versão ${item.versao})</span>` : ""}</p>
+            ${item.resumo ? `<p class="ugc-nota-mini"><strong>Resumo:</strong> ${escaparHtmlMarcas(item.resumo)}</p>` : ""}
             ${!aprovado ? (() => {
               // cada ajuste com o número e o nome do bloco ("Bloco 3 · Produto · ajuste da marca: ...")
               const blocosDoRoteiro = (roteiroAinda && Array.isArray(roteiroAinda.blocos)) ? roteiroAinda.blocos : [];
