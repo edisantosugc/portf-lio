@@ -325,43 +325,48 @@
   }
   .nb-ap p{ margin: 0; }
   .nb-tela-app{ position: absolute; inset: 0; display: flex; background: #F3EEE9; }
-  /* Celular: sem o menu lateral, conteúdo aproximado */
-  .nb-lado{ display: none; }
-  .nb-ap .nb-conteudo{ padding: 22px 24px; }
-  .nb-ap .nb-minis{ grid-template-columns: repeat(3, 1fr); }
-  .nb-ap .nb-agenda-grade{ grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; }
-  .nb-ap .nb-periodo{ width: 230px; }
-  /* no celular: só os cards grandes e o gráfico (sem os cards pequenos e o mantra) */
-  .nb-ap .nb-minis, .nb-ap .nb-mantra{ display: none; }
-  .nb-ap .nb-cards{ margin-bottom: 16px; }
-  .nb-ap .nb-grafico{ height: 92px; gap: 10px; padding: 0; margin-bottom: 6px; }
-  .nb-ap .nb-totais{ grid-template-columns: 1fr 1fr; }
-  .nb-ap .nb-cal{ padding: 14px; }
-  .nb-ap .nb-cal .ap-dias, .nb-ap .nb-cal .ap-semana{ gap: 4px; }
-  .nb-ap .nb-cal .ap-dias span{ height: 26px; font-size: .72rem; border-radius: 7px; }
-  .nb-ap .nb-cal .ap-semana span{ font-size: .5rem; }
-  .nb-ap .nb-cal .ap-h{ font-size: .95rem; }
-  .nb-ap .nb-hoje{ padding: 14px; }
-  .nb-ap .nb-hoje .ap-tarefa{ font-size: .8rem; padding: 9px 10px; }
-  @media (min-width: 700px){
-    .nb-tela{ aspect-ratio: 10 / 7; }
-    .nb-ap{ width: 1100px; height: 770px; }
-    .nb-lado{ display: block; }
-    .nb-ap .nb-conteudo{ padding: 38px 40px; }
-    .nb-ap .nb-minis{ grid-template-columns: repeat(6, 1fr); }
-    .nb-ap .nb-agenda-grade{ grid-template-columns: 330px minmax(0, 1fr); gap: 20px; }
-    .nb-ap .nb-periodo{ width: 320px; }
-    .nb-ap .nb-minis, .nb-ap .nb-mantra{ display: block; }
-    .nb-ap .nb-minis{ display: grid; }
-    .nb-ap .nb-cards{ margin-bottom: 0; }
-    .nb-ap .nb-grafico{ height: 150px; gap: 26px; padding: 0 10px; margin-bottom: 8px; }
-    .nb-ap .nb-totais{ grid-template-columns: repeat(4, 1fr); }
-    .nb-ap .nb-cal, .nb-ap .nb-hoje{ padding: 20px; }
-    .nb-ap .nb-cal .ap-dias, .nb-ap .nb-cal .ap-semana{ gap: 6px; }
-    .nb-ap .nb-cal .ap-dias span{ height: 34px; font-size: .8rem; border-radius: 10px; }
-    .nb-ap .nb-cal .ap-semana span{ font-size: .6rem; }
-    .nb-ap .nb-cal .ap-h{ font-size: 1.1rem; }
-    .nb-ap .nb-hoje .ap-tarefa{ font-size: .9rem; padding: 12px 14px; }
+  /* Mesmo layout do app no computador em qualquer tela: menu lateral fixo + tela ao lado */
+  .nb-tela{ aspect-ratio: 10 / 7; }
+  .nb-ap{ width: 1100px; height: 770px; }
+  .nb-ap .nb-agenda-grade{ grid-template-columns: 330px minmax(0, 1fr); gap: 20px; }
+  .nb-ap .nb-grafico{ height: 150px; gap: 26px; padding: 0 10px; margin-bottom: 8px; }
+  .nb-ap .nb-totais{ grid-template-columns: repeat(4, 1fr); }
+  .nb-ap .nb-cal .ap-dias span{ height: 34px; }
+  /* Celular: mesma tela, desenhada um pouco mais estreita (letras maiores) e com o menu mais
+     compacto pra caber inteiro, de Dashboard até Links */
+  @media (max-width: 699px){
+    .nb-tela{ aspect-ratio: 820 / 620; }
+    .nb-ap{ width: 820px; height: 620px; }
+    .nb-ap .nb-conteudo{ padding: 26px 28px; }
+    .nb-ap .nb-topo{ margin-bottom: 16px; }
+    .nb-ap .nb-periodo{ width: 260px; }
+    .nb-ap .nb-minis{ gap: 8px; margin: 12px 0 14px; }
+    .nb-ap .nb-grafico{ height: 84px; gap: 12px; padding: 0 4px; margin-bottom: 10px; }
+    .nb-ap .nb-bloco-grafico, .nb-ap .ap-bloco{ padding: 16px 18px; }
+    .nb-ap .nb-totais .ap-total{ padding: 12px 6px; }
+    .nb-ap .nb-totais .ap-total b{ font-size: 1.05rem; white-space: nowrap; }
+    .nb-ap .nb-mantra{ margin-top: 8px; padding-top: 6px; }
+    .nb-ap .nb-mantra em{ font-size: .85rem; }
+    .nb-ap .nb-agenda-grade{ grid-template-columns: 270px minmax(0, 1fr); gap: 14px; }
+    .nb-ap .nb-cal{ padding: 16px; }
+    .nb-ap .nb-cal .ap-dias span{ height: 28px; }
+    .nb-ap .nb-lado .cm{ padding: 18px 14px 12px; }
+    .nb-ap .nb-lado .cm-topo{ margin-bottom: 16px; }
+    .nb-ap .nb-lado .cm-item{ padding: 7px 12px; margin-bottom: 2px; }
+    .nb-ap .nb-lado .cm-gaveta{ margin-bottom: 2px; }
+    .nb-ap .nb-lado .cm-rotulo{ padding: 4px 12px 2px; margin-top: 2px !important; }
+    .nb-ap .nb-lado .cm-divisoria{ margin: 6px 10px 4px; }
+  }
+  /* Toque pra ampliar (só no celular) */
+  .nb-dica{ display: none; text-align: center; font-size: .72rem; opacity: .6; margin: 8px 0 0; }
+  .nb-zoom{ position: fixed; inset: 0; z-index: 1000; background: rgba(20,20,30,.93); display: flex; align-items: center; justify-content: center; }
+  .nb-zoom-palco{ flex-shrink: 0; }
+  .nb-zoom-palco .nb-tela{ width: 100%; height: 100%; aspect-ratio: auto; border-radius: 6px; }
+  .nb-zoom-x{ position: fixed; top: 14px; right: 14px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #fff; color: #000080; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+  .nb-zoom-aviso{ position: fixed; bottom: 16px; left: 0; right: 0; text-align: center; color: #fff; font-size: .8rem; opacity: .75; margin: 0; }
+  @media (max-width: 699px){
+    .nb-dica{ display: block; }
+    .notebook .nb-moldura{ cursor: zoom-in; }
   }
   .nb-fin, .nb-agenda{ opacity: 0; }
   .nb-lado{ width: 260px; flex-shrink: 0; height: 100%; background: #fff; border-right: 1px solid #CCC2BC; }
@@ -709,6 +714,7 @@
       </div>
     </div>
     <div class="nb-base"></div>
+    <p class="nb-dica">Toque pra ampliar</p>
   </figure>
   <button type="button" class="trocar-aparelho" id="verCelular">Ver no celular</button>
   <figure class="aparelho celular oculto" id="aparelhoCelular" aria-label="Aplicativo de gestão sendo usado no celular (versão de demonstração, com dados fictícios)">
@@ -849,6 +855,12 @@
   </footer>
 </main>
 
+<div class="nb-zoom oculto" id="nbZoom" role="dialog" aria-label="Tela do aplicativo ampliada">
+  <button type="button" class="nb-zoom-x" id="nbZoomFechar" aria-label="Fechar">×</button>
+  <div class="nb-zoom-palco" id="nbZoomPalco"></div>
+  <p class="nb-zoom-aviso" id="nbZoomAviso"></p>
+</div>
+
 <script>
 /* #####################################################################
    #####################################################################
@@ -911,10 +923,10 @@ document.addEventListener("click", (e) => {
 
   // As telas internas acompanham o tamanho de cada moldura (largura real da tela interna lida do próprio CSS).
   function ajustarEscala(){
-    const tn = notebook && notebook.querySelector(".nb-tela");
+    const tn = document.querySelector(".nb-tela");
     const tc = celular && celular.querySelector(".celular-tela");
-    const nbAp = notebook && notebook.querySelector(".nb-ap");
-    if (tn && tn.clientWidth && nbAp) notebook.style.setProperty("--escala", tn.clientWidth / (parseFloat(getComputedStyle(nbAp).width) || 560));
+    const nbAp = document.querySelector(".nb-ap");
+    if (tn && tn.clientWidth && nbAp) tn.style.setProperty("--escala", tn.clientWidth / (parseFloat(getComputedStyle(nbAp).width) || 1100));
     const ap = celular && celular.querySelector(".ap");
     if (tc && tc.clientWidth && ap) celular.style.setProperty("--escala-cel", tc.clientWidth / (parseFloat(getComputedStyle(ap).width) || 320));
   }
@@ -934,8 +946,47 @@ document.addEventListener("click", (e) => {
   }
   if (verCelular) verCelular.addEventListener("click", () => mostrar("celular"));
   if (verNotebook) verNotebook.addEventListener("click", () => mostrar("notebook"));
-  // Aberta no celular: começa mostrando o celularzinho (no computador começa no notebook)
-  if (window.matchMedia && window.matchMedia("(max-width: 699px)").matches && celular && verCelular) mostrar("celular");
+  // Celular: tocar no notebook abre a tela ampliada (deitada, pra usar a tela toda), com X pra fechar
+  const zoom = document.getElementById("nbZoom");
+  const palco = document.getElementById("nbZoomPalco");
+  const moldura = notebook.querySelector(".nb-moldura");
+  const tela = notebook.querySelector(".nb-tela");
+  function ehCelular(){ return window.matchMedia && window.matchMedia("(max-width: 699px)").matches; }
+  function medirPalco(){
+    const proporcao = 820 / 620, W = window.innerWidth, H = window.innerHeight;
+    const deitar = H > W;
+    let largura, altura;
+    if (deitar){ largura = Math.min(H - 110, (W - 24) * proporcao); altura = largura / proporcao; }
+    else { largura = Math.min(W - 24, (H - 90) * proporcao); altura = largura / proporcao; }
+    palco.style.width = largura + "px";
+    palco.style.height = altura + "px";
+    palco.style.transform = deitar ? "rotate(90deg)" : "none";
+    document.getElementById("nbZoomAviso").textContent = deitar ? "Gire o celular pra ver melhor" : "";
+    ajustarEscala();
+  }
+  function abrirZoom(){
+    if (!ehCelular() || !zoom.classList.contains("oculto")) return;
+    moldura.style.minHeight = moldura.offsetHeight + "px";
+    zoom.classList.remove("oculto");
+    zoom.classList.add("rodando");
+    palco.appendChild(tela);
+    document.body.style.overflow = "hidden";
+    medirPalco();
+  }
+  function fecharZoom(){
+    if (zoom.classList.contains("oculto")) return;
+    moldura.appendChild(tela);
+    moldura.style.minHeight = "";
+    zoom.classList.add("oculto");
+    document.body.style.overflow = "";
+    tela.style.width = tela.style.height = "";
+    ajustarEscala();
+  }
+  moldura.addEventListener("click", abrirZoom);
+  document.getElementById("nbZoomFechar").addEventListener("click", fecharZoom);
+  zoom.addEventListener("click", e => { if (e.target === zoom) fecharZoom(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") fecharZoom(); });
+  window.addEventListener("resize", () => { if (!zoom.classList.contains("oculto")) medirPalco(); });
   if ("ResizeObserver" in window && celular) new ResizeObserver(ajustarEscala).observe(celular);
   if ("ResizeObserver" in window && notebook) new ResizeObserver(ajustarEscala).observe(notebook);
 
