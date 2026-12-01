@@ -946,6 +946,8 @@ document.addEventListener("click", (e) => {
   }
   if (verCelular) verCelular.addEventListener("click", () => mostrar("celular"));
   if (verNotebook) verNotebook.addEventListener("click", () => mostrar("notebook"));
+  // Aberta no celular: começa mostrando o celularzinho (no computador começa no notebook)
+  if (window.matchMedia && window.matchMedia("(max-width: 699px)").matches && celular && verCelular) mostrar("celular");
   // Celular: tocar no notebook abre a tela ampliada (deitada, pra usar a tela toda), com X pra fechar
   const zoom = document.getElementById("nbZoom");
   const palco = document.getElementById("nbZoomPalco");
