@@ -16997,12 +16997,24 @@ ${MODELO_PROPOSTA_HTML}`;
   // Alerta de reengajamento: cliente sem NOVO trabalho fechado há 3+ meses. O prazo é
   // sempre calculado em cima do trabalho mais recente (via cliente_id), então fechar um
   // trabalho novo já muda data_fechamento e o alerta some sozinho — sem "resetar" nada.
+  // Cliente com trabalho ainda em andamento (etapa antes de TRAB_FINAIS, ver js/trabalhos.js)
+  // não gera alerta: ex. produto veio errado e o trabalho fechado há meses nem foi entregue.
+  // Os 90 dias contam da data mais recente do trabalho (fechamento, entrega ou postagem).
   const DIAS_LIMITE_REENGAJAMENTO = 90; // ~3 meses. Edite aqui se quiser mudar o prazo.
+
+  function clienteTemTrabalhoEmAndamento(clienteId){
+    return ugcCache.some(t => t.cliente_id === clienteId && !TRAB_FINAIS.includes(trabEtapa(t)));
+  }
+
+  function dataReferenciaReengajamento(t){
+    return [t.data_fechamento, t.data_entrega, t.data_postagem]
+      .filter(Boolean).map(d => String(d).slice(0, 10)).sort().pop();
+  }
 
   function obterUltimoTrabalhoFechadoDoCliente(clienteId){
     const doCliente = ugcCache.filter(t => t.cliente_id === clienteId && t.data_fechamento);
     if (!doCliente.length) return null;
-    return doCliente.slice().sort((a, b) => b.data_fechamento.localeCompare(a.data_fechamento))[0];
+    return doCliente.slice().sort((a, b) => dataReferenciaReengajamento(b).localeCompare(dataReferenciaReengajamento(a)))[0];
   }
 
   function diasDesdeData(dataISO){
@@ -17020,7 +17032,8 @@ ${MODELO_PROPOSTA_HTML}`;
     clientesCache.forEach(cliente => {
       const ultimo = obterUltimoTrabalhoFechadoDoCliente(cliente.id);
       if (!ultimo) return; // nunca fechou trabalho vinculado — não é "reengajamento"
-      const diasSemTrabalho = diasDesdeData(ultimo.data_fechamento);
+      if (clienteTemTrabalhoEmAndamento(cliente.id)) return; // ainda tem trabalho rolando
+      const diasSemTrabalho = diasDesdeData(dataReferenciaReengajamento(ultimo));
       if (diasSemTrabalho >= DIAS_LIMITE_REENGAJAMENTO){
         alertas.push({ ...cliente, ultimoTrabalho: ultimo, diasSemTrabalho, diasParaVencer: -diasSemTrabalho });
       }
