@@ -38,6 +38,15 @@
     --branco: #ffffff;
     --sombra-dura: 6px 6px 0 var(--tinta);
     --sombra-dura-sm: 4px 4px 0 var(--tinta);
+
+    /* Texturas do fundo (só CSS, sem imagem). Pra deixar mais forte ou mais
+       suave, mude só o último número de cada rgba. */
+    --pauta-cor: rgba(42,38,34,.042);   /* linhas de caderno: capa e Sobre */
+    --linho-cor: rgba(42,38,34,.027);   /* trama de linho: resto do fundo claro */
+    --linho:
+      repeating-linear-gradient(45deg, var(--linho-cor) 0 1px, transparent 1px 6px),
+      repeating-linear-gradient(-45deg, var(--linho-cor) 0 1px, transparent 1px 6px);
+    --pontilhado: radial-gradient(rgba(255,255,255,.16) 1.2px, transparent 1.3px) 0 0 / 22px 22px;   /* áreas azuis */
   }
 
   *{ box-sizing: border-box; margin: 0; padding: 0; }
@@ -354,10 +363,7 @@
     position: relative;
     overflow: hidden;
     background-color: var(--creme);
-    background-image: url("/portfolio/imagens/textura-hero.svg");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: cover;
+    background-image: repeating-linear-gradient(0deg, var(--pauta-cor) 0 1px, transparent 1px 28px);
   }
   .hero .container{
     display: grid;
@@ -446,7 +452,7 @@
 
   /* ===================== FAIXA DE MARCAS ===================== */
   .faixa-marcas{
-    background: var(--vermelho);
+    background: var(--pontilhado) var(--vermelho);
     padding: 18px 0;
     overflow: hidden;
   }
@@ -522,7 +528,19 @@
     to{ transform: translateX(-50%); }
   }
 
-  /* ===================== SOBRE ===================== */
+  /* ===================== SOBRE =====================
+     Fundo de caderno: uma linha a cada 28px, e o texto anda no mesmo passo.
+     --pauta e --titulo são medidos no JS (encaixarPauta) pra cada linha de
+     texto e o título ficarem apoiados numa linha do caderno. Se mudar os 28px,
+     mude aqui e no JS. */
+  .sobre{
+    background-image: linear-gradient(to bottom, var(--pauta-cor) 0 1px, transparent 1px);
+    background-size: 100% 28px;
+    background-position: 0 var(--pauta, 0px);
+  }
+  #sobreTitulo{ line-height: 56px; margin-top: 12px; position: relative; top: var(--titulo, 0px); }
+  #sobreTexto p{ line-height: 28px; margin-bottom: 28px; }
+  #sobreTexto p:last-child{ margin-bottom: 16px; }
   .sobre .container{
     display: grid;
     grid-template-columns: .8fr 1.2fr;
@@ -551,7 +569,7 @@
     border-radius: 50px;
     padding: 6px 18px;
   }
-  .sobre-lista li.chip-azul{ background: rgba(0,0,128,.07); }
+  .sobre-lista li.chip-azul{ background: #e2dde2; }
   .check-bolinha{
     width: 26px; height: 26px; border-radius: 50%;
     background: var(--vermelho); color: var(--branco);
@@ -565,7 +583,7 @@
      prova (coluna direita) — tudo troca junto nas setas, nas bolinhas e no
      arrastar do dedo. EDITE OS CASES em portfolio/conteudo.js, no campo
      "cases" dentro de "destaques". */
-  .destaques-conteudo{ background: var(--branco); overflow: hidden; }
+  .destaques-conteudo{ background-color: var(--branco); background-image: var(--linho); overflow: hidden; }
   .dc-carrossel{ position: relative; margin: 40px auto 0; max-width: 1000px; }
   .dc-topo{
     display: flex;
@@ -605,10 +623,11 @@
     background-color: var(--creme-escuro);
     background-size: cover;
     background-position: center;
-    opacity: .6;
     filter: blur(1px) saturate(.8);
     pointer-events: none;
   }
+  /* véu branco no lugar de transparência, pra textura do fundo não aparecer por cima do vídeo */
+  .dc-pilha-fundo::after{ content: ""; position: absolute; inset: -3px; border-radius: 24px; background: rgba(255,255,255,.4); }
   .dc-pilha-fundo.f1{ transform: translateX(-34px) rotate(-6deg) scale(.93); }
   .dc-pilha-fundo.f2{ transform: translateX(34px) rotate(5deg) scale(.93); }
   .dc-video{
@@ -807,7 +826,8 @@
   }
 
   /* ===================== PORTFÓLIO ===================== */
-  .portfolio{ background: var(--branco); }
+  .portfolio{ background-color: var(--branco); background-image: var(--linho); }
+  .portfolio .seta-btn:disabled{ opacity: 1; background: #fbfaf8; color: #bfbebd; border-color: #bfbebd; } /* sólida, pra textura não aparecer dentro */
   .filtro-nichos{
     display: flex;
     flex-wrap: wrap;
@@ -993,10 +1013,7 @@
   .fotos-ugc{
     padding: 46px 0 36px;
     background-color: var(--creme);
-    background-image: url("/portfolio/imagens/textura-hero.svg");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: cover;
+    background-image: var(--linho);
   }
   .titulo-secao .destaque-italico{
     font-family: 'Playfair Display', serif;
@@ -1032,7 +1049,7 @@
   }
 
   /* ===================== SERVIÇOS ===================== */
-  .servicos{ background: var(--vermelho); color: var(--branco); }
+  .servicos{ background: var(--pontilhado) var(--vermelho); color: var(--branco); }
   .servicos .titulo-secao, .servicos .tag-secao{ color: var(--branco); }
   .servicos .tag-secao{ background: var(--vermelho); border-color: var(--branco); }
   .servicos .sub-secao{ color: rgba(255,250,240,.85); }
@@ -1127,6 +1144,7 @@
   }
 
   /* ===================== DEPOIMENTOS ===================== */
+  .depoimentos{ background-image: var(--linho); }
   .depoimentos-carrossel{ position: relative; margin-top: 40px; }
   .depoimentos-carrossel .seta-btn{
     position: absolute;
@@ -1165,7 +1183,7 @@
   }
 
   /* ===================== CONTATO ===================== */
-  .contato{ background: var(--vermelho); color: var(--creme); }
+  .contato{ background: var(--pontilhado) var(--vermelho); color: var(--creme); }
   .contato .titulo-secao{ color: var(--branco); }
   .contato .tag-secao{ background: var(--branco); }
   .contato .sub-secao{ color: rgba(255,255,255,.85); }
@@ -1226,14 +1244,14 @@
     display: flex;
     align-items: center;
     gap: 16px;
-    background: rgba(255,255,255,.08);
+    background: #14148a;
     border: 2px solid rgba(255,255,255,.35);
     border-radius: 16px;
     padding: 18px 20px;
     transition: background .2s ease, transform .2s ease;
   }
   .contato-item:hover, .contato-item:focus-visible{
-    background: rgba(255,255,255,.18);
+    background: #2e2e97;
     transform: translateX(4px);
   }
   .contato-icone{
@@ -1255,7 +1273,7 @@
 
   /* ===================== RODAPÉ ===================== */
   .rodape{
-    background: var(--vermelho);
+    background: var(--pontilhado) var(--vermelho);
     color: var(--creme);
     padding: 40px 0 24px;
     border-top: 3px solid var(--tinta);
@@ -1353,7 +1371,7 @@
 
     /* Fonte um pouco menor no título "Sobre mim" pra "Edilaine Santos" ter
        mais chance de caber numa linha só (ver regra "nome-destaque" abaixo). */
-    #sobreTitulo{ font-size: 1.5rem; }
+    #sobreTitulo{ font-size: 1.5rem; line-height: 28px; margin-top: 0; }
 
     /* "white-space: nowrap" garante que "Edilaine Santos" nunca quebre no
        meio da frase — sem isso, a borboleta ficava "flutuando" no meio de
@@ -2294,6 +2312,40 @@ function renderizarConteudo(inicial){
   }
   document.querySelectorAll(".numero-card .numero").forEach(el => observadorNumeros.observe(el));
 }
+
+// =========================================================================
+// PAUTADO DO SOBRE: encaixa as linhas do caderno logo abaixo das letras
+// (ver .sobre no CSS). Reencaixa quando a tela, a fonte ou o idioma mudam.
+function encaixarPauta(){
+  const PASSO = 28, FOLGA = 4; // a linha passa 4px abaixo da base das letras
+  const secao = document.querySelector(".sobre");
+  const titulo = document.getElementById("sobreTitulo");
+  const p1 = document.querySelector("#sobreTexto p");
+  if (!secao || !titulo || !p1) return;
+  const transform = getComputedStyle(secao.querySelector(".sobre-texto")).transform;
+  const desvio = transform === "none" ? 0 : new DOMMatrix(transform).m42; // desconta a animação de entrada
+  const base = (el) => {
+    const marca = document.createElement("span");
+    marca.style.cssText = "display:inline-block;width:0;height:0";
+    el.prepend(marca);
+    const y = marca.getBoundingClientRect().bottom - desvio - secao.getBoundingClientRect().top;
+    marca.remove();
+    return y + FOLGA;
+  };
+  secao.style.setProperty("--titulo", "0px");
+  const y = base(p1);
+  let dif = (((y - base(titulo)) % PASSO) + PASSO) % PASSO;
+  if (dif > PASSO / 2) dif -= PASSO;
+  secao.style.setProperty("--titulo", dif.toFixed(2) + "px");
+  secao.style.setProperty("--pauta", Math.round(y % PASSO) + "px");
+}
+encaixarPauta();
+if (window.ResizeObserver) {
+  const observadorPauta = new ResizeObserver(encaixarPauta);
+  observadorPauta.observe(document.querySelector(".sobre"));
+  observadorPauta.observe(document.getElementById("sobreTexto"));
+}
+if (document.fonts) document.fonts.ready.then(encaixarPauta);
 
 // =========================================================================
 // ANIMAÇÃO DE ENTRADA AO ROLAR A PÁGINA (IntersectionObserver)
