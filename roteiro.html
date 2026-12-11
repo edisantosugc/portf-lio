@@ -103,6 +103,7 @@
 
   .gancho-ab{ display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .gancho-ab p{ font-size: .94rem; }
+  .dica-ab{ font-size: .88rem; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--linha); color: var(--navy); }
 
   /* ajustes por bloco */
   .obs-bloco{ border-top: 1px dashed var(--linha); margin-top: 4px; padding-top: 10px; }
@@ -178,9 +179,12 @@
       escolhaGancho: "Escolha um gancho", escolhaGanchoTexto: "Este roteiro tem {n} opções de gancho. Escolha a que você prefere.",
       opcao: "Opção {n}", aprovoGancho: "Aprovo esse gancho", prefiroGancho: "Prefiro esse gancho", desfazer: "Desfazer escolha",
       ganchoAprovado: "Gancho aprovado", naoAprovados: "Ganchos não aprovados", naoAprovado: "Não aprovado",
-      abTitulo: "Quer testar um 2º gancho?", abTexto: "Gravo também um segundo gancho pra você fazer teste A/B.",
-      abBotao: "Quero também um 2º gancho (+{valor})", abBotaoSemValor: "Quero também um 2º gancho",
+      abTitulo: "Quer testar um 2º gancho?", abTexto: "Eu gravo um segundo início pro vídeo e você recebe 2 versões. Assim, você pode testar qual delas performa melhor.",
+      abBotao: "Quero o teste A/B (+{valor})", abBotaoSemValor: "Quero o teste A/B",
       abPedido: "Pedido enviado. A Edilaine vai entrar em contato pra combinar.", ganchoN: "Gancho {n}",
+      abTitulo2: "Quer testar mais de um gancho?", abTexto2: "Eu gravo os dois inícios e você recebe 2 versões do vídeo. Assim, você pode testar qual delas performa melhor.",
+      abBotao2: "Quero o teste A/B (+{valor})", abBotaoSemValor2: "Quero o teste A/B",
+      abDica: "Ficou em dúvida entre os ganchos? Podemos fazer um teste A/B{valor}. É só pedir no fim do roteiro.", abDicaValor: " por apenas {valor} a mais",
       pedirAjuste: "Solicitar ajuste neste bloco", placeholderAjuste: "O que você quer ajustar nesse bloco?",
       cancelar: "Cancelar", salvarAjuste: "Salvar ajuste", ajusteSolicitado: "Ajuste solicitado", editar: "Editar", remover: "Remover",
       legenda: "Legenda do post", oQueAchou: "O que achou do roteiro?",
@@ -207,9 +211,12 @@
       escolhaGancho: "Choose a hook", escolhaGanchoTexto: "This script has {n} hook options. Choose the one you prefer.",
       opcao: "Option {n}", aprovoGancho: "I approve this hook", prefiroGancho: "I prefer this hook", desfazer: "Undo choice",
       ganchoAprovado: "Approved hook", naoAprovados: "Hooks not approved", naoAprovado: "Not approved",
-      abTitulo: "Want to test a 2nd hook?", abTexto: "I also record a second hook so you can run an A/B test.",
-      abBotao: "I also want a 2nd hook (+{valor})", abBotaoSemValor: "I also want a 2nd hook",
+      abTitulo: "Want to test a 2nd hook?", abTexto: "I record a second opening for the video and you get 2 versions. That way, you can test which one performs better.",
+      abBotao: "I want the A/B test (+{valor})", abBotaoSemValor: "I want the A/B test",
       abPedido: "Request sent. Edilaine will get in touch to arrange it.", ganchoN: "Hook {n}",
+      abTitulo2: "Want to test more than one hook?", abTexto2: "I record both openings and you get 2 versions of the video. That way, you can test which one performs better.",
+      abBotao2: "I want the A/B test (+{valor})", abBotaoSemValor2: "I want the A/B test",
+      abDica: "Can't decide between the hooks? We can run an A/B test{valor}. Just request it at the end of the script.", abDicaValor: " for just {valor} more",
       pedirAjuste: "Request a change on this block", placeholderAjuste: "What would you like to change in this block?",
       cancelar: "Cancel", salvarAjuste: "Save change", ajusteSolicitado: "Change requested", editar: "Edit", remover: "Remove",
       legenda: "Post caption", oQueAchou: "What did you think of the script?",
@@ -236,9 +243,12 @@
       escolhaGancho: "Elige un gancho", escolhaGanchoTexto: "Este guion tiene {n} opciones de gancho. Elige la que prefieras.",
       opcao: "Opción {n}", aprovoGancho: "Apruebo este gancho", prefiroGancho: "Prefiero este gancho", desfazer: "Deshacer elección",
       ganchoAprovado: "Gancho aprobado", naoAprovados: "Ganchos no aprobados", naoAprovado: "No aprobado",
-      abTitulo: "¿Quieres probar un 2º gancho?", abTexto: "También grabo un segundo gancho para que hagas una prueba A/B.",
-      abBotao: "También quiero un 2º gancho (+{valor})", abBotaoSemValor: "También quiero un 2º gancho",
+      abTitulo: "¿Quieres probar un 2º gancho?", abTexto: "Grabo un segundo inicio para el video y recibes 2 versiones. Así puedes probar cuál de ellas funciona mejor.",
+      abBotao: "Quiero la prueba A/B (+{valor})", abBotaoSemValor: "Quiero la prueba A/B",
       abPedido: "Pedido enviado. Edilaine se pondrá en contacto para combinarlo.", ganchoN: "Gancho {n}",
+      abTitulo2: "¿Quieres probar más de un gancho?", abTexto2: "Grabo los dos inicios y recibes 2 versiones del video. Así puedes probar cuál de ellas funciona mejor.",
+      abBotao2: "Quiero la prueba A/B (+{valor})", abBotaoSemValor2: "Quiero la prueba A/B",
+      abDica: "¿Tienes dudas entre los ganchos? Podemos hacer una prueba A/B{valor}. Solo pídela al final del guion.", abDicaValor: " por solo {valor} más",
       pedirAjuste: "Pedir ajuste en este bloque", placeholderAjuste: "¿Qué quieres ajustar en este bloque?",
       cancelar: "Cancelar", salvarAjuste: "Guardar ajuste", ajusteSolicitado: "Ajuste pedido", editar: "Editar", remover: "Quitar",
       legenda: "Texto del post", oQueAchou: "¿Qué te pareció el guion?",
@@ -432,13 +442,28 @@
       <p class="so-roteiro" style="margin:0">${t("soRoteiro")}</p>`;
   }
 
+  function valorAb(){
+    if (r.gancho_ab_valor == null) return null;
+    const v = Number(r.gancho_ab_valor);
+    return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: Number.isInteger(v) ? 0 : 2 });
+  }
+
+  // aviso curto dentro da caixa "Escolha um gancho" (só com a oferta ligada e ainda não pedida)
+  function dicaAbHtml(){
+    if (!r.gancho_ab_ativo || ui.abPedido || r.gancho_ab_pedido) return "";
+    const valor = valorAb();
+    return `<p class="dica-ab">${t("abDica", { valor: valor ? t("abDicaValor", { valor }) : "" })}</p>`;
+  }
+
   function ganchoAbHtml(){
-    if (!r.gancho_ab_ativo || idxGanchos().length >= 2) return ""; // com 2+ ganchos a oferta não aparece
-    const valor = r.gancho_ab_valor != null ? Number(r.gancho_ab_valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : null;
+    if (!r.gancho_ab_ativo) return "";
+    const valor = valorAb();
     const pedido = ui.abPedido || r.gancho_ab_pedido;
+    // com 2+ ganchos pra escolher, o texto vira "compra adicional de um gancho" (teste A/B)
+    const s = idxGanchos().length >= 2 ? "2" : "";
     return `<section><div class="cartao gancho-ab">
-      <div><h3>${t("abTitulo")}</h3><p>${pedido ? t("abPedido") : t("abTexto")}</p></div>
-      ${pedido ? "" : `<button type="button" class="btn-gancho" data-acao="pedir-ab" ${ui.ocupado ? "disabled" : ""}>${valor ? t("abBotao", { valor }) : t("abBotaoSemValor")}</button>`}
+      <div><h3>${t("abTitulo" + s)}</h3><p>${pedido ? t("abPedido") : t("abTexto" + s)}</p></div>
+      ${pedido ? "" : `<button type="button" class="btn-gancho" data-acao="pedir-ab" ${ui.ocupado ? "disabled" : ""}>${valor ? t("abBotao" + s, { valor }) : t("abBotaoSemValor" + s)}</button>`}
     </div></section>`;
   }
 
@@ -488,6 +513,7 @@
       ${ganchosGrupo && ui.gancho == null ? `<section><div class="caixa-ganchos">
         <h2>${t("escolhaGancho")}</h2><p>${t("escolhaGanchoTexto", { n: gIdx.length })}</p>
         <ol class="blocos grade-ganchos" style="--n:${Math.min(gIdx.length, 3)}">${gIdx.map(i => blocoHtml(i, "opcao")).join("")}</ol>
+        ${dicaAbHtml()}
       </div></section>` : ""}
       <section>
         <h2>${t("roteiro")}</h2>

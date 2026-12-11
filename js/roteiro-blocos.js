@@ -28,7 +28,9 @@ const RB_TAKES = { camera: "Fala direto pra câmera", narracao: "Narração por 
 // O tipo de take não conta como "mudou o texto": preencher só ele não apaga a escolha de gancho
 // da marca nem pede nova aprovação.
 function rbSemTake(blocos){ return (blocos || []).map(b => ({ titulo: b.titulo || "", cena: b.cena || "", fala: b.fala || "", tela: b.tela || "" })); }
-const RB_TRAD_CAMPOS = ["briefing_obs", "palavras_pode", "palavras_nao_pode"];
+// Preço sugerido do gancho adicional (teste A/B). Em 01/01/2027 passa pra 69.
+const RB_VALOR_AB_PADRAO = "49";
+const RB_TRAD_CAMPOS =["briefing_obs", "palavras_pode", "palavras_nao_pode"];
 
 /* ---------------------------- utilitários ---------------------------- */
 const rbEsc = (t) => escaparHtmlMarcas(t);
@@ -109,7 +111,6 @@ function rbPerguntarGanchos(){
 }
 // Escolha no editor (pra trocar depois): só aparece com 2+ ganchos
 function rbRenderGanchos(){
-  if (document.getElementById("rbAbAviso")) rbAtualizarExtra();
   const area = document.getElementById("rbGanchosEscolha");
   if (!area) return;
   const qtd = rbQtdGanchos(rbEstado.blocos);
@@ -389,8 +390,6 @@ function rbPreencherExtra(item){
 function rbAtualizarExtra(){
   document.getElementById("rbTraducoes").classList.toggle("oculto", !document.getElementById("rbCampoIdioma").checked);
   document.getElementById("rbAbValorWrap").classList.toggle("oculto", !document.getElementById("rbCampoAb").checked);
-  // A oferta do 2º gancho só aparece pra marca em roteiro com 1 gancho
-  document.getElementById("rbAbAviso").classList.toggle("oculto", !(document.getElementById("rbCampoAb").checked && rbQtdGanchos(rbEstado.blocos) >= 2));
   const partes = [];
   if (document.getElementById("rbCampoBriefing").value.trim()) partes.push("briefing");
   if (document.getElementById("rbCampoPode").value.trim() || document.getElementById("rbCampoNaoPode").value.trim()) partes.push("palavras");
@@ -711,6 +710,11 @@ function configurarEventosRoteiroBlocos(){
   const extra = document.getElementById("rbExtra");
   extra.addEventListener("input", rbAtualizarExtra);
   extra.addEventListener("change", rbAtualizarExtra);
+  // Marcou o teste A/B com o valor vazio: já sugere o preço atual (dá pra trocar)
+  document.getElementById("rbCampoAb").addEventListener("change", e => {
+    const campo = document.getElementById("rbCampoAbValor");
+    if (e.target.checked && !campo.value.trim()) campo.value = RB_VALOR_AB_PADRAO;
+  });
   const refs = document.getElementById("rbRefsLista");
   refs.addEventListener("input", (e) => {
     const linha = e.target.closest(".rb-ref");
