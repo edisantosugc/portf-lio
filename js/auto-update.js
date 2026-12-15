@@ -16,6 +16,7 @@
 // discreto, pra não interromper o que ela estiver fazendo no meio.
 (function(){
   const INTERVALO_CHECAGEM_MS = 5 * 60 * 1000; // 5 minutos
+  const FOLGA_MS = 2 * 60 * 1000; // diferença menor que 2 min = mesma publicação
   let avisoJaMostrado = false;
 
   async function versaoServidorMaisNova(){
@@ -23,7 +24,10 @@
       const resposta = await fetch(location.pathname, { method: "HEAD", cache: "no-store" });
       const ultimaModServidor = resposta.headers.get("last-modified");
       if (!ultimaModServidor) return false;
-      return new Date(ultimaModServidor) > new Date(document.lastModified);
+      // O GitHub Pages serve o mesmo arquivo de vários servidores, e cada um marca a hora
+      // da publicação com alguns segundos de diferença (ex.: 20:19:30 num, 20:19:44 noutro).
+      // Sem essa folga, o aviso aparecia sozinho sem ninguém ter publicado nada (dez/2026).
+      return new Date(ultimaModServidor) - new Date(document.lastModified) > FOLGA_MS;
     } catch (erro) {
       return false; // sem internet ou falha na checagem: tenta de novo na próxima vez
     }
