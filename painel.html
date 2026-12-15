@@ -274,6 +274,7 @@
     transition: border-color .2s ease, color .2s ease;
   }
   .botao-sair:hover{ border-color: var(--vermelho); color: var(--vermelho); }
+  .valor-estorno{ color: var(--vermelho); font-weight: 700; } /* lançamento negativo = estorno/devolução */
 
   .botao-notificacoes{
     width: 100%;
@@ -13872,11 +13873,11 @@ ${MODELO_PROPOSTA_HTML}`;
     if (lista.length === 0) return `<tr><td colspan="6" class="texto-vazio" style="text-align:center;">Nenhum lançamento para esse filtro.</td></tr>`;
     return lista.map(l => `
       <tr data-id="${l.id}" class="${conferenciaFaturaAtiva && l.conferido ? "linha-conferida" : ""}">
-        <td>${formatarDataCurta(l.data_compra || l.data)}</td>
-        <td class="dado-sensivel">${igEscaparHtml(l.descricao)}${l.parcela_atual ? ` <span style="color:var(--texto-suave);">(${l.parcela_atual}/${l.parcela_total})</span>` : ""}</td>
+        <td class="${Number(l.valor) < 0 ? "valor-estorno" : ""}">${formatarDataCurta(l.data_compra || l.data)}</td>
+        <td class="dado-sensivel ${Number(l.valor) < 0 ? "valor-estorno" : ""}">${igEscaparHtml(l.descricao)}${l.parcela_atual ? ` <span style="color:var(--texto-suave);">(${l.parcela_atual}/${l.parcela_total})</span>` : ""}</td>
         <td>${l.cartao || "-"}</td>
         <td><span class="selo-pessoa">${l.pessoa || "-"}</span></td>
-        <td class="dado-sensivel"><span class="valor-com-conferencia">${conferenciaFaturaAtiva ? `<button type="button" class="botao-conferido ${l.conferido ? "ok" : ""}" data-acao="conferir" aria-label="${l.conferido ? "Desmarcar conferido" : "Marcar como conferido"}">${l.conferido ? "✓" : ""}</button>` : ""}${formatarMoeda(l.valor)}</span></td>
+        <td class="dado-sensivel"><span class="valor-com-conferencia">${conferenciaFaturaAtiva ? `<button type="button" class="botao-conferido ${l.conferido ? "ok" : ""}" data-acao="conferir" aria-label="${l.conferido ? "Desmarcar conferido" : "Marcar como conferido"}">${l.conferido ? "✓" : ""}</button>` : ""}${Number(l.valor) < 0 ? `<span class="valor-estorno" title="Estorno/devolução">${formatarMoeda(l.valor)}</span>` : formatarMoeda(l.valor)}</span></td>
         <td>
           <button type="button" class="lancamento-editar" data-acao="editar" aria-label="Editar lançamento">&#9998;</button>
           <button type="button" class="lancamento-excluir" data-acao="excluir" aria-label="Excluir lançamento">&times;</button>
