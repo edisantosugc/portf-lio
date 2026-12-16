@@ -211,7 +211,6 @@
           <select class="pcron-status" data-pcron="campo" data-campo="status" data-id="${it.id}" aria-label="Status">${opcoes(STATUS, it.status)}</select>
           <span class="pcron-acoes">
             ${linkSeguro(it.link_roteiro) ? `<a class="pcron-icone" href="${esc(linkSeguro(it.link_roteiro))}" target="_blank" rel="noopener noreferrer" title="Abrir o roteiro (nova aba)">📄</a>` : ""}
-            ${temRoteiro(it) ? `<span class="pcron-icone" title="Tem roteiro escrito (abra a ideia pra ver)">📝</span>` : ""}
             ${linkSeguro(it.link_video) ? `<a class="pcron-icone" href="${esc(linkSeguro(it.link_video))}" target="_blank" rel="noopener noreferrer" title="Abrir o vídeo final">🎬</a>` : ""}
             ${atrasada(it) ? `<span class="cron-badge-atrasada" title="A data prevista já passou e o vídeo ainda não entrou no portfólio">⏰ atrasada</span>` : ""}
             <span class="cron-ver-mais">${aberto ? "▾ fechar" : "▸ abrir"}</span>
@@ -233,7 +232,6 @@
             ${data ? `<span class="cron-data-curta">${esc(ddmm(data))}</span>` : ""}
             <span class="cron-cartao-ideia">${esc(it.titulo)}</span>
             ${linkSeguro(it.link_roteiro) ? `<span class="cron-tem-link" title="Tem link do roteiro">📄</span>` : ""}
-            ${temRoteiro(it) ? `<span class="cron-tem-link" title="Tem roteiro escrito">📝</span>` : ""}
             <span class="pcron-etiqueta">${esc(it.status)}</span>
             ${atrasada(it) ? `<span class="cron-badge-atrasada" title="Atrasada">⏰</span>` : ""}
           </button>
@@ -283,17 +281,6 @@
             ${link ? `<a class="btn-fantasma" href="${esc(link)}" target="_blank" rel="noopener noreferrer">🎬 Abrir</a>` : ""}
           </span>
         </label>
-      </div>
-
-      <div class="pcron-secao">
-        <div class="pcron-secao-topo">
-          <span class="cron-detalhes-rotulo">Roteiro</span>
-          <span class="pcron-secao-botoes">
-            ${temRoteiro(it) ? `<button type="button" class="btn-fantasma" data-pcron="roteiro-copiar" data-id="${it.id}">Copiar</button>` : ""}
-            <button type="button" class="btn-fantasma" data-pcron="roteiro-colar" data-id="${it.id}">📋 ${temRoteiro(it) ? "Editar / colar de novo" : "Colar roteiro"}</button>
-          </span>
-        </div>
-        ${roteiroHtml(it)}
       </div>
 
       <div class="pcron-secao">
@@ -405,7 +392,7 @@
         <label class="pcron-largo">Link do vídeo final (opcional)<input type="url" inputmode="url" id="pcronNovaLink" placeholder="https://…"></label>
         <label class="pcron-largo">Observações<textarea id="pcronNovaObs" rows="5"></textarea></label>
       </div>
-      <p class="cron-dica">Entra no fim da Grade. O roteiro escrito você cola depois, abrindo a ideia (ou pede pro Claude salvar direto pelo conector).</p>
+      <p class="cron-dica">Entra no fim da Grade. O roteiro fica no "Link do roteiro" (a skill da Lara cria a página e preenche sozinha pelo conector).</p>
       <div class="pcron-janela-rodape">
         <button type="button" class="btn-fantasma" data-pcj="fechar">Cancelar</button>
         <button type="button" class="botao-add-tarefa" data-pcj="salvar-nova">Salvar ideia</button>
