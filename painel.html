@@ -4929,6 +4929,13 @@
 
     <!-- ===================== ABA: PORTFÓLIO ===================== -->
     <section id="painelPortfolio" class="painel-tab oculto">
+      <!-- Sub-abas: "Análise" é tudo o que já existia; "Atualização do portfólio" está em js/cronograma-portfolio.js -->
+      <div class="ig-subabas" id="subAbasPortfolio">
+        <button type="button" class="sub-aba-btn ativo" data-subaba-port="analise">Análise</button>
+        <button type="button" class="sub-aba-btn" data-subaba-port="atualizacao">Atualização do portfólio</button>
+      </div>
+
+      <div id="portSubAnalise">
       <p class="saudacao">Olá! Aqui estão os números do seu portfólio.</p>
 
       <div class="cartoes-numeros" id="cartoesNumerosPortfolio"></div>
@@ -4957,6 +4964,11 @@
           <h2>Cliques para contato</h2>
           <div id="listaContatoCliques"></div>
         </div>
+      </div>
+      </div><!-- /portSubAnalise -->
+
+      <div id="portSubAtualizacao" class="oculto">
+        <div id="pcronRaiz"></div>
       </div>
     </section>
 
@@ -10782,7 +10794,10 @@ Me entregue como CSV (separado por vírgula), pronto pra eu baixar.`;
 
     // O filtro de período (Tudo/7d/30d/90d) só faz sentido nas abas de estatísticas do site
     const abasSemFiltroPeriodo = ["assistente", "agenda", "mensagens", "financas", "negocio", "abordagem", "clientes", "prospeccao", "iara", "ugc-creator", "projetos", "banco-criativo", "instagram", "administrativo", "roteiros", "links"];
-    document.getElementById("filtroPeriodo").classList.toggle("oculto", abasSemFiltroPeriodo.includes(aba));
+    document.getElementById("filtroPeriodo").classList.toggle("oculto", abasSemFiltroPeriodo.includes(aba)
+      || (aba === "portfolio" && window.subAbaPortfolioAtualizacaoAberta && window.subAbaPortfolioAtualizacaoAberta()));
+    // Atualização do portfólio (sub-aba da aba Portfólio): carrega quando estiver aberta
+    if (aba === "portfolio" && window.subAbaPortfolioAtualizacaoAberta && window.subAbaPortfolioAtualizacaoAberta()) window.carregarAtualizacaoPortfolio();
     document.getElementById("ultimaAtualizacaoFinancas").classList.toggle("oculto", aba !== "financas");
 
     // Sempre que entra na Prospecção, atualiza os números (a seleção pode ter mudado na
@@ -23696,6 +23711,7 @@ ${corpo}
 </script>
 <script src="js/assistente.js"></script>
 <script src="js/cronograma.js?v=20261121c"></script>
+<script src="js/cronograma-portfolio.js?v=20261216b"></script>
 <script src="js/seguranca.js"></script>
 </body>
 </html>

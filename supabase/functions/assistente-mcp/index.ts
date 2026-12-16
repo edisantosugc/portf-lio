@@ -12,7 +12,8 @@
 //
 // Segurança:
 //  - Só toca nas tabelas assistente_* (pendências, indicações, lembretes,
-//    passagens e as tabelas internas do porteiro). Nada de financeiro etc.
+//    passagens e as tabelas internas do porteiro) e na portfolio_cronograma
+//    (Atualização do portfólio, desde 2026-12). Nada de financeiro etc.
 //  - O banco também bloqueia apagar nessas tabelas (ver assistente_setup.sql).
 //  - Só o e-mail da dona consegue autorizar (com senha, na página
 //    edilainesantos.com/conectar-claude/).
@@ -67,7 +68,10 @@ const INSTRUCOES =
   "\"Delegue\" = urgente mas não importante; \"Tempo livre ou elimine\" = não urgente e não importante. " +
   "Pendência sem quadrante fica na faixa \"Sem quadrante\" até ser classificada — não classifique sozinho sem a Edi pedir ou aprovar. " +
   "Para eliminar uma pendência, use o status Descartado (não existe apagar). " +
-  "Também há o Cronograma de Conteúdos do Instagram (ações *_cronograma): veja a descrição de listar_cronograma.";
+  "Também há o Cronograma de Conteúdos do Instagram (ações *_cronograma): veja a descrição de listar_cronograma. " +
+  "E a Atualização do portfólio (ações *_portfolio): ideias de vídeos pro portfólio de UGC, com roteiro escrito em blocos; " +
+  "quando a Edi criar um roteiro de portfólio (ex.: com a skill de roteiro) e pedir pra salvar, grave no campo roteiro da ideia certa " +
+  "(confira o id com listar_atualizacao_portfolio; se não existir ideia, crie com adicionar_ideia_portfolio). Veja a descrição de listar_atualizacao_portfolio.";
 
 // ---------- Utilitários ----------
 function json(corpo: unknown, status = 200, extra: Record<string, string> = {}) {
@@ -857,6 +861,184 @@ FERRAMENTAS.push(
         campos.metricas_origem = origem;
       }
       return { atualizada: itemCronParaSaida(await atualizar("assistente_cronograma", id, campos)) };
+    },
+  },
+);
+
+// ---------- Atualização do portfólio (tabela portfolio_cronograma) ----------
+// Planejador dos vídeos do portfólio de UGC (aba Portfólio > "Atualização do portfólio").
+// Mesmas regras do painel (js/cronograma-portfolio.js) e do banco (portfolio_cronograma.sql).
+const PORT_LISTAS = ["Grade", "No portfólio"];
+const PORT_STATUS = ["Ideia", "Produto pendente", "Roteiro pronto", "A gravar", "Gravado (falta editar)", "Editado", "No portfólio", "Descartado"];
+const PORT_DATAS = ["Carnaval", "Dia do Consumidor", "Páscoa", "Dia das Mães", "Festa Junina", "Dia dos Namorados", "Dia dos Pais", "Dia do Cliente", "Halloween", "Black Friday", "Natal", "Réveillon"];
+const PORT_FORMATOS = ["Falado pra câmera", "Narração por cima dos takes", "Unboxing", "Tutorial/Passo a passo", "Review/Depoimento", "Antes e depois", "Novelinha/Esquete", "ASMR", "Outro"];
+const PORT_TEM_PRODUTO = ["Sim", "Preciso comprar", "Preciso pedir pra marca"];
+const PORT_NICHOS_PADRAO = ["Pet", "Fitness", "Casa e Decoração", "Beleza e Autocuidado", "Tech", "Moda", "Alimentos e Bebidas", "Serviços", "Outro"];
+const PORT_EXPLICA =
+  "Atualização do portfólio: planejador dos vídeos que a Edi vai gravar pra reestruturar o portfólio de UGC (NÃO são vídeos de marcas contratadas; " +
+  "esses ficam na aba Roteiros). Duas listas: Grade (ideias em andamento, na ORDEM MANUAL que a Edi arrasta no painel; ideia nova entra no fim) " +
+  "e No portfólio (vídeos que já entraram, mais recente primeiro, com data_portfolio). Campos: titulo (obrigatório), nicho (lista editável pela Edi: " +
+  "use listar_atualizacao_portfolio pra ver os nichos válidos), produto, marca (opcional), data_comemorativa (" + PORT_DATAS.join(", ") + "), " +
+  "formato (" + PORT_FORMATOS.join(", ") + "), tem_produto (" + PORT_TEM_PRODUTO.join(", ") + "), status (" + PORT_STATUS.join(", ") + "), " +
+  "data_prevista (AAAA-MM-DD, quando quer o vídeo pronto), link_roteiro e link_video (opcionais, sempre https://), observacoes (texto longo, salvo INTEIRO) " +
+  "e roteiro (o roteiro ESCRITO, em blocos: {titulo, texto_tela_inicial, blocos:[{titulo, cena, fala, tela}], legenda}; " +
+  "é o mesmo formato do botão Colar roteiro: cada bloco tem fala obrigatória e cena/tela opcionais). " +
+  "Regras automáticas: status No portfólio move pra lista No portfólio (data de hoje); sair desse status volta pro fim da Grade. " +
+  "A ordem NUNCA muda fora isso. Não existe apagar: pra tirar uma ideia, status Descartado. Aviso devolvido: atrasada (data prevista passou e não entrou no portfólio). " +
+  "NADA disso publica no portfólio público do site: No portfólio é só controle da Edi.";
+
+async function nichosPortfolio(): Promise<string[]> {
+  const { data: d } = await db.from("assistente_config").select("valor").eq("chave", "portfolio_cron_nichos").maybeSingle();
+  return Array.isArray(d?.valor) && d!.valor.length ? d!.valor.map(String) : PORT_NICHOS_PADRAO;
+}
+function linkHttps(v: unknown, campo: string): string | null | undefined {
+  if (v === undefined) return undefined;
+  if (v === null || v === "") return null;
+  if (typeof v !== "string") throw new ErroUso(`"${campo}" precisa ser texto.`);
+  const u = v.trim();
+  let ok = /^https:\/\//i.test(u) && u.length <= 2000;
+  if (ok) { try { new URL(u); } catch { ok = false; } }
+  if (!ok) throw new ErroUso(`"${campo}" precisa ser um endereço completo que começa com https://`);
+  return u;
+}
+// Roteiro escrito em blocos (mesmo formato do "Colar roteiro" do painel)
+function roteiroBlocos(v: unknown): Record<string, unknown> | null | undefined {
+  if (v === undefined) return undefined;
+  if (v === null) return null;
+  if (typeof v !== "object" || Array.isArray(v)) throw new ErroUso(`"roteiro" precisa ser um objeto {titulo, texto_tela_inicial, blocos, legenda}.`);
+  const r = v as any;
+  const t = (x: unknown, campo: string, max: number) => {
+    if (x === undefined || x === null) return "";
+    if (typeof x !== "string") throw new ErroUso(`"${campo}" do roteiro precisa ser texto.`);
+    if (x.length > max) throw new ErroUso(`"${campo}" do roteiro passou de ${max} caracteres.`);
+    return x;
+  };
+  if (!Array.isArray(r.blocos) || !r.blocos.length) throw new ErroUso(`"roteiro.blocos" precisa ter pelo menos 1 bloco.`);
+  if (r.blocos.length > 60) throw new ErroUso(`"roteiro.blocos" passou de 60 blocos.`);
+  const blocos = r.blocos.map((b: any, i: number) => {
+    if (!b || typeof b !== "object") throw new ErroUso(`O bloco ${i + 1} do roteiro precisa ser um objeto {titulo, cena, fala, tela}.`);
+    return { titulo: t(b.titulo, `blocos[${i}].titulo`, 300), cena: t(b.cena, `blocos[${i}].cena`, 5000), fala: t(b.fala, `blocos[${i}].fala`, 10000), tela: t(b.tela, `blocos[${i}].tela`, 3000) };
+  });
+  return { titulo: t(r.titulo, "titulo", 500), texto_tela_inicial: t(r.texto_tela_inicial, "texto_tela_inicial", 3000), blocos, legenda: t(r.legenda, "legenda", 10000) };
+}
+function itemPortParaSaida(it: any, ordem?: number) {
+  const { posicao: _p, ...resto } = it;
+  const atrasada = it.lista === "Grade" && !!it.data_prevista && it.data_prevista < hojeSP() && it.status !== "Descartado";
+  return { ...(ordem ? { ordem } : {}), ...resto, atrasada };
+}
+async function camposPort(a: any, criar: boolean) {
+  const nichos = a.nicho ? await nichosPortfolio() : [];
+  return {
+    titulo: criar || a.titulo !== undefined ? texto(a.titulo, "titulo", 500, true) : undefined,
+    nicho: a.nicho === null || a.nicho === "" ? null : opcao(a.nicho, "nicho", nichos),
+    produto: texto(a.produto, "produto", 500),
+    marca: texto(a.marca, "marca", 300),
+    data_comemorativa: a.data_comemorativa === null || a.data_comemorativa === "" ? null : opcao(a.data_comemorativa, "data_comemorativa", PORT_DATAS),
+    formato: a.formato === null || a.formato === "" ? null : opcao(a.formato, "formato", PORT_FORMATOS),
+    tem_produto: a.tem_produto === null || a.tem_produto === "" ? null : opcao(a.tem_produto, "tem_produto", PORT_TEM_PRODUTO),
+    status: opcao(a.status, "status", PORT_STATUS),
+    data_prevista: data(a.data_prevista, "data_prevista"),
+    link_roteiro: linkHttps(a.link_roteiro, "link_roteiro"),
+    link_video: linkHttps(a.link_video, "link_video"),
+    observacoes: texto(a.observacoes, "observacoes", 500000),
+    roteiro: roteiroBlocos(a.roteiro),
+  };
+}
+const propRoteiro = {
+  type: "object", additionalProperties: false,
+  description: "Roteiro escrito em blocos (substitui o anterior inteiro). Mesmo formato do Colar roteiro do painel.",
+  required: ["blocos"],
+  properties: {
+    titulo: S("Título do roteiro"),
+    texto_tela_inicial: S("Texto na tela do começo (opcional)"),
+    blocos: { type: "array", minItems: 1, maxItems: 60, items: { type: "object", additionalProperties: false, required: ["fala"], properties: {
+      titulo: S("Nome do bloco (ex.: Gancho, Problema, Solução, CTA)"),
+      cena: S("O que aparece / como gravar (opcional)"),
+      fala: S("O que ela fala"),
+      tela: S("Texto na tela desse bloco (opcional)"),
+    } } },
+    legenda: S("Legenda do post (opcional)"),
+  },
+};
+const propsPortCampos = {
+  nicho: S("Nicho (um dos nichos da lista da Edi; veja em listar_atualizacao_portfolio)"),
+  produto: S("Produto mostrado no vídeo (ex.: depiladora recarregável)"),
+  marca: S("Marca (opcional; vídeo de produto genérico ou de marca que ainda não contratou)"),
+  data_comemorativa: S("Data comemorativa (opcional)", { enum: PORT_DATAS }),
+  formato: S("Formato", { enum: PORT_FORMATOS }),
+  tem_produto: S("Tenho o produto?", { enum: PORT_TEM_PRODUTO }),
+  status: S("Status", { enum: PORT_STATUS }),
+  data_prevista: S("Data prevista AAAA-MM-DD (quando quer o vídeo pronto), ou vazio pra remover"),
+  link_roteiro: S("Link do documento do roteiro (https://...), ou vazio pra remover"),
+  link_video: S("Link do vídeo final (https://..., ex.: Drive), ou vazio pra remover"),
+  observacoes: S("Observações completas (substitui o texto anterior)"),
+  roteiro: propRoteiro,
+};
+
+FERRAMENTAS.push(
+  {
+    def: {
+      name: "listar_atualizacao_portfolio", title: "Listar Atualização do portfólio", annotations: ANOT_LEITURA,
+      description: "Lista as ideias da Atualização do portfólio. Por padrão traz a Grade, sem Descartado, na ordem manual do painel (campo ordem: 1 = topo). " +
+        "Com lista No portfólio, traz do mais recente pro mais antigo. Também devolve os nichos válidos e quantos vídeos de cada nicho já estão No portfólio. " + PORT_EXPLICA,
+      inputSchema: { type: "object", additionalProperties: false, properties: {
+        lista: S("Grade (padrão) ou No portfólio", { enum: PORT_LISTAS }),
+        status: S("Filtrar por status (inclusive Descartado)", { enum: PORT_STATUS }),
+        nicho: S("Filtrar por nicho"),
+        data_comemorativa: S("Filtrar por data comemorativa", { enum: PORT_DATAS }),
+      } },
+    },
+    executar: async (a) => {
+      const lista = opcao(a.lista, "lista", PORT_LISTAS) ?? "Grade";
+      let q = db.from("portfolio_cronograma").select("*").eq("lista", lista);
+      const st = opcao(a.status, "status", PORT_STATUS);
+      q = st ? q.eq("status", st) : q.neq("status", "Descartado");
+      if (a.nicho !== undefined) q = q.eq("nicho", texto(a.nicho, "nicho", 100, true)!);
+      const dc = opcao(a.data_comemorativa, "data_comemorativa", PORT_DATAS); if (dc) q = q.eq("data_comemorativa", dc);
+      q = lista === "Grade" ? q.order("posicao", { ascending: true })
+        : q.order("data_portfolio", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
+      const { data: linhas, error } = await q.limit(1000);
+      falha(error);
+      const nichos = await nichosPortfolio();
+      const { data: noPort, error: e2 } = await db.from("portfolio_cronograma").select("nicho").eq("lista", "No portfólio");
+      falha(e2);
+      const por_nicho: Record<string, number> = Object.fromEntries(nichos.map((n) => [n, 0]));
+      for (const x of noPort ?? []) { const k = x.nicho || "Sem nicho"; por_nicho[k] = (por_nicho[k] ?? 0) + 1; }
+      return { lista, total: linhas!.length, nichos_validos: nichos, no_portfolio_por_nicho: por_nicho,
+        itens: linhas!.map((it, i) => itemPortParaSaida(it, lista === "Grade" ? i + 1 : undefined)) };
+    },
+  },
+  {
+    def: {
+      name: "adicionar_ideia_portfolio", title: "Adicionar ideia na Atualização do portfólio", annotations: ANOT_CRIAR,
+      description: "Cria uma ideia de vídeo pro portfólio (entra no fim da Grade). Pode já vir com o roteiro escrito em blocos (campo roteiro). " +
+        "Status padrão: Ideia. " + PORT_EXPLICA,
+      inputSchema: { type: "object", additionalProperties: false, required: ["titulo"], properties: {
+        titulo: S("Título da ideia"),
+        ...propsPortCampos,
+      } },
+    },
+    executar: async (a) => {
+      const linha = semIndefinidos(await camposPort(a, true));
+      const { data: d, error } = await db.from("portfolio_cronograma").insert(linha).select().single();
+      falha(error);
+      return { criada: itemPortParaSaida(d) };
+    },
+  },
+  {
+    def: {
+      name: "atualizar_ideia_portfolio", title: "Atualizar ideia da Atualização do portfólio", annotations: ANOT_EDITAR,
+      description: "Muda qualquer campo de uma ideia do portfólio, inclusive salvar/substituir o roteiro escrito em blocos (campo roteiro). " +
+        "NUNCA muda a ordem — a única exceção é o status entrar/sair de No portfólio. Envie só os campos que quer mudar; texto vazio/null limpa o campo. " + PORT_EXPLICA,
+      inputSchema: { type: "object", additionalProperties: false, required: ["id"], properties: {
+        id: S("id da ideia"),
+        titulo: S("Novo título"),
+        ...propsPortCampos,
+      } },
+    },
+    executar: async (a) => {
+      const id = idObrigatorio(a.id);
+      return { atualizada: itemPortParaSaida(await atualizar("portfolio_cronograma", id, await camposPort(a, false))) };
     },
   },
 );
