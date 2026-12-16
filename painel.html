@@ -1549,6 +1549,11 @@
   .botao-conferido{ width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--borda); background: var(--branco); color: var(--branco); font-size: .75rem; font-weight: 700; cursor: pointer; padding: 0; line-height: 1; }
   .botao-conferido.ok{ background: var(--verde); border-color: var(--verde); }
   .tabela-lancamentos tr.linha-conferida td{ background: rgba(45,122,79,.06); }
+  .tabela-lancamentos tr.linha-duplicada td{ background: rgba(196,69,60,.10); }
+  .tabela-lancamentos tr.linha-duplicada td:first-child{ box-shadow: inset 3px 0 0 var(--vermelho); }
+  .conferencia-duplicados{ flex-basis: 100%; font-weight: 700; }
+  .conferencia-duplicados.ok{ color: var(--verde); }
+  .conferencia-duplicados.nao{ color: var(--vermelho); }
   .tabela-lancamentos th{
     text-align: left;
     padding: 8px 10px;
@@ -13871,8 +13876,9 @@ ${MODELO_PROPOSTA_HTML}`;
 
   function htmlCorpoTabelaExtrato(lista){
     if (lista.length === 0) return `<tr><td colspan="6" class="texto-vazio" style="text-align:center;">Nenhum lançamento para esse filtro.</td></tr>`;
+    const dup = conferenciaFaturaAtiva && procurandoDuplicados ? idsDuplicadosDe(lista) : new Set();
     return lista.map(l => `
-      <tr data-id="${l.id}" class="${conferenciaFaturaAtiva && l.conferido ? "linha-conferida" : ""}">
+      <tr data-id="${l.id}" class="${conferenciaFaturaAtiva && l.conferido ? "linha-conferida" : ""} ${dup.has(l.id) ? "linha-duplicada" : ""}">
         <td class="${Number(l.valor) < 0 ? "valor-estorno" : ""}">${formatarDataCurta(l.data_compra || l.data)}</td>
         <td class="dado-sensivel ${Number(l.valor) < 0 ? "valor-estorno" : ""}">${igEscaparHtml(l.descricao)}${l.parcela_atual ? ` <span style="color:var(--texto-suave);">(${l.parcela_atual}/${l.parcela_total})</span>` : ""}</td>
         <td>${l.cartao || "-"}</td>
@@ -13944,6 +13950,21 @@ ${MODELO_PROPOSTA_HTML}`;
   // na hora (não é salvo).
   let conferenciaFaturaAtiva = false;
   let listaConferenciaAtual = [];
+  // "Procurar duplicados": marca na lista os lançamentos iguais (mesma descrição, valor,
+  // data da compra, mês da fatura, cartão, pessoa e parcela). Só marca — apagar é sempre
+  // manual, porque às vezes a compra repetida é de verdade (ex.: 2 Sem Parar no mesmo dia).
+  let procurandoDuplicados = false;
+  function idsDuplicadosDe(lista){
+    const grupos = new Map();
+    lista.forEach(l => {
+      const k = [(l.descricao || "").trim().toUpperCase(), Number(l.valor).toFixed(2), l.data_compra || "", l.data || "", l.cartao || "", l.pessoa || "", l.parcela_atual || ""].join("|");
+      if (!grupos.has(k)) grupos.set(k, []);
+      grupos.get(k).push(l.id);
+    });
+    const ids = new Set();
+    grupos.forEach(g => { if (g.length > 1) g.forEach(id => ids.add(id)); });
+    return ids;
+  }
   const totalBancoConferencia = new Map(); // "cartão-ano-mês" -> texto digitado
 
   function chaveConferenciaAtual(){
@@ -13981,7 +14002,14 @@ ${MODELO_PROPOSTA_HTML}`;
         <input type="text" inputmode="decimal" id="conferenciaTotalBanco" placeholder="0,00" value="${igEscaparHtml(textoBanco)}">
         <span id="conferenciaDiferenca">${diferenca}</span>
       </label>
+      ${procurandoDuplicados ? (() => {
+        const n = idsDuplicadosDe(lista).size;
+        return n === 0
+          ? `<div class="conferencia-duplicados ok">✓ Nenhum lançamento duplicado nesta lista.</div>`
+          : `<div class="conferencia-duplicados nao">⚠ ${n} lançamentos iguais (mesma descrição, valor, data e pessoa), marcados em vermelho na lista. Confira se é compra repetida de verdade antes de apagar.</div>`;
+      })() : ""}
       <div class="conferencia-acoes">
+        <button type="button" class="botao-conferencia-sec" id="btnProcurarDuplicados">${procurandoDuplicados ? "Esconder duplicados" : "🔍 Procurar duplicados"}</button>
         <button type="button" class="botao-conferencia-sec" id="btnDesmarcarConferencia">Desmarcar tudo</button>
         <button type="button" class="botao-conferencia-pri" id="btnTerminarConferencia">Terminar conferência</button>
       </div>`;
@@ -13997,6 +14025,11 @@ ${MODELO_PROPOSTA_HTML}`;
   function conectarBarraConferencia(areaTabela){
     areaTabela.querySelector("#btnConferirFatura")?.addEventListener("click", () => {
       conferenciaFaturaAtiva = !conferenciaFaturaAtiva;
+      procurandoDuplicados = false;
+      renderizarFinancas();
+    });
+    areaTabela.querySelector("#btnProcurarDuplicados")?.addEventListener("click", () => {
+      procurandoDuplicados = !procurandoDuplicados;
       renderizarFinancas();
     });
     const campoBanco = areaTabela.querySelector("#conferenciaTotalBanco");
@@ -14015,6 +14048,7 @@ ${MODELO_PROPOSTA_HTML}`;
     }
     areaTabela.querySelector("#btnTerminarConferencia")?.addEventListener("click", () => {
       conferenciaFaturaAtiva = false;
+      procurandoDuplicados = false;
       renderizarFinancas();
     });
     areaTabela.querySelector("#btnDesmarcarConferencia")?.addEventListener("click", async () => {
@@ -22438,22 +22472,55 @@ ${corpo}
       });
     }
 
-    const { data, error } = await Auth.client
-      .from("financas_lancamentos")
-      .insert(entradas)
-      .select();
+    // Proteção contra lançamento duplicado (dez/2026: compras apareceram 2x depois de
+    // clique repetido/internet lenta). 1) trava o botão enquanto salva; 2) confere NO BANCO
+    // (não só na tela, que pode estar desatualizada) se já existe um igual e pergunta;
+    // 3) se der erro, avisa pra conferir antes de lançar de novo (às vezes salvou mesmo assim).
+    if (salvandoLancamento) return;
+    salvandoLancamento = true;
+    const botao = document.querySelector("#formLancamento .botao-add-lancamento");
+    const textoBotao = botao ? botao.textContent : "";
+    if (botao){ botao.disabled = true; botao.textContent = "Salvando..."; }
+    try {
+      const p = entradas[0];
+      let consulta = Auth.client.from("financas_lancamentos").select("id")
+        .eq("descricao", p.descricao).eq("valor", p.valor).eq("data", p.data)
+        .eq("data_compra", p.data_compra).eq("cartao", p.cartao).eq("pessoa", p.pessoa);
+      if (p.parcela_atual) consulta = consulta.eq("parcela_atual", p.parcela_atual);
+      const { data: iguais, error: erroChecagem } = await consulta.limit(1);
+      const jaExiste = erroChecagem
+        ? lancamentosCache.some(l => l.descricao === p.descricao && Number(l.valor) === Number(p.valor) && l.data === p.data && l.data_compra === p.data_compra && l.cartao === p.cartao && l.pessoa === p.pessoa)
+        : (iguais && iguais.length > 0);
+      if (jaExiste && !confirm(
+        `Já existe um lançamento igual: ${p.descricao} · ${formatarMoeda(p.valor)} · ${p.cartao} · ${p.pessoa} · compra em ${formatarDataCurta(p.data_compra)}.\n\n` +
+        `Se for outra compra igual de verdade, clique em OK. Se não, clique em Cancelar.`
+      )) return;
 
-    if (!error && data){
-      lancamentosCache = lancamentosCache.concat(data);
-      document.getElementById("formLancamento").reset();
-      document.getElementById("areaParcelas").classList.remove("visivel");
-      document.getElementById("campoLancValor").placeholder = "Valor R$";
-      document.getElementById("valorParcelaCalculado").textContent = "";
-      document.getElementById("labelMesFatura").textContent = "Em que mês essa compra entra na fatura?";
-      preencherSelectsFinancas();
-      renderizarFinancas();
+      const { data, error } = await Auth.client
+        .from("financas_lancamentos")
+        .insert(entradas)
+        .select();
+
+      if (!error && data){
+        lancamentosCache = lancamentosCache.concat(data);
+        document.getElementById("formLancamento").reset();
+        document.getElementById("areaParcelas").classList.remove("visivel");
+        document.getElementById("campoLancValor").placeholder = "Valor R$";
+        document.getElementById("valorParcelaCalculado").textContent = "";
+        document.getElementById("labelMesFatura").textContent = "Em que mês essa compra entra na fatura?";
+        preencherSelectsFinancas();
+        renderizarFinancas();
+      } else {
+        alert("Não deu pra confirmar se esse lançamento salvou. Recarregue a página e confira a lista ANTES de lançar de novo, pra não duplicar.");
+      }
+    } catch (erro){
+      alert("Não deu pra confirmar se esse lançamento salvou. Recarregue a página e confira a lista ANTES de lançar de novo, pra não duplicar.");
+    } finally {
+      salvandoLancamento = false;
+      if (botao){ botao.disabled = false; botao.textContent = textoBotao; }
     }
   }
+  var salvandoLancamento = false;
 
   async function excluirLancamento(id){
     const lancamento = lancamentosCache.find(l => l.id === id);
